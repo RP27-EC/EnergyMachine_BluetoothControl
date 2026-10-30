@@ -1,7 +1,7 @@
 /**
  * @file        CAN_send.c
- * @brief       F1?CAN????????????
- * @details     Board_Tx????????ID?????????????HAL_CAN_AddTxMessage???????????????1?
+ * @brief       F1°åCAN±ê×¼Êı¾İÖ¡·¢ËÍ½Ó¿ÚÊµÏÖ¡£
+ * @details     Board_Tx¸ù¾İµ÷ÓÃ·½Ìá¹©µÄID¡¢Êı¾İºÍ³¤¶È×é×°±¨ÎÄ£¬Í¨¹ıHAL_CAN_AddTxMessageÌá½»·¢ËÍ£»µ±Ç°½öÖ§³ÖÍ¨µÀ²ÎÊıÎª1¡£
  */
 
 #include "CAN_send.h"
@@ -10,8 +10,8 @@ extern CAN_HandleTypeDef hcan;
 uint8_t Board_Tx(uint32_t std, uint8_t *data,char can,uint32_t DL)
 {
 	uint8_t i= HAL_ERROR;
-	/*can == 1ï¼šè¿”å› HAL å®é™…æ‰§è¡Œçš„ç»“æœã€‚
-can != 1ï¼šè¿”å› HAL_ERRORï¼Œè¡¨ç¤ºè¿™æ¬¡è°ƒç”¨æ²¡æœ‰æˆåŠŸæ‰§è¡Œå‘é€ã€‚*/
+	/*can == 1£º·µ»Ø HAL Êµ¼ÊÖ´ĞĞµÄ½á¹û¡£
+can != 1£º·µ»Ø HAL_ERROR£¬±íÊ¾Õâ´Îµ÷ÓÃÃ»ÓĞ³É¹¦Ö´ĞĞ·¢ËÍ¡£*/
 	CAN_TxFrameTypeDef TxMes;
 	uint32_t CAN_Tx_Mailbox;
 	
@@ -31,7 +31,7 @@ can != 1ï¼šè¿”å› HAL_ERRORï¼Œè¡¨ç¤ºè¿™æ¬¡è°ƒç”¨æ²¡æœ‰æˆåŠŸæ‰§è¡Œå‘é€ã€‚*/
 	TxMes.data[7] = data[7];
 	
 	if(can == 1)i = HAL_CAN_AddTxMessage(&hcan,&TxMes.header,TxMes.data,  &CAN_Tx_Mailbox);
-//æ²¡å†™å®Œçš„æ‰©å±•ä½ï¼ˆé¢„ç•™å¼€å…³ï¼‰ï¼Œä¸æ˜¯å¿…è¦çš„é€»è¾‘ã€‚å†™çš„äººå¤§æ¦‚æ˜¯"å…ˆç•™ä¸ªå£å­ï¼Œä»¥åå¯èƒ½ç”¨ CAN2 å‘
+//Ã»Ğ´ÍêµÄÀ©Õ¹Î»£¨Ô¤Áô¿ª¹Ø£©£¬²»ÊÇ±ØÒªµÄÂß¼­¡£Ğ´µÄÈË´ó¸ÅÊÇ"ÏÈÁô¸ö¿Ú×Ó£¬ÒÔºó¿ÉÄÜÓÃ CAN2 ·¢
 	return i;
 }
 
