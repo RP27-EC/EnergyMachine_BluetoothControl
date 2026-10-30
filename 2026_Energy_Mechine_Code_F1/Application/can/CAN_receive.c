@@ -1,21 +1,9 @@
 /**
-  ****************************(C) COPYRIGHT 2022 DJI****************************
-  * @file       can_receive.c/h
-  * @brief      there is CAN interrupt function  to receive motor data,
-  *             and CAN send function to send motor current to control motor.
-  *             这里是CAN中断接收函数，接收电机数据,CAN发送函数发送电机电流控制电机.
-  * @note       
-  * @history
-  *  Version    Date            Author          Modification
-  *  V1.0.0          RM              1. done
-  *
-  @verbatim
-  ==============================================================================
-
-  ==============================================================================
-  @endverbatim
-  ****************************(C) COPYRIGHT 2022 DJI****************************
-  */
+ * @file        CAN_receive.c
+ * @copyright   (C) COPYRIGHT 2022 DJI
+ * @brief       F1?CAN??????F4???????
+ * @details     ????????FIFO0???????CAN?????????????0x301~0x305?????????Board_Order_info??0x306????ring_mode?
+ */
 
 #include "CAN_receive.h"
 #include "main.h"
