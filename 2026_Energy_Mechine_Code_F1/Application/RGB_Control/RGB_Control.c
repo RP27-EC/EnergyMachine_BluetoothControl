@@ -1,5 +1,30 @@
 #include "RGB_Control.h"
 #include "Config.h"
+typedef struct
+{
+    uint8_t last_score;
+    int8_t first;
+    int8_t llast_score;
+} SingleScoreState;
+static SingleScoreState single_score;
+
+typedef struct
+{
+    uint16_t not_working[10];
+    Rings_Broken_t Rings_Broken;
+    uint16_t not_working_cycle_cnt;
+    uint8_t not_working_detect_done;
+} SensorHealthState;
+static SensorHealthState sensor_health;
+
+typedef struct
+{
+    uint16_t Target_hit_cnt;
+    uint8_t last_work;
+    uint8_t armed;
+    uint16_t release_cnt;
+} HitDetectionState;
+static HitDetectionState hit_state;
 
 //烧录版本
 uint8_t board_number = BOARD_NUMBER;
@@ -233,29 +258,25 @@ void Target_Test_Control(void)
 
 /*读取并处理每环数据*/
 
-uint16_t Target_hit_cnt = 0; //检测击打计数器
-static uint8_t last_work = 0;
-static uint8_t armed =
-    0; //是否已经准备好接受下一次击打，为了避免一次击打产生的持续压力或振动，被重复算成多次击打
-static uint16_t release_cnt = 0;
+//检测击打计数器
+
+//是否已经准备好接受下一次击打，为了避免一次击打产生的持续压力或振动，被重复算成多次击打
+
 #define NOT_WORKING_WINDOW 2500 // 5秒 / 2ms = 2500次采样
 #define NOT_WORKING_RATIO 50    // 80%时间压力超标→判定损坏
 
-uint16_t not_working[10] = {0};
-Rings_Broken_t Rings_Broken;
-uint16_t not_working_cycle_cnt =
-    0; //已检查多少次  这个变量没有加在结构体，只是在本文件定义成全局变量
-uint8_t not_working_detect_done = 0; // 检测是否完成   0=检测中, 1=已完成不再检测
+//已检查多少次  这个变量没有加在结构体，只是在本文件定义成全局变量
+// 检测是否完成   0=检测中, 1=已完成不再检测
 
 //==========================读取十环压力、屏蔽无效环并判断击打，更新命中、环数和误击状态========================
 void Target_Data_Handle(void)
 {
     //===================弹丸先松开sensor一会，再算下一次击打==========================
     uint8_t now_work = Board_Order_info[BOARD_NUMBER].Board_Work;
-    if (now_work && !last_work)
+    if (now_work && !hit_state.last_work)
     {
-        armed = 0;
-        release_cnt = 0;
+        hit_state.armed = 0;
+        hit_state.release_cnt = 0;
     }
     uint8_t hit_level = (Rings_Key.one_ring >= pressure) || (Rings_Key.two_ring >= pressure) ||
                         (Rings_Key.three_ring >= pressure) || (Rings_Key.four_ring >= pressure) ||
@@ -263,18 +284,18 @@ void Target_Data_Handle(void)
                         (Rings_Key.seven_ring >= pressure) || (Rings_Key.eight_ring >= pressure) ||
                         (Rings_Key.nine_ring >= pressure) || (Rings_Key.ten_ring >= pressure);
 
-    if (now_work && !armed)
+    if (now_work && !hit_state.armed)
     {
         if (!hit_level)
         {
-            if (++release_cnt >= 40)
+            if (++hit_state.release_cnt >= 40)
             { // 此处自增  20次≈100ms(若5ms周期)，可按实际调   连续40次检查都没有压力触发
-                armed = 1; //允许接受新击打
+                hit_state.armed = 1; //允许接受新击打
             }
         }
         else
-        {                    // 期间又出现压力触发
-            release_cnt = 0; // 仍在震动/按压，继续等待释放
+        {                              // 期间又出现压力触发
+            hit_state.release_cnt = 0; // 仍在震动/按压，继续等待释放
         }
     }
 
@@ -308,7 +329,7 @@ void Target_Data_Handle(void)
     }
 
     // 上电后5s内检测损坏靶环(需等主控在线)
-    if (!not_working_detect_done && can_online)
+    if (!sensor_health.not_working_detect_done && can_online)
     {
         uint8_t *rings[10] = {
             (uint8_t *)&Rings_Key.one_ring,   (uint8_t *)&Rings_Key.two_ring,
@@ -320,57 +341,57 @@ void Target_Data_Handle(void)
         for (uint8_t i = 0; i < 10; i++)
         {
             if (*rings[i] >= pressure)
-                not_working[i]++;
+                sensor_health.not_working[i]++;
         }
-        not_working_cycle_cnt++; //不论有没有超标，本次检查次数都加1。
+        sensor_health.not_working_cycle_cnt++; //不论有没有超标，本次检查次数都加1。
 
-        if (not_working_cycle_cnt >= NOT_WORKING_WINDOW)
+        if (sensor_health.not_working_cycle_cnt >= NOT_WORKING_WINDOW)
         { //任务每轮有 osDelay(2)  2500次 × 约2ms ≈ 5秒
             //2500次检查里超标比例达到50%的环被标记异常
-            Rings_Broken.one_ring_broken =
-                (not_working[0] >= (NOT_WORKING_WINDOW * NOT_WORKING_RATIO / 100));
-            Rings_Broken.two_ring_broken =
-                (not_working[1] >= (NOT_WORKING_WINDOW * NOT_WORKING_RATIO / 100));
-            Rings_Broken.three_ring_broken =
-                (not_working[2] >= (NOT_WORKING_WINDOW * NOT_WORKING_RATIO / 100));
-            Rings_Broken.four_ring_broken =
-                (not_working[3] >= (NOT_WORKING_WINDOW * NOT_WORKING_RATIO / 100));
-            Rings_Broken.five_ring_broken =
-                (not_working[4] >= (NOT_WORKING_WINDOW * NOT_WORKING_RATIO / 100));
-            Rings_Broken.six_ring_broken =
-                (not_working[5] >= (NOT_WORKING_WINDOW * NOT_WORKING_RATIO / 100));
-            Rings_Broken.seven_ring_broken =
-                (not_working[6] >= (NOT_WORKING_WINDOW * NOT_WORKING_RATIO / 100));
-            Rings_Broken.eight_ring_broken =
-                (not_working[7] >= (NOT_WORKING_WINDOW * NOT_WORKING_RATIO / 100));
-            Rings_Broken.nine_ring_broken =
-                (not_working[8] >= (NOT_WORKING_WINDOW * NOT_WORKING_RATIO / 100));
-            Rings_Broken.ten_ring_broken =
-                (not_working[9] >= (NOT_WORKING_WINDOW * NOT_WORKING_RATIO / 100));
-            not_working_detect_done = 1; // 检测完成，不再重检
+            sensor_health.Rings_Broken.one_ring_broken =
+                (sensor_health.not_working[0] >= (NOT_WORKING_WINDOW * NOT_WORKING_RATIO / 100));
+            sensor_health.Rings_Broken.two_ring_broken =
+                (sensor_health.not_working[1] >= (NOT_WORKING_WINDOW * NOT_WORKING_RATIO / 100));
+            sensor_health.Rings_Broken.three_ring_broken =
+                (sensor_health.not_working[2] >= (NOT_WORKING_WINDOW * NOT_WORKING_RATIO / 100));
+            sensor_health.Rings_Broken.four_ring_broken =
+                (sensor_health.not_working[3] >= (NOT_WORKING_WINDOW * NOT_WORKING_RATIO / 100));
+            sensor_health.Rings_Broken.five_ring_broken =
+                (sensor_health.not_working[4] >= (NOT_WORKING_WINDOW * NOT_WORKING_RATIO / 100));
+            sensor_health.Rings_Broken.six_ring_broken =
+                (sensor_health.not_working[5] >= (NOT_WORKING_WINDOW * NOT_WORKING_RATIO / 100));
+            sensor_health.Rings_Broken.seven_ring_broken =
+                (sensor_health.not_working[6] >= (NOT_WORKING_WINDOW * NOT_WORKING_RATIO / 100));
+            sensor_health.Rings_Broken.eight_ring_broken =
+                (sensor_health.not_working[7] >= (NOT_WORKING_WINDOW * NOT_WORKING_RATIO / 100));
+            sensor_health.Rings_Broken.nine_ring_broken =
+                (sensor_health.not_working[8] >= (NOT_WORKING_WINDOW * NOT_WORKING_RATIO / 100));
+            sensor_health.Rings_Broken.ten_ring_broken =
+                (sensor_health.not_working[9] >= (NOT_WORKING_WINDOW * NOT_WORKING_RATIO / 100));
+            sensor_health.not_working_detect_done = 1; // 检测完成，不再重检
         }
     }
 
     // 检测完成后永久清零损坏环
-    if (Rings_Broken.one_ring_broken)
+    if (sensor_health.Rings_Broken.one_ring_broken)
         Rings_Key.one_ring = 0;
-    if (Rings_Broken.two_ring_broken)
+    if (sensor_health.Rings_Broken.two_ring_broken)
         Rings_Key.two_ring = 0;
-    if (Rings_Broken.three_ring_broken)
+    if (sensor_health.Rings_Broken.three_ring_broken)
         Rings_Key.three_ring = 0;
-    if (Rings_Broken.four_ring_broken)
+    if (sensor_health.Rings_Broken.four_ring_broken)
         Rings_Key.four_ring = 0;
-    if (Rings_Broken.five_ring_broken)
+    if (sensor_health.Rings_Broken.five_ring_broken)
         Rings_Key.five_ring = 0;
-    if (Rings_Broken.six_ring_broken)
+    if (sensor_health.Rings_Broken.six_ring_broken)
         Rings_Key.six_ring = 0;
-    if (Rings_Broken.seven_ring_broken)
+    if (sensor_health.Rings_Broken.seven_ring_broken)
         Rings_Key.seven_ring = 0;
-    if (Rings_Broken.eight_ring_broken)
+    if (sensor_health.Rings_Broken.eight_ring_broken)
         Rings_Key.eight_ring = 0;
-    if (Rings_Broken.nine_ring_broken)
+    if (sensor_health.Rings_Broken.nine_ring_broken)
         Rings_Key.nine_ring = 0;
-    if (Rings_Broken.ten_ring_broken)
+    if (sensor_health.Rings_Broken.ten_ring_broken)
         Rings_Key.ten_ring = 0;
 
     if (BOARD_NUMBER == BOARD_NUMBER)
@@ -397,27 +418,27 @@ void Target_Data_Handle(void)
 
     //记录有效击打的环数，处理相邻环记录冲突，或者将本次触发标记为误击
 
-    if ((now_work && armed && Big_Fu_info[BOARD_NUMBER].Hit_LED_state == NO) ||
+    if ((now_work && hit_state.armed && Big_Fu_info[BOARD_NUMBER].Hit_LED_state == NO) ||
         Device_mode == MODE_TARGET_TEST)
     { //允许正常记录击打，或者处于传感器测试模式
         if (hit_level)
         {
 
-            Target_hit_cnt = 1;
+            hit_state.Target_hit_cnt = 1;
             if (Device_mode == MODE_NORMAL) //当前为正常模式3
             {
                 Big_Fu_info[BOARD_NUMBER].Hit_LED_state =
                     YES; //标记本板已经命中，供灯效和F4反馈使用
                 WS_CloseAll_Circle();
-                armed = 0;
-                release_cnt = 0;
+                hit_state.armed = 0;
+                hit_state.release_cnt = 0;
             }
             else if (Device_mode == 4)
             {
                 // 单点训练：不锁死灯效（圆环由新函数控制），但要“重新上保险”
                 // 这样必须松手/压力回落后才能再次触发下一次命中
-                armed = 0;
-                release_cnt = 0;
+                hit_state.armed = 0;
+                hit_state.release_cnt = 0;
 
                 /*但这里没有：
 Hit_LED_state = YES;
@@ -582,21 +603,22 @@ WS_CloseAll_Circle();
             }
         }
     }
-    else if (now_work && armed && Big_Fu_info[BOARD_NUMBER].Hit_LED_state == YES && hit_level)
+    else if (now_work && hit_state.armed && Big_Fu_info[BOARD_NUMBER].Hit_LED_state == YES &&
+             hit_level)
     { //=============已经命中，又再次击打 误击===============
         Big_Fu_info[BOARD_NUMBER].hit_wrong = 1;
         Big_Fu_info[BOARD_NUMBER].Hit_LED_state = 0;
         Big_Fu_info[BOARD_NUMBER].Single_Hit_State = 0;
         Big_Fu_info[BOARD_NUMBER].Ring_number = 0;
-        Target_hit_cnt = 0;
-        armed = 0;
-        release_cnt = 0;
+        hit_state.Target_hit_cnt = 0;
+        hit_state.armed = 0;
+        hit_state.release_cnt = 0;
     }
     else if (Big_Fu_info[BOARD_NUMBER].Hit_LED_state == NO)
     { //未命中且没有进入前面分支，检查计数与压力 → 可能误击
 
         //重复击打检测间隔
-        if (Target_hit_cnt >= 200)
+        if (hit_state.Target_hit_cnt >= 200)
         {
 
             if (Rings_Key.one_ring >= pressure || Rings_Key.two_ring >= pressure ||
@@ -606,12 +628,12 @@ WS_CloseAll_Circle();
                 Rings_Key.nine_ring >= pressure || Rings_Key.ten_ring >= pressure)
             {
                 Big_Fu_info[BOARD_NUMBER].hit_wrong = 1;
-                Target_hit_cnt = 0;
+                hit_state.Target_hit_cnt = 0;
             }
         }
     }
-    last_work = now_work;
-    Target_hit_cnt++; //保存本轮状态，计数加1
+    hit_state.last_work = now_work;
+    hit_state.Target_hit_cnt++; //保存本轮状态，计数加1
 }
 
 /*#############主控制####################*/
@@ -989,9 +1011,7 @@ void DAFU_RGB_Control(void)
 
 /*=======模式4的灯效控制：工作时保持待击打图案，读取并保存最近一次单环得分；但当前真正显示得分数字的代码被注释了*/
 
-static uint8_t last_score = 0; // 记住上一次得分（1~10）
-int8_t first = 0;
-int8_t llast_score = 0;
+// 记住上一次得分（1~10）
 
 //================保持单点训练的待击打图案并保存最近得分，配合释放判断支持反复击打，但当前数字显示被注释。=========================
 void DAFU_SingleScore_Control(void)
@@ -1013,7 +1033,7 @@ void DAFU_SingleScore_Control(void)
         Big_Fu_info[BOARD_NUMBER].Hit_LED_state = 0;
         Big_Fu_info[BOARD_NUMBER].Single_Hit_State = 0;
         Big_Fu_info[BOARD_NUMBER].Ring_number = 0;
-        last_score = 0;
+        single_score.last_score = 0;
         return;
     }
 
@@ -1036,10 +1056,10 @@ void DAFU_SingleScore_Control(void)
         Dafu_color_set.circle_blue = 0;
         Dafu_color_set.circle_green = 0;
     }
-    if (first == 0)
+    if (single_score.first == 0)
     { //一次性的矩形填色
         WS_WriteAll_RGB_Rect(Dafu_color_set.red, Dafu_color_set.green, Dafu_color_set.blue);
-        first = 1;
+        single_score.first = 1;
     }
 
     /* 不工作就全灭并清状态 */
@@ -1054,7 +1074,7 @@ void DAFU_SingleScore_Control(void)
         Big_Fu_info[BOARD_NUMBER].Hit_LED_state = 0;
         Big_Fu_info[BOARD_NUMBER].Single_Hit_State = 0;
         Big_Fu_info[BOARD_NUMBER].Ring_number = 0;
-        last_score = 0;
+        single_score.last_score = 0;
         return;
     }
 
@@ -1077,16 +1097,17 @@ void DAFU_SingleScore_Control(void)
     /* ===== 显示单个得分：直接显示 Ring_number    当前不会因此显示成绩数字===== */
     if (Big_Fu_info[BOARD_NUMBER].Ring_number >= 1 && Big_Fu_info[BOARD_NUMBER].Ring_number <= 10)
     {
-        last_score = Big_Fu_info[BOARD_NUMBER].Ring_number; //保存最近一次有效得分
+        single_score.last_score = Big_Fu_info[BOARD_NUMBER].Ring_number; //保存最近一次有效得分
     }
 
-    if (DATA_DISPLAY == 1 && last_score != 0 && last_score != llast_score)
+    if (DATA_DISPLAY == 1 && single_score.last_score != 0 &&
+        single_score.last_score != single_score.llast_score)
     {
 
         // 你原来显示数字用的是 Frame_up + WS_Write_RGB_Figure，这里沿用
         //WS_WriteAll_RGB_Frame_up(Dafu_color_set.circle_red, Dafu_color_set.green, Dafu_color_set.circle_blue);
-        //WS_Write_RGB_Figure(Dafu_color_set.red, Dafu_color_set.green, Dafu_color_set.blue, last_score);
-        llast_score = last_score;
+        //WS_Write_RGB_Figure(Dafu_color_set.red, Dafu_color_set.green, Dafu_color_set.blue, single_score.last_score);
+        single_score.llast_score = single_score.last_score;
 
         //判断是否出现不同的得分，但目前没有画数字
     }
