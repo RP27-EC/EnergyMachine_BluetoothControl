@@ -1,0 +1,118 @@
+#include "control_modules.h"
+void RemoteCommand_SelectSpeedMode(void)
+{
+    if (CH0_VALUE <= -600 && CH1_VALUE >= 600) //摇杆组合切小符
+    {
+        ScoreDisplay_Reset();
+        game_state.small_speed = 1;
+        game_state.big_speed = 0;
+        if (!game_state.Reset)
+            game_state.Reset = 1;
+    }
+    if (CH2_VALUE >= 600 && CH3_VALUE >= 600) //摇杆组合切大符
+    {
+        ScoreDisplay_Reset();
+        game_state.small_speed = 0;
+        game_state.big_speed = 1;
+        if (!game_state.Reset)
+            game_state.Reset = 1;
+    }
+}
+void RemoteCommand_UpdateMode(void)
+{
+    static uint8_t last_sw2 = 0xFF;
+    uint8_t now_sw2 = rc.info->s2;
+    //======================拨杆2变化时切颜色============================
+    if (now_sw2 != last_sw2)
+    {
+        if (SW2_MID)
+        {
+            game_state.color = BLUE;
+            WS_Write_R(0, 0, 60); // R标蓝
+        }
+        else if (SW2_UP)
+        {
+            WS_Write_R(60, 0, 0); // R标红
+            game_state.color = RED;
+        }
+        last_sw2 = now_sw2;
+    }
+
+    if (SW1_DOWN) //一直亮某一个，打中了还是亮那一个
+    {
+        for (int i = 0; i <= 4; i++)
+        {
+            // Board_Order_info[i].mode = 2;
+            Board_Order_info[i].mode = MODE_SINGLE_SCORE;
+        }
+        game_state.advance_on_hit = 0;
+        game_state.timeout_enabled = 1;
+    }
+
+    if (SW1_MID) //正常模式
+    {
+        for (int i = 0; i <= 4; i++)
+        {
+            Board_Order_info[i].mode = 3;
+        }
+        game_state.timeout_enabled = 1;
+        game_state.advance_on_hit = 1;
+    }
+
+    if (CH3_VALUE <= -600 && CH2_VALUE == 0 && ring_mode == 0) //左摇杆往下，RGB测试 或者不切换扇叶
+    {
+        for (int i = 0; i <= 4; i++)
+        {
+            Board_Order_info[i].mode = 1;
+        }
+        game_state.fix_flag = 1;
+    }
+    else
+    {
+        game_state.fix_flag = 0;
+    }
+
+    if (!game_state.small_speed && game_state.big_speed)
+    {
+        if (CH3_VALUE <= -600 && CH2_VALUE <= -600)
+        {
+            ring_mode = most_ring;
+        }
+        else if (CH3_VALUE >= 600 && CH2_VALUE <= -600)
+        {
+            ring_mode = all_ring;
+        }
+        else if (CH3_VALUE <= -600 && CH2_VALUE >= 600)
+        {
+            ring_mode = few_ring;
+        }
+    }
+    else
+    {
+        ring_mode = all_ring;
+    }
+
+    if (SW1_UP && !game_state.small_speed && game_state.big_speed) //正常模式
+    {
+        for (int i = 0; i <= 4; i++)
+        {
+            Board_Order_info[i].mode = 3;
+        }
+        game_state.timeout_enabled = 1;
+        game_state.advance_on_hit = 1;
+    }
+    else
+    {
+        game_state.dual_target_enabled = 1;
+    }
+    if (SW1_UP && game_state.small_speed && !game_state.big_speed) //无限制一直亮直到你打中
+    {
+        for (int i = 0; i <= 4; i++)
+        {
+            Board_Order_info[i].mode = 3;
+        }
+        game_state.timeout_enabled = 0;
+        game_state.advance_on_hit = 1;
+    }
+    /*	以下是有关数码管灯亮逻辑*/
+}

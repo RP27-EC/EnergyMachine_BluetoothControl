@@ -49,9 +49,9 @@ typedef struct
     int8_t number2_time_reset;
     int8_t number3_time_reset;
     int8_t number4_time_reset;
-    int8_t test_yes_1;
-    int8_t test_yes_2;
-    int8_t test_yes_3;
+    int8_t timeout_enabled;
+    int8_t advance_on_hit;
+    int8_t dual_target_enabled;
     uint16_t reflash_cnt;
     uint16_t reflash_cntt;
     uint8_t fix_flag;

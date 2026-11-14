@@ -1375,6 +1375,26 @@
               <FileType>1</FileType>
               <FilePath>..\Application\Task\Device_control.c</FilePath>
             </File>
+            <File>
+              <FileName>energy_game.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Application\Task\energy_game.c</FilePath>
+            </File>
+            <File>
+              <FileName>motor_control.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Application\Task\motor_control.c</FilePath>
+            </File>
+            <File>
+              <FileName>remote_command.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Application\Task\remote_command.c</FilePath>
+            </File>
+            <File>
+              <FileName>score_display.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Application\Task\score_display.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
