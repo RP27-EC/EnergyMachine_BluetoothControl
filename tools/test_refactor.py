@@ -1,0 +1,186 @@
+﻿"""Compare application behavior with the immutable pre-refactor Git baseline.
+
+HAL/LED/PID/RTOS boundaries are replaced by deterministic recording doubles.
+This is a single-threaded characterization test, not a hardware timing test.
+"""
+from pathlib import Path
+import argparse
+import hashlib
+import re
+import shutil
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+BASELINE = "b02034c"
+
+
+def read(path, old=False):
+    data = subprocess.check_output(["git", "show", f"{BASELINE}:{path}"], cwd=ROOT) if old else (ROOT / path).read_bytes()
+    try:
+        return data.decode("utf-8")
+    except UnicodeDecodeError:
+        return data.decode("gb18030")
+
+
+def clean(text):
+    text = re.sub(r'/\*.*?\*/|//[^\n]*', '', text, flags=re.S)
+    return re.sub(r'^\s*#\s*include[^\n]*', '', text, flags=re.M)
+
+
+def application(board, old=False):
+    root = f"2026_Energy_Mechine_Code_{board}/Application/"
+    out = '#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n#include <setjmp.h>\n'
+    out += '''
+typedef int TIM_HandleTypeDef;
+typedef int CAN_HandleTypeDef;
+typedef struct { int unused; } CAN_TxHeaderTypeDef;
+static uint64_t trace = 1469598103934665603ULL;
+static void record(unsigned v) { trace = (trace ^ v) * 1099511628211ULL; }
+'''
+    if not old and (ROOT / "Common/energy_protocol.h").exists():
+        out += clean(read("Common/energy_protocol.h"))
+    headers = (["Config.h", "can/CAN_receive.h", "can/CAN_send.h", "RGB_Control/RGB_Control.h"] if board == 'F1'
+               else ["rp_config.h", "CAN/CAN_receive.h"])
+    for h in headers:
+        s = clean(read(root+h, old))
+        if board == 'F4':
+            s = re.sub(r'extern[^;]+;', '', s)
+        out += '\n'+s+'\n'
+    if not old:
+        for h in sorted((ROOT/root).rglob('*_state.h')):
+            out += clean(h.read_text(encoding='utf-8'))+'\n'
+    # Record calls with their actual signatures, including zero-argument calls.
+    led_header = (root+'WS2812/WS2812.h' if board == 'F1' else '2026_Energy_Mechine_Code_F4/MDK-ARM/WS2812.h')
+    seen = set()
+    for index, (name, params) in enumerate(re.findall(r'void\s+(\w+)\s*\(([^;{}]*)\)\s*;', clean(read(led_header, old)))):
+        if name in seen:
+            continue
+        seen.add(name)
+        if '*' in params:
+            continue
+        args = [] if params.strip() in ('', 'void') else [re.findall(r'\w+', p)[-1] for p in params.split(',')]
+        out += f'void {name}({params}) {{ record({index+1});'+''.join(f'record((unsigned){a});' for a in args)+'}\n'
+    out += 'void HAL_Delay(unsigned t) { record(t); }\n'
+    out += clean(read(root+'Flag_State/Flag_State.c', old))+'\n'
+    if board == 'F1':
+        out += '''
+#define BLUE 1
+#define RED 0
+uint8_t can1_rx_data[8], ring_mode, can_online;
+Board_Order_info_t Board_Order_info[5];
+Big_Fu_info_t Big_Fu_info[5];
+struct { struct { uint8_t ring6,ring7,ring8,ring9,ring10,ring1,ring2,ring3,ring4,ring5; } RxData; } Rx_Packet;
+'''
+        sources = ['RGB_Control/RGB_Control.c']
+        if not old:
+            sources += [str(p.relative_to(ROOT/root)).replace('\\','/') for p in sorted((ROOT/root/'RGB_Control').glob('*.c')) if p.name != 'RGB_Control.c']
+        for src in sources:
+            out += clean(read(root+src, old))+'\n'
+        out += '''
+int main(int argc, char **argv) {
+ unsigned seed = (unsigned)atoi(argv[1]);
+ Board_Order_info_Init(Board_Order_info); Big_Fu_info_Init(Big_Fu_info);
+ for (unsigned step=0; step<12000; step++) {
+  seed = seed*1664525u+1013904223u;
+  Board_Order_info_t *o=&Board_Order_info[BOARD_NUMBER];
+  o->mode=(step/400)%5; o->Board_Work=(step/150)%2;
+  o->Set_Color=(step/300)%2; o->Small_or_Big=(step/800)%2;
+  o->Big_group_number=(step/500)%7; o->Total_ring_number=(step/900)%3 ? 0 : 35;
+  o->enable_ready=(step%1100)==0; can_online=step>10; ring_mode=(step/700)%3;
+  uint8_t *r=(uint8_t *)&Rx_Packet.RxData;
+  for(unsigned j=0;j<10;j++) r[j]=(step%100<55) ? 0 : (uint8_t)(seed>>(j%4)*8);
+  Target_Data_Handle();
+  if(step%35==0) Total_Control();
+  uint8_t *b=(uint8_t *)&Big_Fu_info[BOARD_NUMBER];
+  for(unsigned j=0;j<7;j++) record(b[j]);
+ }
+ printf("%llu\\n",(unsigned long long)trace); return 0;
+}
+'''
+    else:
+        out += '''
+Board_Order_info_t Board_Order_info[5]; Big_Fu_info_t Big_Fu_info[5];
+typedef struct { int ch0,ch1,ch2,ch3,s1,s2; } TestRcInfo;
+TestRcInfo rc_info;
+struct { TestRcInfo *info; int work_state; } rc={&rc_info,1};
+#define RC_OFFLINE (rc.work_state==0)
+#define RC_ONLINE (rc.work_state==1)
+#define CH0_VALUE rc_info.ch0
+#define CH1_VALUE rc_info.ch1
+#define CH2_VALUE rc_info.ch2
+#define CH3_VALUE rc_info.ch3
+#define SW1_UP (rc_info.s1==1)
+#define SW1_MID (rc_info.s1==3)
+#define SW1_DOWN (rc_info.s1==2)
+#define SW2_UP (rc_info.s2==1)
+#define SW2_MID (rc_info.s2==3)
+struct { float pos_out,pout,iout; } pid_spd[2];
+struct { int speed_rpm; } motor_measure[2];
+int numbers[5]={0,1,2,3,4};
+static unsigned tick, rng=123, iteration, scenario;
+static jmp_buf finished;
+static int test_rand(void) { rng=rng*1664525u+1013904223u; return (rng>>1)&32767; }
+#define rand test_rand
+void Random_Number_Generate(void) { int t=numbers[0]; memmove(numbers,numbers+1,4*sizeof(int)); numbers[4]=t; record(900); }
+void rc_sensor_heart_beat(void *p) { (void)p; }
+unsigned HAL_GetTick(void) { return tick; }
+void PID_struct_init(void *p,unsigned a,unsigned b,float c,float d,float e) { (void)p; }
+void pid_calc(void *p,float measured,float target) { pid_spd[0].pos_out=target-measured; record((unsigned)(int)(target*1000)); }
+void CAN_cmd_motor(int16_t a,int16_t b,int16_t c,int16_t d) { record((unsigned)c); }
+void osDelay(unsigned delay);
+'''
+        sources = ['Task/Device_control.c']
+        if not old:
+            sources += [str(p.relative_to(ROOT/root)).replace('\\','/') for p in sorted((ROOT/root/'Task').glob('*.c')) if p.name not in ['Device_control.c','Command_send_task.c']]
+        # Prototypes from newly extracted modules must precede the task entry.
+        if not old:
+            for p in sorted((ROOT/root/'Task').glob('*.h')):
+                if p.name not in ['Device_control.h','Command_send_task.h'] and not p.name.endswith('_state.h'):
+                    out += clean(read(str(p.relative_to(ROOT)).replace('\\','/')))+'\n'
+        for src in sources:
+            out += clean(read(root+src, old))+'\n'
+        out += '''
+void osDelay(unsigned delay) {
+ for(unsigned i=0;i<5;i++) { uint8_t *b=(uint8_t *)&Board_Order_info[i]; for(unsigned j=0;j<8;j++) record(b[j]); }
+ if(++iteration>=12000) longjmp(finished,1);
+ tick+=delay; cnt_ms+=delay; usTms+=delay;
+ unsigned phase=(iteration/400)%12;
+ rc.work_state=phase==11 ? 0 : 1;
+ rc_info.s1=phase%3==0 ? 1 : phase%3==1 ? 3 : 2;
+ rc_info.s2=phase%3==0 ? 1 : phase%3==1 ? 3 : 2;
+ rc_info.ch0=phase==0 ? -660 : 0; rc_info.ch1=phase==0 ? 660 : 0;
+ rc_info.ch2=(phase==3||phase==6) ? 660 : (phase==5||phase==7) ? -660 : 0;
+ rc_info.ch3=phase==3 ? 660 : (phase>=4&&phase<=7) ? -660 : 0;
+ for(unsigned i=0;i<5;i++) {
+  Big_Fu_info[i].Hit_LED_state=((iteration+i*7+scenario)%137)<10;
+  Big_Fu_info[i].Ring_number=1+(iteration+i+scenario)%10;
+  Big_Fu_info[i].hit_wrong=(iteration+i*100)%1700==0;
+ }
+}
+int main(int argc,char **argv) {
+ scenario=(unsigned)atoi(argv[1]); rng+=scenario;
+ Board_Order_info_Init(Board_Order_info); Big_Fu_info_Init(Big_Fu_info);
+ rc_info.s1=3; rc_info.s2=3;
+ if(!setjmp(finished)) Device_control(NULL);
+ printf("%llu\\n",(unsigned long long)trace); return 0;
+}
+'''
+    return out
+
+
+def run(board, old, directory):
+    stem=directory/f'{board}-{old}'
+    stem.with_suffix('.c').write_text(application(board,old),encoding='utf-8')
+    subprocess.run([shutil.which('gcc'),'-std=c99','-funsigned-char','-w',str(stem.with_suffix('.c')),'-lm','-o',str(stem.with_suffix('.exe'))],check=True)
+    return [subprocess.check_output([str(stem.with_suffix('.exe')),str(seed)],timeout=20).strip() for seed in [1,17,233]]
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(); parser.add_argument('--board', choices=['F1','F4','all'], default='all'); args=parser.parse_args()
+    with tempfile.TemporaryDirectory(prefix='energy-tests-') as tmp:
+        for board in (['F1','F4'] if args.board=='all' else [args.board]):
+            expected=run(board,True,Path(tmp)); actual=run(board,False,Path(tmp))
+            assert actual==expected, f'{board}: baseline={expected}, current={actual}'
+            print(f'{board}: 3 x 12000 steps match baseline {BASELINE}: {actual}')
+
