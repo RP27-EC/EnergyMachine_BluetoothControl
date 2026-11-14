@@ -1422,6 +1422,21 @@
               <FileType>1</FileType>
               <FilePath>..\Application\RGB_Control\RGB_Control.c</FilePath>
             </File>
+            <File>
+              <FileName>hit_detection.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Application\RGB_Control\hit_detection.c</FilePath>
+            </File>
+            <File>
+              <FileName>target_sensor.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Application\RGB_Control\target_sensor.c</FilePath>
+            </File>
+            <File>
+              <FileName>rgb_modes.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Application\RGB_Control\rgb_modes.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
