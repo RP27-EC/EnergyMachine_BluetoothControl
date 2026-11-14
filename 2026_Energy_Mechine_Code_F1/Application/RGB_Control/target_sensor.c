@@ -5,12 +5,14 @@
 #include "rgb_state.h"
 #define NOT_WORKING_WINDOW 2500 // 5秒 / 2ms = 2500次采样
 #define NOT_WORKING_RATIO 50    // 窗口内至少 50% 的采样超阈值时判异常
+/* 十环一次性上电诊断状态，归采样模块私有，不随单次击打复位。 */
 typedef struct
 {
-    uint16_t not_working[10];        // 十环在诊断窗口内超过压力阈值的次数
-    Rings_Broken_t Rings_Broken;     // 诊断结果；异常环的采样随后被屏蔽
-    uint16_t not_working_cycle_cnt;  // 主控在线后累计的诊断轮数
-    uint8_t not_working_detect_done; // 一次性诊断完成标志，完成后不自动重检
+    uint16_t not_working[10]; // 索引 0～9 对应 1～10 环，累计诊断窗口内超阈值次数，静态初始化为 0
+    Rings_Broken_t Rings_Broken;    // 1 表示对应环被判异常；诊断完成时写入，此后将该环采样置 0
+    uint16_t not_working_cycle_cnt; // 仅主控在线且诊断未完成时每轮加 1，达到 2500 后结算诊断
+    uint8_t
+        not_working_detect_done; // 0 继续累计、1 诊断结束；静态初始化为 0，完成后保持 1，不自动重检
 } SensorHealthState;
 static SensorHealthState sensor_health;
 Rings_Key_t Rings_Key;

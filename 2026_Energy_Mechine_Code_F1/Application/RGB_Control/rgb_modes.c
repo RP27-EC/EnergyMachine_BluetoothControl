@@ -3,11 +3,12 @@
  * @brief 灯光测试、传感器测试与单点训练灯效。
  */
 #include "rgb_state.h"
+/* 单点训练灯效私有缓存；各成员复位条件不同，不能简单合并清零。 */
 typedef struct
 {
-    uint8_t last_score; // 单点训练最近一次有效环数
-    int8_t first;       // 首次进入训练灯效的一次性绘制标志，保留原生命周期
-    int8_t llast_score; // 上次处理的成绩，用于检测成绩变化
+    uint8_t last_score; // 单点训练最近有效环数；误击或停止工作时清零，采到 1～10 环时更新
+    int8_t first; // 0 尚未首次绘制、1 已绘制；首次进入单点训练置 1，保留原逻辑不在模式切换时复位
+    int8_t llast_score; // 上次处理的训练成绩；成绩变化时更新，不随 last_score 的清零自动清零
 } SingleScoreState;
 static SingleScoreState single_score;
 /* 依次写入灯区并延时；实际装载仍在 Total_Control 末尾，逐区效果取决于刷新方式。 */
