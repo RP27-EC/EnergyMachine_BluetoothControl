@@ -1,0 +1,29 @@
+# 基础风格基于 LLVM
+BasedOnStyle: LLVM
+
+# 缩进使用 4 个空格（嵌入式 C 语言经典风格，千万别用默认的 2 格）
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+
+# 大括号换行风格：Allman 风格（每个 { 和 } 独立占一行，非常清晰直观）
+BreakBeforeBraces: Allman
+AllowShortFunctionsOnASingleLine: None
+
+# 每行最大字符数，超过自动优雅换行（防止代码横向拉得太长）
+ColumnLimit: 100
+
+# 禁止将短的 if 语句压成单行
+AllowShortIfStatementsOnASingleLine: false
+
+# 指针和引用的 * 靠在变量名旁边：uint8_t *data 而不是 uint8_t* data
+PointerAlignment: Right
+
+# 操作符两边自动补空格：a=b+1 变成 a = b + 1
+SpaceBeforeAssignmentOperators: true
+
+# 保留头文件顺序，避免嵌入式工程中的包含依赖受到影响
+SortIncludes: false
+
+# 保留注释段落，不按列宽重新折行
+ReflowComments: false
