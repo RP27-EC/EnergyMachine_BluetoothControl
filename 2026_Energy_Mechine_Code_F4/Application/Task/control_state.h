@@ -23,7 +23,6 @@ typedef struct
 {
     uint8_t last_time;
     uint8_t last_ring;
-    uint8_t display_mode;
     uint8_t Time;
     float Time_big;
     float Time_small;

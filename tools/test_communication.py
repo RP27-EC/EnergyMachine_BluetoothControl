@@ -66,10 +66,12 @@ int main(void) {
  for(unsigned b=0;b<8;b++) can1_rx_data[b]=(uint8_t)(k+b*17);
  for(unsigned j=0;j<5;j++) {
 '''
-    s+=('Board_RX(0x301+j,can1_rx_data); uint8_t *p=(uint8_t *)&Board_Order_info[j]; for(unsigned b=0;b<8;b++) record(p[b]);' if board=='F1' else 'BOARD_CAN1_RX(0x101+j,can1_rx_data); uint8_t *p=(uint8_t *)&Big_Fu_info[j]; for(unsigned b=0;b<7;b++) record(p[b]);')+'\n}\n}\n'
+    s+=('CAN1_rxDataHandler(0x301+j,can1_rx_data); uint8_t *p=(uint8_t *)&Board_Order_info[j]; for(unsigned b=0;b<8;b++) record(p[b]);' if board=='F1' else 'CAN1_rxDataHandler(0x101+j,can1_rx_data); uint8_t *p=(uint8_t *)&Big_Fu_info[j]; for(unsigned b=0;b<7;b++) record(p[b]);')+'\n}\n}\n'
+    if board=='F1':
+        s+='for(unsigned mode=0;mode<3;mode++) { can1_rx_data[0]=mode; CAN1_rxDataHandler(0x306,can1_rx_data); assert(ring_mode==mode); record(ring_mode); }\n'
     if not old:
         s+='uint8_t alternate[8]={9,8,7,6,5,4,3,2};\n'
-        s+=('Board_RX(0x301,alternate); assert(Board_Order_info[0].Set_Color==6);' if board=='F1' else 'BOARD_CAN1_RX(0x101,alternate); assert(Big_Fu_info[0].Ring_number==5);')+'\n'
+        s+=('CAN1_rxDataHandler(0x301,alternate); assert(Board_Order_info[0].Set_Color==6);' if board=='F1' else 'CAN1_rxDataHandler(0x101,alternate); assert(Big_Fu_info[0].Ring_number==5);')+'\n'
     return s+'printf("%llu\\n",(unsigned long long)trace);return 0; }\n'
 
 

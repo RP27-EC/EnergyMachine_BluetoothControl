@@ -70,10 +70,9 @@ typedef struct
 } Board_info_t;
 
 /*发送给F1的数据*/
- //发送给F1
+//发送给F1
 
 /*发送给F4的数据*/
-
 
 typedef struct
 {

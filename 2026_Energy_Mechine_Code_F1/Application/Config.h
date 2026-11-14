@@ -38,5 +38,3 @@
 #define DATA_DISPLAY 1 //是否显示环数  用灯珠拼数字显示总环数。
 
 #define RING_TRUE 1 //1是小符模式下击打亮对应的灯，0是亮1环对应规则
-
-#define NOT_WORKING_NUM 2500 //坏环检测，已成孤儿宏？

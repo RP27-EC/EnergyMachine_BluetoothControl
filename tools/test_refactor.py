@@ -28,7 +28,7 @@ def clean(text):
     return re.sub(r'^\s*#\s*include[^\n]*', '', text, flags=re.M)
 
 
-def application(board, old=False):
+def application(board, old=False, number=4):
     root = f"2026_Energy_Mechine_Code_{board}/Application/"
     out = '#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n#include <setjmp.h>\n'
     out += '''
@@ -44,6 +44,8 @@ static void record(unsigned v) { trace = (trace ^ v) * 1099511628211ULL; }
                else ["rp_config.h", "CAN/CAN_receive.h"])
     for h in headers:
         s = clean(read(root+h, old))
+        if board == 'F1' and h == 'Config.h':
+            s = re.sub(r'(#define BOARD_NUMBER)\s+\d+', rf'\g<1> {number}', s)
         if board == 'F4':
             s = re.sub(r'extern[^;]+;', '', s)
         out += '\n'+s+'\n'
@@ -170,10 +172,15 @@ int main(int argc,char **argv) {
 
 
 def run(board, old, directory):
-    stem=directory/f'{board}-{old}'
-    stem.with_suffix('.c').write_text(application(board,old),encoding='utf-8')
-    subprocess.run([shutil.which('gcc'),'-std=c99','-funsigned-char','-w',str(stem.with_suffix('.c')),'-lm','-o',str(stem.with_suffix('.exe'))],check=True)
-    return [subprocess.check_output([str(stem.with_suffix('.exe')),str(seed)],timeout=20).strip() for seed in [1,17,233]]
+    results=[]
+    for number in (range(5) if board=='F1' else [0]):
+        stem=directory/f'{board}-{old}-{number}'
+        stem.with_suffix('.c').write_text(application(board,old,number),encoding='utf-8')
+        subprocess.run([shutil.which('gcc'),'-std=c99','-funsigned-char',
+                        '-Werror=implicit-function-declaration', '-Werror=implicit-int',
+                        str(stem.with_suffix('.c')),'-lm','-o',str(stem.with_suffix('.exe'))],check=True)
+        results.extend(subprocess.check_output([str(stem.with_suffix('.exe')),str(seed)],timeout=20).strip() for seed in [1,17,233])
+    return results
 
 
 if __name__=='__main__':
@@ -182,5 +189,5 @@ if __name__=='__main__':
         for board in (['F1','F4'] if args.board=='all' else [args.board]):
             expected=run(board,True,Path(tmp)); actual=run(board,False,Path(tmp))
             assert actual==expected, f'{board}: baseline={expected}, current={actual}'
-            print(f'{board}: 3 x 12000 steps match baseline {BASELINE}: {actual}')
+            print(f'{board}: {len(actual)} x 12000 steps match baseline {BASELINE}')
 

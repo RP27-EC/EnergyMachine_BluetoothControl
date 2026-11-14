@@ -119,5 +119,4 @@ void TargetSensor_Update(void)
         //			Rings_Key.nine_ring = 0;
         //			Rings_Key.ten_ring = 0;//ºÅ
     }
-
 }

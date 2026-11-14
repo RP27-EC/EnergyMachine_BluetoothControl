@@ -19,7 +19,6 @@ typedef struct
 
 /*发送给F4的数据*/
 
-
 extern Big_Fu_info_t Big_Fu_info[5];
 
 uint8_t Board_Tx(uint32_t std, uint8_t *data, char can, uint32_t DL);

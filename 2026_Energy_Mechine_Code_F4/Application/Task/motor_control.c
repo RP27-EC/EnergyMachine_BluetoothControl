@@ -1,5 +1,5 @@
 #include "control_modules.h"
-MotorState motor_state = {0, 0, 0, 0, 0, 0, 0.0f, 0, 0, 0, 0, 0, 0};
+MotorState motor_state = {0};
 void MotorControl_Step(void)
 {
     motor_state.s2_down_now = rc.info->s2;
@@ -40,7 +40,7 @@ void MotorControl_Step(void)
 
     if (!game_state.small_speed && game_state.big_speed)
     {
-        /* 首次进入大符模式时计算相位偏移，使正弦不从0开始  
+        /* 首次进入大符模式时计算相位偏移，使正弦不从0开始
     首次切入大符时，从当前实际转速反解出正弦相位，让曲线“无缝衔接”当前速度，
     而不是从 sin(0)=0 开始突跳。 */
         if (!motor_state.prev_big_speed)

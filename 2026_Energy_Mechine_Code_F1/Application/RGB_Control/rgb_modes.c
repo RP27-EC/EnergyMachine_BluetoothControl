@@ -301,4 +301,3 @@ void DAFU_SingleScore_Control(void)
         WS_WriteAll_RGB_Frame_up(0, 0, 0);
     }
 }
-

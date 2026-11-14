@@ -1,5 +1,5 @@
 #include "control_modules.h"
-DisplayState display_state = {0, 0, 0, 0, 0.0f, 0.0f, 0, 0, 0, 0, 0};
+DisplayState display_state = {0};
 static uint8_t time_to_u8_0_99(float t_s)
 {
     int32_t t = (int32_t)(t_s + 0.5f); //四舍五入
@@ -23,7 +23,6 @@ void ScoreDisplay_Reset(void)
 {
     display_state.Time = 0;
     display_state.last_time = 0;
-    display_state.display_mode = 0;
     display_state.Time_big = 0.0f;
     display_state.Time_small = 0.0f;
     display_state.big_time_running = 0;
@@ -116,18 +115,15 @@ void ScoreDisplay_Step(float dt_s)
     {
         show_time = display_state.Time;
         show_ring = display_state.last_hit_ring;
-        display_state.display_mode = 1;
     }
     else if (SW1_DOWN && has_hit_now) // 单发模式：受击时显示当前环数
     {
         show_time = 0;
         show_ring = display_state.last_hit_ring;
-        display_state.display_mode = 2;
     }
     else if (hit_done_now) // 击打完成后：显示环数
     {
         show_ring = ring_to_show;
-        display_state.display_mode = 2;
     }
 
     if (show_time != display_state.last_time || show_ring != display_state.last_ring)

@@ -30,3 +30,7 @@
 # 各种系统临时文件
 Thumbs.db
 .DS_Store
+
+# Python verification cache
+__pycache__/
+*.pyc

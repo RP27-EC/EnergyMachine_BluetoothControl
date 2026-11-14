@@ -1,5 +1,6 @@
 #include "control_modules.h"
-GameState game_state = {0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+GameState game_state = {
+    .small_speed = 1, .timeout_enabled = 1, .advance_on_hit = 1, .dual_target_enabled = 1};
 void EnergyGame_Step(void)
 {
     for (int i = 0; i <= 4; i++)
@@ -35,7 +36,6 @@ void EnergyGame_Step(void)
                         game_state.hit_group_cnt = 0;
                         cnt_ms = 0;
                         game_state.successed_time = 0;
-                        display_state.display_mode = 0;
                     }
                 }
             }
@@ -134,7 +134,6 @@ void EnergyGame_Step(void)
                         game_state.hit_group_cnt = 0;
                         cnt_ms = 0;
                         game_state.successed_time = 0;
-                        display_state.display_mode = 0;
                     }
                 }
                 //2片待激活灯臂有任何一片在2.5s被击打，被击中的灯臂立刻变成不可激活状态，
@@ -440,7 +439,6 @@ void EnergyGame_Step(void)
         game_state.last_hit_group_cnt = 0;
         game_state.successed_time = 0;
         display_state.last_ring = 0;
-        display_state.display_mode = 0;
         game_state.reflash_cntt++; //here 自增计数
 
         //WS_ShowNum_TimeRing(0,0,NUM_RED,NUM_GREEN,NUM_BLUE);
