@@ -4,21 +4,10 @@
 #include "main.h"
 #include "CAN_receive.h"
 
-//rm motor data
+/* 速度控制使用的本地电机反馈，不是 CAN 线上报文结构体。 */
 typedef struct
 {
-    int16_t speed_rpm;
-    int16_t real_current;
-    int16_t given_current;
-    uint8_t hall;
-    int16_t angle;       //abs angle range:[0,8191]
-    uint16_t last_angle; //abs angle range:[0,8191]
-    uint16_t offset_angle;
-    int32_t round_cnt;
-    int32_t total_angle;
-    uint8_t buf_idx;
-    uint16_t fited_angle;
-    uint32_t msg_cnt;
+    int16_t speed_rpm; // 实际转速，单位 rpm；由反馈帧字节 2、3 解析，供速度 PID 使用
 } motor_measure_t;
 
 typedef struct __pid_t

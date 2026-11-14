@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 Push-Location $root
 try {
-    foreach ($test in @('test_refactor.py', 'test_communication.py', 'test_initialization.py')) {
+    foreach ($test in @('test_refactor.py', 'test_communication.py', 'test_initialization.py', 'test_motor.py')) {
         python (Join-Path $PSScriptRoot $test)
         if ($LASTEXITCODE -ne 0) { throw "$test failed" }
     }

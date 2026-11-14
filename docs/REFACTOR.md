@@ -75,6 +75,14 @@ DisplayState 仍在内部头文件共享。后续若进一步收紧访问权，�
 NOT_WORKING_NUM。调试观察应使用现有状态结构体中的字段；旧变量名不再存在。
 原中文注释按原文件编码移动，未进行全库编码转换。
 
+后续电机反馈清理：`motor_measure_t` 仅保留速度 PID 实际读取的 `speed_rpm`。
+移除未使用的 given_current、buf_idx、fited_angle、msg_cnt，移除仅写入未读取的
+real_current、hall，并移除最终结果没有业务读取的 angle、last_angle、offset_angle、
+round_cnt、total_angle 及相应计算。这改变了调试器可观察到的历史字段集合，但不改变
+当前速度闭环消费的反馈和控制报文。此结构体没有按内存布局发送，CAN 帧格式不变。
+`test_motor.py` 将全部 65536 种速度编码分别送入原版与当前实际电机解析、PID 和发送
+函数，比较反馈转速与 CAN 输出；不以简化版 PID 替身代替这一检查。
+
 ## 自动验证
 
 Windows PowerShell，在仓库根目录执行：
@@ -99,6 +107,7 @@ Keil ARMCC 5。Keil 路径默认为 `D:\Keil_C51\UV4\UV4.exe`，可用 `-Uv` 覆
 | test_refactor.py | 从 Git 基线提取原代码，与当前模块实际 C 代码分别编译运行；F1 五种板号各三组、F4 三组，每组 12000 步 |
 | test_communication.py | 实际业务收发函数，含 30000 计数回绕、板号范围、轮询顺序、字段字节、环模式发送和独立接收缓冲区 |
 | test_initialization.py | 非零内存下重复初始化，比较包括未覆盖字段在内的字节结果 |
+| test_motor.py | 全部 65536 种转速编码，真实电机解析、PID 和 CAN 打包的新旧对比 |
 | tests/protocol_test.c | 不同值的固定报文样本、编解码字段顺序及五板 ID 映射 |
 | Clang-Format | 两个 Application、Common、tests 中所有 C/H |
 | Keil | 两端实际工程源文件与链接集成 |

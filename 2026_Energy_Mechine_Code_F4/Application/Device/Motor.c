@@ -33,19 +33,10 @@ void PID_struct_init(pid_t *pid, uint32_t maxout, uint32_t intergral_limit, floa
     pid->i = ki;
     pid->d = kd;
 }
+/* 当前只使用转速反馈；未消费的角度链、电流和附加状态不再保存或计算。 */
 void get_motor_measure(motor_measure_t *ptr)
 {
-    ptr->last_angle = ptr->angle;
-    ptr->angle = (uint16_t)(can2_rx_data[0] << 8 | can2_rx_data[1]);
-    ptr->real_current = (int16_t)(can2_rx_data[4] << 8 | can2_rx_data[5]);
     ptr->speed_rpm = (int16_t)(can2_rx_data[2] << 8 | can2_rx_data[3]);
-    ptr->hall = can2_rx_data[6];
-
-    if (ptr->angle - ptr->last_angle > 4096)
-        ptr->round_cnt--;
-    else if (ptr->angle - ptr->last_angle < -4096)
-        ptr->round_cnt++;
-    ptr->total_angle = ptr->round_cnt * 8192 + ptr->angle - ptr->offset_angle;
 }
 
 void MOTOR_CAN2_RX(uint32_t canId, uint8_t *rxBuf)
