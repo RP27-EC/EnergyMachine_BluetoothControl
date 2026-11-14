@@ -1,6 +1,10 @@
+/**
+ * @file Device_control.c
+ * @brief 业务任务入口，按原顺序处理游戏、电机、遥控与显示。
+ */
 #include "control_modules.h"
 
-/* Kept external: the default RTOS task advances these clocks. */
+/* 默认 RTOS 任务每轮递增的共享时钟，沿用原实现，不是硬件精确毫秒计时。 */
 float usTms;
 float cnt_ms;
 int ring_mode = 0;
@@ -51,6 +55,7 @@ void Device_control(void const *argument)
         if (RC_ONLINE)
         {
             //设置颜色
+            // 顺序影响本轮使用旧设置还是新设置，提取模块后仍保持原次序。
             EnergyGame_Step();
 
             MotorControl_Step();

@@ -1,16 +1,21 @@
+/**
+ * @file target_sensor.c
+ * @brief 十环采样、塌陷屏蔽、故障统计与坏环屏蔽。
+ */
 #include "rgb_state.h"
 #define NOT_WORKING_WINDOW 2500 // 5秒 / 2ms = 2500次采样
-#define NOT_WORKING_RATIO 50    // 80%时间压力超标→判定损坏
+#define NOT_WORKING_RATIO 50    // 窗口内至少 50% 的采样超阈值时判异常
 typedef struct
 {
-    uint16_t not_working[10];
-    Rings_Broken_t Rings_Broken;
-    uint16_t not_working_cycle_cnt;
-    uint8_t not_working_detect_done;
+    uint16_t not_working[10];        // 十环在诊断窗口内超过压力阈值的次数
+    Rings_Broken_t Rings_Broken;     // 诊断结果；异常环的采样随后被屏蔽
+    uint16_t not_working_cycle_cnt;  // 主控在线后累计的诊断轮数
+    uint8_t not_working_detect_done; // 一次性诊断完成标志，完成后不自动重检
 } SensorHealthState;
 static SensorHealthState sensor_health;
 Rings_Key_t Rings_Key;
 uint8_t pressure = PRESSURE;
+/* 读取串口十环采样，先应用塌陷配置，再统计故障和屏蔽坏环；结果写入 Rings_Key。 */
 void TargetSensor_Update(void)
 {
     Rings_Key.one_ring = Rx_Packet.RxData.ring1;
@@ -40,7 +45,7 @@ void TargetSensor_Update(void)
         Rings_Key.six_ring = 0;
     }
 
-    // 上电后5s内检测损坏靶环(需等主控在线)
+    // 主控在线后累计 2500 轮；任务约 2ms 一轮，窗口约 5 秒，实际受调度影响。
     if (!sensor_health.not_working_detect_done && can_online)
     {
         uint8_t *rings[10] = {

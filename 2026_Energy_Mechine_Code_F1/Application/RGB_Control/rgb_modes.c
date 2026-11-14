@@ -1,11 +1,16 @@
+/**
+ * @file rgb_modes.c
+ * @brief 灯光测试、传感器测试与单点训练灯效。
+ */
 #include "rgb_state.h"
 typedef struct
 {
-    uint8_t last_score;
-    int8_t first;
-    int8_t llast_score;
+    uint8_t last_score; // 单点训练最近一次有效环数
+    int8_t first;       // 首次进入训练灯效的一次性绘制标志，保留原生命周期
+    int8_t llast_score; // 上次处理的成绩，用于检测成绩变化
 } SingleScoreState;
 static SingleScoreState single_score;
+/* 依次写入灯区并延时；实际装载仍在 Total_Control 末尾，逐区效果取决于刷新方式。 */
 void RGB_Test_Control(void)
 {
     /*模式*/
@@ -101,6 +106,7 @@ void RGB_Test_Control(void)
     HAL_Delay(SELF_TEST_DELAY);
 }
 
+/* 传感器测试：未记录触发的环显示绿色，已触发的环熄灭。 */
 void Target_Test_Control(void)
 {
 
@@ -199,6 +205,7 @@ void Target_Test_Control(void)
     }
 }
 
+/* 单点训练：维持待击打图案并记录最近环数；原版注释掉的数字绘制仍不启用。 */
 void DAFU_SingleScore_Control(void)
 {
     /* 颜色实时更新 */

@@ -119,6 +119,7 @@ void Board_RX(uint32_t ID, uint8_t *data)
 
     case CAN_BOARD_ID_1_F: //0x301
     {
+        // 使用本帧传入的数据地址；当前 HAL 路径仍指向原全局数组，无额外拷贝。
         Energy_DecodeOrder(&Board_Order_info[0], data); //第一篇扇叶
         Board_Can_info.B1_offline_cnt = 0;
 

@@ -1,5 +1,10 @@
+/**
+ * @file score_display.c
+ * @brief 比赛计时、成绩显示与重复刷新抑制。
+ */
 #include "control_modules.h"
 DisplayState display_state = {0};
+/* 秒数四舍五入并限制到两位十进制显示范围。 */
 static uint8_t time_to_u8_0_99(float t_s)
 {
     int32_t t = (int32_t)(t_s + 0.5f); //四舍五入
@@ -11,6 +16,7 @@ static uint8_t time_to_u8_0_99(float t_s)
 }
 
 //将一个非负数限制到99以内，避免超出两位数字范围。
+/* 环数限制到 0～99，避免超出显示范围。 */
 static uint8_t u8_limit_0_99(uint16_t v)
 {
     if (v > 99)
@@ -19,6 +25,7 @@ static uint8_t u8_limit_0_99(uint16_t v)
 }
 
 //清理大小符计时和部分显示状态，并显示“0000”。
+/* 清计时和显示缓存，并立即显示零；不同于离线分支只清状态。 */
 void ScoreDisplay_Reset(void)
 {
     display_state.Time = 0;
@@ -33,7 +40,8 @@ void ScoreDisplay_Reset(void)
     WS_ShowNum_TimeRing(0, 0, NUM_RED, NUM_GREEN, NUM_BLUE);
 }
 
-//================主入口========持续读取状态，执行扇叶切换、计分、复位、电机控制和显示更新。
+// 仅处理成绩与时间显示，目标推进和电机控制由其他模块负责。
+/* dt_s 为任务实际间隔秒数；首次有效击打后计时，整轮结束后停止并显示成绩。 */
 void ScoreDisplay_Step(float dt_s)
 {
     uint8_t has_hit_now = 0;

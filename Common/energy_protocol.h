@@ -1,4 +1,9 @@
-/* Shared wire contract. Local runtime state must not be added to these messages. */
+/**
+ * @file energy_protocol.h
+ * @brief F1 叶片板与 F4 主控共用的 CAN 线上协议。
+ * 指令为 8 字节，反馈为 7 字节，字段顺序由编解码函数固定。
+ * 本地诊断、计时状态不直接追加进报文；协议扩展需同时协调两端。
+ */
 #ifndef ENERGY_PROTOCOL_H
 #define ENERGY_PROTOCOL_H
 #include <stdint.h>
@@ -13,25 +18,26 @@
 #define ENERGY_MODE_SINGLE_SCORE 4u
 typedef struct
 {
-    uint8_t hitted_so_shutdown;
-    uint8_t enable_ready;
-    uint8_t Board_Work;
-    uint8_t Set_Color;
-    uint8_t Total_ring_number;
-    uint8_t Small_or_Big;
-    uint8_t mode;
-    uint8_t Big_group_number;
+    uint8_t hitted_so_shutdown; // 主控下发的击中后关闭字段
+    uint8_t enable_ready;       // 清除命中、误击和环数的准备指令
+    uint8_t Board_Work;         // 本叶片工作标志
+    uint8_t Set_Color;          // 主控指定的颜色
+    uint8_t Total_ring_number;  // 显示成绩：小符总环数，大符平均环数乘 10
+    uint8_t Small_or_Big;       // 0 小符，1 大符
+    uint8_t mode;               // 0 关闭、1 灯光测试、2 传感器测试、3 正常、4 单点训练
+    uint8_t Big_group_number;   // 大符显示阶段，阶段 6 为结束显示
 } Board_Order_info_t;
 typedef struct
 {
-    uint8_t Color;
-    uint8_t Last_Color;
-    uint8_t Hit_LED_state;
-    uint8_t Single_Hit_State;
-    uint8_t Ring_number;
-    uint8_t hit_wrong;
-    uint8_t fb_hitted_so_shutdown;
+    uint8_t Color;                 // 当前颜色，0 红色、1 蓝色
+    uint8_t Last_Color;            // 历史颜色反馈字段，保留原协议位置
+    uint8_t Hit_LED_state;         // 本轮命中状态，供灯效和 F4 判断
+    uint8_t Single_Hit_State;      // 本叶片命中后的显示状态
+    uint8_t Ring_number;           // 本叶片记录的环数
+    uint8_t hit_wrong;             // 误击标志，由业务处理后清除
+    uint8_t fb_hitted_so_shutdown; // 击中后关闭反馈字段，保留原协议位置
 } Big_Fu_info_t;
+/* F4 按字段编码 8 字节指令；调用者保证 data 容量。 */
 static __inline void Energy_EncodeOrder(uint8_t *data, const Board_Order_info_t *value)
 {
     data[0] = value->hitted_so_shutdown;
@@ -43,6 +49,7 @@ static __inline void Energy_EncodeOrder(uint8_t *data, const Board_Order_info_t 
     data[6] = value->mode;
     data[7] = value->Big_group_number;
 }
+/* F1 从 data 读取 8 字节指令；data 只读，value 接收结果，调用者保证长度。 */
 static __inline void Energy_DecodeOrder(Board_Order_info_t *value, const uint8_t *data)
 {
     value->hitted_so_shutdown = data[0];
@@ -54,6 +61,7 @@ static __inline void Energy_DecodeOrder(Board_Order_info_t *value, const uint8_t
     value->mode = data[6];
     value->Big_group_number = data[7];
 }
+/* F1 按字段编码 7 字节反馈，不依赖结构体内存对齐。 */
 static __inline void Energy_EncodeFeedback(uint8_t *data, const Big_Fu_info_t *value)
 {
     data[0] = value->Color;
@@ -64,6 +72,7 @@ static __inline void Energy_EncodeFeedback(uint8_t *data, const Big_Fu_info_t *v
     data[5] = value->hit_wrong;
     data[6] = value->fb_hitted_so_shutdown;
 }
+/* F4 从传入 data 读取 7 字节反馈，不隐式读取全局接收数组。 */
 static __inline void Energy_DecodeFeedback(Big_Fu_info_t *value, const uint8_t *data)
 {
     value->Color = data[0];
@@ -74,10 +83,12 @@ static __inline void Energy_DecodeFeedback(Big_Fu_info_t *value, const uint8_t *
     value->hit_wrong = data[5];
     value->fb_hitted_so_shutdown = data[6];
 }
+/* 索引 0～4 映射到反馈 ID 0x101～0x105；调用者保证索引有效。 */
 static __inline uint32_t Energy_FeedbackId(unsigned index)
 {
     return 0x101u + index;
 }
+/* 索引 0～4 映射到指令 ID 0x301～0x305；调用者保证索引有效。 */
 static __inline uint32_t Energy_OrderId(unsigned index)
 {
     return 0x301u + index;

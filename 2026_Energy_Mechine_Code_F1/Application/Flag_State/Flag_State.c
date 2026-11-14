@@ -1,5 +1,6 @@
 #include "Flag_State.h"
 
+/* 初始化五板指令，只有索引 0 默认工作；按原语义不覆盖 Big_group_number。 */
 void Board_Order_info_Init(Board_Order_info_t *Order)
 {
     unsigned index;
@@ -16,6 +17,7 @@ void Board_Order_info_Init(Board_Order_info_t *Order)
     }
 }
 
+/* 逐板清除七个反馈字段，不合并其他模块的运行复位。 */
 void Big_Fu_info_Init(Big_Fu_info_t *Big_Fu)
 {
     unsigned index;

@@ -58,6 +58,7 @@ void BOARD_CAN1_RX(uint32_t canId, uint8_t *rxBuf)
     {
     case CAN_BOARD_ID_1:
     {
+        // 使用本帧传入的数据地址；当前 HAL 路径仍指向原全局数组，无额外拷贝。
         Energy_DecodeFeedback(&Big_Fu_info[0], rxBuf);
         Board_info.B1_offline_cnt = 0;
         break;

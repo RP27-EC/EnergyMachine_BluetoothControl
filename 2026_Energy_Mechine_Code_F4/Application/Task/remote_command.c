@@ -1,4 +1,9 @@
+/**
+ * @file remote_command.c
+ * @brief 遥控输入转换为速度模式、颜色、测试和塌陷设置。
+ */
 #include "control_modules.h"
+/* 摇杆组合切换大小符并请求复位；两个独立 if 的优先顺序沿用原代码。 */
 void RemoteCommand_SelectSpeedMode(void)
 {
     if (CH0_VALUE <= -600 && CH1_VALUE >= 600) //摇杆组合切小符
@@ -18,6 +23,7 @@ void RemoteCommand_SelectSpeedMode(void)
             game_state.Reset = 1;
     }
 }
+/* 更新颜色、训练/测试与塌陷配置；在游戏推进后调用，部分设置下一轮生效。 */
 void RemoteCommand_UpdateMode(void)
 {
     static uint8_t last_sw2 = 0xFF;

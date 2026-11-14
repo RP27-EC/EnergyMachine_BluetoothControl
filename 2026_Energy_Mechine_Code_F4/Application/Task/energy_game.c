@@ -1,6 +1,11 @@
+/**
+ * @file energy_game.c
+ * @brief 大小符流程、目标切换、成绩累计与复位。
+ */
 #include "control_modules.h"
 GameState game_state = {
     .small_speed = 1, .timeout_enabled = 1, .advance_on_hit = 1, .dual_target_enabled = 1};
+/* 同步颜色并清准备标志，再推进游戏和复位；保留独立 if 的执行顺序。 */
 void EnergyGame_Step(void)
 {
     for (int i = 0; i <= 4; i++)

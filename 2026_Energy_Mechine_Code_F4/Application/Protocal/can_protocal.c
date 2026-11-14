@@ -39,6 +39,7 @@ void Board_Info_Tx(void)
 {
 
     i++;
+    // 保留先自增再取模：首次发索引 1，达到 30000 后再按原规则清零。
     unsigned index = i % ENERGY_BOARD_COUNT;
     Energy_EncodeOrder(Can_Board_Order_data, &Board_Order_info[index]);
     Board_Tx(Energy_OrderId(index), Can_Board_Order_data, 1, ENERGY_ORDER_SIZE);

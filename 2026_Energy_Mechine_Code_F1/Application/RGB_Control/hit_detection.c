@@ -1,13 +1,18 @@
+/**
+ * @file hit_detection.c
+ * @brief 击打与误击判定，维护释放后重新允许击打的私有状态。
+ */
 #include "rgb_state.h"
 typedef struct
 {
-    uint16_t Target_hit_cnt;
-    uint8_t last_work;
-    uint8_t armed;
-    uint16_t release_cnt;
+    uint16_t Target_hit_cnt; // 自指定复位点起累计的处理轮数，不是毫秒
+    uint8_t last_work;       // 上一轮工作标志，用于识别刚被激活
+    uint8_t armed;           // 释放检查通过后允许接受下一次击打
+    uint16_t release_cnt;    // 连续无压力触发的轮数，达到 40 后允许击打
 } HitDetectionState;
 static HitDetectionState hit_state;
 Rings_Key_record_t Rings_Key_record;
+/* 由通信任务调用：释放检查 → 更新采样 → 判定击打/误击，更新反馈和环记录。 */
 void Target_Data_Handle(void)
 {
     //===================弹丸先松开sensor一会，再算下一次击打==========================
@@ -28,7 +33,7 @@ void Target_Data_Handle(void)
         if (!hit_level)
         {
             if (++hit_state.release_cnt >= 40)
-            { // 此处自增  20次≈100ms(若5ms周期)，可按实际调   连续40次检查都没有压力触发
+            { // 连续 40 次检查未触发压力后允许新击打；按处理轮数计，不等同固定时长
                 hit_state.armed = 1; //允许接受新击打
             }
         }
@@ -40,6 +45,7 @@ void Target_Data_Handle(void)
 
     //===================读取每环数据==========================
 
+    // 释放检查沿用上一轮采样；此处才读取本轮数据，保持原处理顺序。
     TargetSensor_Update();
 
     hit_level = (Rings_Key.one_ring >= pressure) || (Rings_Key.two_ring >= pressure) ||
