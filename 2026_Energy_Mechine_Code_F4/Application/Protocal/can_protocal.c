@@ -39,31 +39,9 @@ void Board_Info_Tx(void)
 {
 
     i++;
-    if (i % 5 == 0)
-    {
-        memcpy(Can_Board_Order_data, &Board_Order_info[0], 8);
-        Board_Tx(CAN_BOARD_ID_1_F, Can_Board_Order_data, 1, 0x08);
-    }
-    if (i % 5 == 1)
-    {
-        memcpy(Can_Board_Order_data, &Board_Order_info[1], 8);
-        Board_Tx(CAN_BOARD_ID_2_F, Can_Board_Order_data, 1, 0x08);
-    }
-    if (i % 5 == 2)
-    {
-        memcpy(Can_Board_Order_data, &Board_Order_info[2], 8);
-        Board_Tx(CAN_BOARD_ID_3_F, Can_Board_Order_data, 1, 0x08);
-    }
-    if (i % 5 == 3)
-    {
-        memcpy(Can_Board_Order_data, &Board_Order_info[3], 8);
-        Board_Tx(CAN_BOARD_ID_4_F, Can_Board_Order_data, 1, 0x08);
-    }
-    if (i % 5 == 4)
-    {
-        memcpy(Can_Board_Order_data, &Board_Order_info[4], 8);
-        Board_Tx(CAN_BOARD_ID_5_F, Can_Board_Order_data, 1, 0x08);
-    }
+    unsigned index = i % ENERGY_BOARD_COUNT;
+    Energy_EncodeOrder(Can_Board_Order_data, &Board_Order_info[index]);
+    Board_Tx(Energy_OrderId(index), Can_Board_Order_data, 1, ENERGY_ORDER_SIZE);
 
     if (i >= 30000)
     {

@@ -58,31 +58,31 @@ void BOARD_CAN1_RX(uint32_t canId, uint8_t *rxBuf)
     {
     case CAN_BOARD_ID_1:
     {
-        get_DAFU_measure(&Big_Fu_info[0]);
+        Energy_DecodeFeedback(&Big_Fu_info[0], rxBuf);
         Board_info.B1_offline_cnt = 0;
         break;
     }
     case CAN_BOARD_ID_2:
     {
-        get_DAFU_measure(&Big_Fu_info[1]);
+        Energy_DecodeFeedback(&Big_Fu_info[1], rxBuf);
         Board_info.B2_offline_cnt = 0;
         break;
     }
     case CAN_BOARD_ID_3:
     {
-        get_DAFU_measure(&Big_Fu_info[2]);
+        Energy_DecodeFeedback(&Big_Fu_info[2], rxBuf);
         Board_info.B3_offline_cnt = 0;
         break;
     }
     case CAN_BOARD_ID_4:
     {
-        get_DAFU_measure(&Big_Fu_info[3]);
+        Energy_DecodeFeedback(&Big_Fu_info[3], rxBuf);
         Board_info.B4_offline_cnt = 0;
         break;
     }
     case CAN_BOARD_ID_5:
     {
-        get_DAFU_measure(&Big_Fu_info[4]);
+        Energy_DecodeFeedback(&Big_Fu_info[4], rxBuf);
         Board_info.B5_offline_cnt = 0;
 
         break;

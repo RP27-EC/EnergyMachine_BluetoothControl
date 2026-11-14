@@ -21,6 +21,7 @@
 #define CAN_RECEIVE_H
 
 #include "main.h"
+#include "../../../Common/energy_protocol.h"
 #include "rc.h"
 
 #define BOARD_CAN hcan1
@@ -69,29 +70,10 @@ typedef struct
 } Board_info_t;
 
 /*发送给F1的数据*/
-typedef struct
-{
-    uint8_t hitted_so_shutdown;
-    uint8_t enable_ready;
-    uint8_t Board_Work;
-    uint8_t Set_Color;
-    uint8_t Total_ring_number; //总环数
-    uint8_t Small_or_Big;
-    uint8_t mode;
-    uint8_t Big_group_number;
-} Board_Order_info_t; //发送给F1
+ //发送给F1
 
 /*发送给F4的数据*/
-typedef struct
-{
-    uint8_t Color;            //大符颜色
-    uint8_t Last_Color;       //大符颜色
-    uint8_t Hit_LED_state;    //(击中/未击中)LED状态
-    uint8_t Single_Hit_State; //单个扇叶（击中/未击中）状态
-    uint8_t Ring_number;      //单个环数
-    uint8_t hit_wrong;
-    uint8_t fb_hitted_so_shutdown;
-} Big_Fu_info_t;
+
 
 typedef struct
 {

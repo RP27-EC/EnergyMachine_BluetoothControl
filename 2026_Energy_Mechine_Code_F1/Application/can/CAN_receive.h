@@ -8,6 +8,7 @@
 #ifndef CAN_RECEIVE_H
 #define CAN_RECEIVE_H
 #include "struct_typedef.h"
+#include "../../../Common/energy_protocol.h"
 
 #define OFFLINE_TIME_MAX 25
 
@@ -49,17 +50,7 @@ typedef struct
 
 /*------------------F1的数据-----------------*/
 
-typedef struct
-{
-    uint8_t hitted_so_shutdown;
-    uint8_t enable_ready;
-    uint8_t Board_Work;
-    uint8_t Set_Color;
-    uint8_t Total_ring_number; //总环数
-    uint8_t Small_or_Big;
-    uint8_t mode; //F1 接收后赋给 Device_mode
-    uint8_t Big_group_number;
-} Board_Order_info_t;
+
 
 void CAN1_Init(void);
 void get_Centrol_measure(Board_Order_info_t *ptr);

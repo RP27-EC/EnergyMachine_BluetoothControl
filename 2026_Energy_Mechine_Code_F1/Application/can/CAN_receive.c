@@ -119,7 +119,7 @@ void Board_RX(uint32_t ID, uint8_t *data)
 
     case CAN_BOARD_ID_1_F: //0x301
     {
-        get_Centrol_measure(&Board_Order_info[0]); //第一篇扇叶
+        Energy_DecodeOrder(&Board_Order_info[0], data); //第一篇扇叶
         Board_Can_info.B1_offline_cnt = 0;
 
         break;
@@ -127,7 +127,7 @@ void Board_RX(uint32_t ID, uint8_t *data)
 
     case CAN_BOARD_ID_2_F: //0x302
     {
-        get_Centrol_measure(&Board_Order_info[1]);
+        Energy_DecodeOrder(&Board_Order_info[1], data);
         Board_Can_info.B2_offline_cnt = 0;
 
         break;
@@ -135,7 +135,7 @@ void Board_RX(uint32_t ID, uint8_t *data)
 
     case CAN_BOARD_ID_3_F:
     {
-        get_Centrol_measure(&Board_Order_info[2]);
+        Energy_DecodeOrder(&Board_Order_info[2], data);
         Board_Can_info.B3_offline_cnt = 0;
 
         break;
@@ -143,7 +143,7 @@ void Board_RX(uint32_t ID, uint8_t *data)
 
     case CAN_BOARD_ID_4_F:
     {
-        get_Centrol_measure(&Board_Order_info[3]);
+        Energy_DecodeOrder(&Board_Order_info[3], data);
         Board_Can_info.B4_offline_cnt = 0;
 
         break;
@@ -151,7 +151,7 @@ void Board_RX(uint32_t ID, uint8_t *data)
 
     case CAN_BOARD_ID_5_F:
     {
-        get_Centrol_measure(&Board_Order_info[4]);
+        Energy_DecodeOrder(&Board_Order_info[4], data);
         Board_Can_info.B5_offline_cnt = 0;
         break;
     }

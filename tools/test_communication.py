@@ -1,0 +1,86 @@
+"""Execute the actual old/new CAN business functions with a recording transport."""
+from pathlib import Path
+import subprocess
+import tempfile
+import shutil
+import re
+from test_refactor import ROOT, read, clean
+
+
+def function(text, name):
+    text=clean(text)
+    match=re.search(r'void\s+'+name+r'\s*\([^;]*?\)\s*\{',text)
+    start=match.start(); end=match.end(); depth=1
+    while depth:
+        depth += (text[end]=='{')-(text[end]=='}'); end+=1
+    return text[start:end]+'\n'
+
+
+def source(board, old):
+    root=f'2026_Energy_Mechine_Code_{board}/Application/'
+    can='can/' if board=='F1' else 'CAN/'
+    protocol='can/' if board=='F1' else 'Protocal/'
+    header=clean(read(root+can+'CAN_receive.h',old))
+    ids=re.search(r'typedef enum\s*\{.*?\}\s*can_msg_id_e;',header,re.S).group()
+    s='#include <stdint.h>\n#include <stdio.h>\n#include <string.h>\n#include <assert.h>\n'
+    s+=clean(read('Common/energy_protocol.h'))+'\n'+ids+'\n'
+    s+='''
+#define OFFLINE_TIME_MAX 25
+static uint64_t trace=1469598103934665603ULL;
+static void record(unsigned v) { trace=(trace^v)*1099511628211ULL; }
+uint8_t can1_rx_data[8],can_online,ring_mode,board_number;
+typedef struct { unsigned B1_offline_cnt,B2_offline_cnt,B3_offline_cnt,B4_offline_cnt,B5_offline_cnt,offline_cnt_max; } Link;
+Link Board_info,Board_Can_info;
+'''
+    if board=='F1':
+        s+='Board_Order_info_t Board_Order_info[5];\n'
+    else:
+        s+='Board_Order_info_t Board_Order_info[5]; Big_Fu_info_t Big_Fu_info[5];\n'
+    s+='''
+uint8_t Board_Tx(uint32_t id,uint8_t *data,char channel,uint32_t len) {
+ record(id);record(channel);record(len);
+ for(unsigned i=0;i<len;i++) record(data[i]); return 0;
+}
+void Board_RX(uint32_t id,uint8_t *data);
+void BOARD_CAN1_RX(uint32_t id,uint8_t *data);
+void MOTOR_CAN2_RX(uint32_t id,uint8_t *data) {}
+'''
+    s+=clean(read(root+protocol+'can_protocal.c',old))+'\n'
+    rx=read(root+can+'CAN_receive.c',old)
+    s+=function(rx,'get_Centrol_measure' if board=='F1' else 'get_DAFU_measure')
+    s+=function(rx,'Board_RX' if board=='F1' else 'BOARD_CAN1_RX')
+    s+='''
+int main(void) {
+ for(unsigned k=0;k<30010;k++) {
+  for(unsigned j=0;j<5;j++) {
+   uint8_t *p=(uint8_t *)&Board_Order_info[j]; for(unsigned b=0;b<8;b++) p[b]=(uint8_t)(k+j*11+b);
+'''
+    if board=='F1':
+        s+='uint8_t *q=(uint8_t *)&Big_Fu_info[j]; for(unsigned b=0;b<7;b++) q[b]=(uint8_t)(k+j*13+b);\n'
+    s+='}\n'
+    if board=='F1':
+        s+='board_number=k%7; Board_Info_Tx();\n'
+    else:
+        s+='Board_Info_Tx(); Ring_mode_Tx((k/11)%3);\n'
+    s+='''
+ for(unsigned b=0;b<8;b++) can1_rx_data[b]=(uint8_t)(k+b*17);
+ for(unsigned j=0;j<5;j++) {
+'''
+    s+=('Board_RX(0x301+j,can1_rx_data); uint8_t *p=(uint8_t *)&Board_Order_info[j]; for(unsigned b=0;b<8;b++) record(p[b]);' if board=='F1' else 'BOARD_CAN1_RX(0x101+j,can1_rx_data); uint8_t *p=(uint8_t *)&Big_Fu_info[j]; for(unsigned b=0;b<7;b++) record(p[b]);')+'\n}\n}\n'
+    if not old:
+        s+='uint8_t alternate[8]={9,8,7,6,5,4,3,2};\n'
+        s+=('Board_RX(0x301,alternate); assert(Board_Order_info[0].Set_Color==6);' if board=='F1' else 'BOARD_CAN1_RX(0x101,alternate); assert(Big_Fu_info[0].Ring_number==5);')+'\n'
+    return s+'printf("%llu\\n",(unsigned long long)trace);return 0; }\n'
+
+
+if __name__=='__main__':
+    with tempfile.TemporaryDirectory(prefix='energy-can-') as tmp:
+        for board in ['F1','F4']:
+            results=[]
+            for old in [True,False]:
+                p=Path(tmp)/f'{board}-{old}.c'; p.write_text(source(board,old),encoding='utf-8')
+                exe=p.with_suffix('.exe')
+                subprocess.run([shutil.which('gcc'),'-std=c99','-w',str(p),'-o',str(exe)],check=True)
+                results.append(subprocess.check_output([str(exe)],timeout=20))
+            assert results[0]==results[1], (board,results)
+            print(f'{board}: 30010 CAN cycles match baseline, alternate receive buffer works')
