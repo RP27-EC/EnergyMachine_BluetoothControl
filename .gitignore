@@ -1,0 +1,32 @@
+# Keil MDK 编译生成的文件
+*.o
+*.d
+*.crf
+*.axf
+*.htm
+*.build_log.htm
+*.dep
+*.map
+*.hex
+*.bin
+*.lnp
+*.sct
+*.lst
+
+# Keil 用户配置与调试缓存（保留工程骨架，不传个人窗口布局）
+*.uvguix.*
+*.uvgui.*
+*.uvoptx
+
+# 常见的输出目录
+**/Objects/
+**/Listings/
+**/Debug/
+**/Release/
+
+# VSCode 本地配置
+.vscode/
+
+# 各种系统临时文件
+Thumbs.db
+.DS_Store

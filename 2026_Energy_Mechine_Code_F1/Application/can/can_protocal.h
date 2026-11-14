@@ -14,12 +14,7 @@
 #include "string.h"
 /* Exported functions --------------------------------------------------------*/
 
-
-
-
-
 void Board_RX(uint32_t ID, uint8_t *data);
 
 void Board_Info_Tx(void);
 #endif
-
