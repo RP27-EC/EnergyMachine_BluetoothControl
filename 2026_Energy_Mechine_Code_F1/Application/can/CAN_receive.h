@@ -10,7 +10,7 @@
 #include "struct_typedef.h"
 #include "../../../Common/energy_protocol.h"
 
-#define OFFLINE_TIME_MAX 25
+// #define OFFLINE_TIME_MAX 25
 
 /* CAN send and receive ID */
 typedef enum
@@ -37,23 +37,24 @@ typedef enum
     CAN_RING_MODE = 0x306,
 } can_msg_id_e;
 
-typedef struct
-{
-    uint16_t B1_offline_cnt;
-    uint16_t B2_offline_cnt;
-    uint16_t B3_offline_cnt;
-    uint16_t B4_offline_cnt;
-    uint16_t B5_offline_cnt; //心跳
-    uint16_t offline_cnt_max;
-    uint16_t status;
-} Board_Can_info_t; //代码没发挥功能
+// 预留板间离线检测：尚未实现周期计数和超时判定，暂注释保留。
+// typedef struct
+// {
+//     uint16_t B1_offline_cnt;
+//     uint16_t B2_offline_cnt;
+//     uint16_t B3_offline_cnt;
+//     uint16_t B4_offline_cnt;
+//     uint16_t B5_offline_cnt; //心跳
+//     uint16_t offline_cnt_max;
+//     uint16_t status;
+// } Board_Can_info_t; //代码没发挥功能
 
 /*------------------F1的数据-----------------*/
 
 void CAN1_Init(void);
 
 /* Extern  ------------------------------------------------------------------*/
-extern Board_Can_info_t Board_Can_info;
+// extern Board_Can_info_t Board_Can_info;
 extern uint8_t can1_rx_data[8];
 extern Board_Order_info_t Board_Order_info[5];
 extern uint8_t ring_mode;

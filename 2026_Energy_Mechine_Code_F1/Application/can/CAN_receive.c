@@ -15,7 +15,8 @@ uint8_t ring_mode = 0;
 uint8_t can_online = 0; // 收到过一次F4的CAN帧即置1
 CAN_RxHeaderTypeDef hcan1RxFrame;
 
-Board_Can_info_t Board_Can_info;
+// 预留离线检测状态，待补齐检测流程后再启用。
+// Board_Can_info_t Board_Can_info;
 Board_Order_info_t Board_Order_info[5];
 
 //上述将.h文件中定义的结构体变量实例化，方便在.c文件中使用
@@ -99,7 +100,7 @@ void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)
 void Board_RX(uint32_t ID, uint8_t *data)
 {
     can_online = 1; // 收到任意F4帧→主控在线
-    Board_Can_info.offline_cnt_max = OFFLINE_TIME_MAX;
+    // Board_Can_info.offline_cnt_max = OFFLINE_TIME_MAX;
 
     switch (ID)
     {
@@ -108,7 +109,7 @@ void Board_RX(uint32_t ID, uint8_t *data)
     {
         // 使用本帧传入的数据地址；当前 HAL 路径仍指向原全局数组，无额外拷贝。
         Energy_DecodeOrder(&Board_Order_info[0], data); //第一篇扇叶
-        Board_Can_info.B1_offline_cnt = 0;
+        // Board_Can_info.B1_offline_cnt = 0;
 
         break;
     }
@@ -116,7 +117,7 @@ void Board_RX(uint32_t ID, uint8_t *data)
     case CAN_BOARD_ID_2_F: //0x302
     {
         Energy_DecodeOrder(&Board_Order_info[1], data);
-        Board_Can_info.B2_offline_cnt = 0;
+        // Board_Can_info.B2_offline_cnt = 0;
 
         break;
     }
@@ -124,7 +125,7 @@ void Board_RX(uint32_t ID, uint8_t *data)
     case CAN_BOARD_ID_3_F:
     {
         Energy_DecodeOrder(&Board_Order_info[2], data);
-        Board_Can_info.B3_offline_cnt = 0;
+        // Board_Can_info.B3_offline_cnt = 0;
 
         break;
     }
@@ -132,7 +133,7 @@ void Board_RX(uint32_t ID, uint8_t *data)
     case CAN_BOARD_ID_4_F:
     {
         Energy_DecodeOrder(&Board_Order_info[3], data);
-        Board_Can_info.B4_offline_cnt = 0;
+        // Board_Can_info.B4_offline_cnt = 0;
 
         break;
     }
@@ -140,7 +141,7 @@ void Board_RX(uint32_t ID, uint8_t *data)
     case CAN_BOARD_ID_5_F:
     {
         Energy_DecodeOrder(&Board_Order_info[4], data);
-        Board_Can_info.B5_offline_cnt = 0;
+        // Board_Can_info.B5_offline_cnt = 0;
         break;
     }
 
