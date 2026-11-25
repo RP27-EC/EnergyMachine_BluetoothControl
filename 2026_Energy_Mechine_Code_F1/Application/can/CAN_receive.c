@@ -65,15 +65,6 @@ void CAN1_Init(void)
 /**
  *	@brief	CAN 接收中断回调函数
  */
-static void CAN_Rx_Callback(CAN_HandleTypeDef *hcan)
-{
-    if (hcan->Instance == CAN1)
-    {
-        HAL_CAN_GetRxMessage(hcan, CAN_RX_FIFO0, &hcan1RxFrame, can1_rx_data);
-
-        CAN1_rxDataHandler(hcan1RxFrame.StdId, can1_rx_data);
-    }
-}
 
 /**
   * @brief          hal CAN fifo call back, receive motor data
@@ -89,7 +80,9 @@ void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)
 {
     if (hcan->Instance == CAN1)
     {
-        CAN_Rx_Callback(hcan);
+        HAL_CAN_GetRxMessage(hcan, CAN_RX_FIFO0, &hcan1RxFrame, can1_rx_data);
+
+        CAN1_rxDataHandler(hcan1RxFrame.StdId, can1_rx_data);
     }
 }
 
