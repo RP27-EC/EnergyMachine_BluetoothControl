@@ -66,22 +66,43 @@ static void record(unsigned v) { trace = (trace ^ v) * 1099511628211ULL; }
     out += 'void HAL_Delay(unsigned t) { record(t); }\n'
     out += clean(read(root+'Flag_State/Flag_State.c', old))+'\n'
     if board == 'F1':
+        out += '\n#include <assert.h>\n'
         out += '''
 #define BLUE 1
 #define RED 0
+typedef int UART_HandleTypeDef;
 uint8_t can1_rx_data[8], ring_mode, can_online;
 Board_Order_info_t Board_Order_info[5];
 Big_Fu_info_t Big_Fu_info[5];
-struct { struct { uint8_t ring6,ring7,ring8,ring9,ring10,ring1,ring2,ring3,ring4,ring5; } RxData; } Rx_Packet;
 '''
-        sources = ['RGB_Control/RGB_Control.c']
+        uart_header = clean(read(root+'uart_protocal/uart_protocal.h', old))
+        # Translate the baseline ARMCC packed syntax so GCC tests the same wire layout.
+        out += uart_header.replace('typedef __packed struct', 'typedef struct __attribute__((packed))')+'\n'
+        sources = ['uart_protocal/uart_protocal.c', 'RGB_Control/RGB_Control.c']
         if not old:
             sources += [str(p.relative_to(ROOT/root)).replace('\\','/') for p in sorted((ROOT/root/'RGB_Control').glob('*.c')) if p.name != 'RGB_Control.c']
         for src in sources:
             out += clean(read(root+src, old))+'\n'
+        snapshot = 'Rx_Packet.RxData' if old else 'ring_readings'
+        expected_by_ring = [11, 12, 13, 14, 15, 6, 7, 8, 9, 10]
+        checks = ''.join(f' assert({snapshot}.ring{ring}=={value});\n'
+                         for ring, value in enumerate(expected_by_ring, start=1))
+        out += '''
+static void check_uart_mapping(void) {
+ uint8_t frame[18]={0xa5,0x5a,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17};
+ USART1_rxDataHandler(frame);
+'''+checks+'''
+ frame[0]=0;
+ frame[11]=0;
+ USART1_rxDataHandler(frame);
+'''+checks+'''
+}
+'''
         out += '''
 int main(int argc, char **argv) {
  unsigned seed = (unsigned)atoi(argv[1]);
+ uint8_t frame[18]={0xa5,0x5a};
+ check_uart_mapping();
  Board_Order_info_Init(Board_Order_info); Big_Fu_info_Init(Big_Fu_info);
  for (unsigned step=0; step<12000; step++) {
   seed = seed*1664525u+1013904223u;
@@ -90,8 +111,8 @@ int main(int argc, char **argv) {
   o->Set_Color=(step/300)%2; o->Small_or_Big=(step/800)%2;
   o->Big_group_number=(step/500)%7; o->Total_ring_number=(step/900)%3 ? 0 : 35;
   o->enable_ready=(step%1100)==0; can_online=step>10; ring_mode=(step/700)%3;
-  uint8_t *r=(uint8_t *)&Rx_Packet.RxData;
-  for(unsigned j=0;j<10;j++) r[j]=(step%100<55) ? 0 : (uint8_t)(seed>>(j%4)*8);
+  for(unsigned j=0;j<10;j++) frame[6+j]=(step%100<55) ? 0 : (uint8_t)(seed>>(j%4)*8);
+  USART1_rxDataHandler(frame);
   Target_Data_Handle();
   if(step%35==0) Total_Control();
   uint8_t *b=(uint8_t *)&Big_Fu_info[BOARD_NUMBER];

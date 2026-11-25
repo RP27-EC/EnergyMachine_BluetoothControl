@@ -1,5 +1,5 @@
 /**
- * @file        uart_protocal.h
+ * @file        uart_protocal.c
  * @author      Jackey_Shuo
  * @Version     V1.0
  * @date        15-July-2024
@@ -7,22 +7,31 @@
  */
 /* Includes ------------------------------------------------------------------*/
 #include "uart_protocal.h"
-extern UART_HandleTypeDef huart1;
-extern UART_HandleTypeDef huart2;
 
-Rx_Packet_t Rx_Packet;
+RingReadings_t ring_readings;
 
-/**
- *	@brief	串口数据解析协议
- */
-void Uart_Data_Update(Rx_Packet_t *Target_Pack, uint8_t *rxBuf)
+/* 检查帧起始标记，再按串口报文中的字节顺序更新十环读数。 */
+static void Uart_Data_Update(const uint8_t *rxBuf)
 {
-    if ((uint16_t)(rxBuf[0] << 8 | rxBuf[1]) == VISION_SOF)
-    {
-        memcpy(Target_Pack->RxData.data, rxBuf, LEN_RX_PACKET);
-        memcpy(Target_Pack, Target_Pack->RxData.data, 16);
-    }
+    uint16_t frame_start = (uint16_t)((rxBuf[0] << 8) | rxBuf[1]);
+    if (frame_start != VISION_SOF)
+        return;
+
+    // 跳过 6 字节帧头，数据区先放 6～10 环，再放 1～5 环。
+    const uint8_t *ring_bytes = rxBuf + LEN_FRAME_HEADER;
+
+    ring_readings.ring6 = ring_bytes[0];
+    ring_readings.ring7 = ring_bytes[1];
+    ring_readings.ring8 = ring_bytes[2];
+    ring_readings.ring9 = ring_bytes[3];
+    ring_readings.ring10 = ring_bytes[4];
+    ring_readings.ring1 = ring_bytes[5];
+    ring_readings.ring2 = ring_bytes[6];
+    ring_readings.ring3 = ring_bytes[7];
+    ring_readings.ring4 = ring_bytes[8];
+    ring_readings.ring5 = ring_bytes[9];
 }
+
 /*
 *	@brief	在串口1中解析数据
 */
@@ -30,7 +39,7 @@ void USART1_rxDataHandler(uint8_t *rxBuf)
 {
 
     //UART_SendData(rxBuf,huart1);
-    Uart_Data_Update(&Rx_Packet, rxBuf);
+    Uart_Data_Update(rxBuf);
 }
 
 /*
@@ -41,5 +50,5 @@ void USART2_rxDataHandler(uint8_t *rxBuf)
 
     //UART_SendData(rxBuf,huart1);
 
-    Uart_Data_Update(&Rx_Packet, rxBuf);
+    Uart_Data_Update(rxBuf);
 }

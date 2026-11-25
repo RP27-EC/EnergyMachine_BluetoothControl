@@ -20,16 +20,16 @@ uint8_t pressure = PRESSURE;
 /* 读取串口十环采样，先应用塌陷配置，再统计故障和屏蔽坏环；结果写入 Rings_Key。 */
 void TargetSensor_Update(void)
 {
-    Rings_Key.one_ring = Rx_Packet.RxData.ring1;
-    Rings_Key.two_ring = Rx_Packet.RxData.ring2;
-    Rings_Key.three_ring = Rx_Packet.RxData.ring3;
-    Rings_Key.four_ring = Rx_Packet.RxData.ring4;
-    Rings_Key.five_ring = Rx_Packet.RxData.ring5;
-    Rings_Key.six_ring = Rx_Packet.RxData.ring6;
-    Rings_Key.seven_ring = Rx_Packet.RxData.ring7;
-    Rings_Key.eight_ring = Rx_Packet.RxData.ring8;
-    Rings_Key.nine_ring = Rx_Packet.RxData.ring9;
-    Rings_Key.ten_ring = Rx_Packet.RxData.ring10;
+    Rings_Key.one_ring = ring_readings.ring1;
+    Rings_Key.two_ring = ring_readings.ring2;
+    Rings_Key.three_ring = ring_readings.ring3;
+    Rings_Key.four_ring = ring_readings.ring4;
+    Rings_Key.five_ring = ring_readings.ring5;
+    Rings_Key.six_ring = ring_readings.ring6;
+    Rings_Key.seven_ring = ring_readings.ring7;
+    Rings_Key.eight_ring = ring_readings.ring8;
+    Rings_Key.nine_ring = ring_readings.ring9;
+    Rings_Key.ten_ring = ring_readings.ring10;
 
     if (ring_mode == 1)
     { //屏蔽1-3环
