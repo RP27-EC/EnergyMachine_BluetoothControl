@@ -140,9 +140,9 @@ void Board_RX(uint32_t ID, uint8_t *data)
 
     case ENERGY_RING_MODE_ID:
     {
-        ring_mode = data
-            [0]; //里的传进去的data数组也是can1_rx_data[0]，这是由HAL库函数和自定义函数嵌套导致的结果
-                 //但这种写法不统一，不像上面的分支一样接口更加清晰明显
+        ring_mode = data[ENERGY_RING_MODE_OFFSET];
+        //里的传进去的data数组也是can1_rx_data[0]，这是由HAL库函数和自定义函数嵌套导致的结果
+        //但这种写法不统一，不像上面的分支一样接口更加清晰明显
         break;
     }
 

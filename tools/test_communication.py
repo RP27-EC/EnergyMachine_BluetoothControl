@@ -38,11 +38,39 @@ Link Board_info,Board_Can_info;
         s+='Board_Order_info_t Board_Order_info[5];\n'
     else:
         s+='Board_Order_info_t Board_Order_info[5]; Big_Fu_info_t Big_Fu_info[5];\n'
-    s+='''
+    if board=='F4' and not old:
+        s+='''
+typedef enum { HAL_OK, HAL_ERROR } HAL_StatusTypeDef;
+typedef struct { unsigned instance; } CAN_HandleTypeDef;
+typedef struct { uint32_t StdId, ExtId, IDE, RTR, DLC, TransmitGlobalTime; } CAN_TxHeaderTypeDef;
+typedef struct { CAN_TxHeaderTypeDef header; uint8_t data[8]; } CAN_TxFrameTypeDef;
+#define CAN_ID_STD 0u
+#define CAN_RTR_DATA 0u
+CAN_HandleTypeDef hcan1={1}, hcan2={2};
+static CAN_HandleTypeDef *expected_can=&hcan1;
+static unsigned tx_count;
+HAL_StatusTypeDef HAL_CAN_AddTxMessage(CAN_HandleTypeDef *can, CAN_TxHeaderTypeDef *header,
+                                      uint8_t *data, uint32_t *mailbox) {
+ assert(can==expected_can);
+ assert(header->IDE==CAN_ID_STD && header->RTR==CAN_RTR_DATA && !header->TransmitGlobalTime);
+ assert(header->DLC<=8);
+ ++tx_count;
+ record(header->StdId);record(can->instance);record(header->DLC);
+ for(unsigned i=0;i<header->DLC;i++) record(data[i]);
+ for(unsigned i=header->DLC;i<8;i++) assert(data[i]==0);
+ *mailbox=1;
+ return HAL_OK;
+}
+'''
+        s+=clean(read(root+can+'CAN_send.c'))+'\n'
+    else:
+        s+='''
 uint8_t Board_Tx(uint32_t id,uint8_t *data,char channel,uint32_t len) {
  record(id);record(channel);record(len);
  for(unsigned i=0;i<len;i++) record(data[i]); return 0;
 }
+'''
+    s+='''
 void Board_RX(uint32_t id,uint8_t *data);
 void BOARD_CAN1_RX(uint32_t id,uint8_t *data);
 void MOTOR_CAN2_RX(uint32_t id,uint8_t *data) {}
@@ -75,7 +103,18 @@ int main(void) {
     if not old:
         s+='uint8_t alternate[8]={9,8,7,6,5,4,3,2};\n'
         s+=('CAN1_rxDataHandler(0x301,alternate); assert(Board_Order_info[0].Set_Color==6);' if board=='F1' else 'CAN1_rxDataHandler(0x101,alternate); assert(Big_Fu_info[0].Ring_number==5);')+'\n'
-    return s+'printf("%llu\\n",(unsigned long long)trace);return 0; }\n'
+    s+='printf("%llu\\n",(unsigned long long)trace);\n'
+    if board=='F4' and not old:
+        s+='''
+ uint8_t short_payload[]={0x42};
+ unsigned previous_tx_count=tx_count;
+ assert(Board_Tx(&hcan1,0x306,short_payload,9)==HAL_ERROR);
+ assert(tx_count==previous_tx_count);
+ expected_can=&hcan2;
+ assert(Board_Tx(&hcan2,0x306,short_payload,sizeof(short_payload))==HAL_OK);
+ assert(tx_count==previous_tx_count+1);
+'''
+    return s+'return 0; }\n'
 
 
 if __name__=='__main__':

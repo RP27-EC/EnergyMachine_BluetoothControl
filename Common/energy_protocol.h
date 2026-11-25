@@ -10,6 +10,7 @@
 #define ENERGY_BOARD_COUNT 5u
 #define ENERGY_FEEDBACK_SIZE 7u
 #define ENERGY_ORDER_SIZE 8u
+#define ENERGY_RING_MODE_OFFSET 0u // Byte index in the 0x306 payload
 #define ENERGY_MODE_DISABLE 0u
 #define ENERGY_MODE_RGB_TEST 1u
 #define ENERGY_MODE_TARGET_TEST 2u
