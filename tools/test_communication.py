@@ -38,7 +38,7 @@ Link Board_info,Board_Can_info;
         s+='Board_Order_info_t Board_Order_info[5];\n'
     else:
         s+='Board_Order_info_t Board_Order_info[5]; Big_Fu_info_t Big_Fu_info[5];\n'
-    if board=='F4' and not old:
+    if not old:
         s+='''
 typedef enum { HAL_OK, HAL_ERROR } HAL_StatusTypeDef;
 typedef struct { unsigned instance; } CAN_HandleTypeDef;
@@ -46,8 +46,11 @@ typedef struct { uint32_t StdId, ExtId, IDE, RTR, DLC, TransmitGlobalTime; } CAN
 typedef struct { CAN_TxHeaderTypeDef header; uint8_t data[8]; } CAN_TxFrameTypeDef;
 #define CAN_ID_STD 0u
 #define CAN_RTR_DATA 0u
-CAN_HandleTypeDef hcan1={1}, hcan2={2};
-static CAN_HandleTypeDef *expected_can=&hcan1;
+CAN_HandleTypeDef hcan={1}, hcan1={1}, hcan2={2};
+'''
+        primary_can = 'hcan' if board=='F1' else 'hcan1'
+        s+=f'static CAN_HandleTypeDef *expected_can=&{primary_can};\n'
+        s+='''
 static unsigned tx_count;
 HAL_StatusTypeDef HAL_CAN_AddTxMessage(CAN_HandleTypeDef *can, CAN_TxHeaderTypeDef *header,
                                       uint8_t *data, uint32_t *mailbox) {
@@ -104,11 +107,11 @@ int main(void) {
         s+='uint8_t alternate[8]={9,8,7,6,5,4,3,2};\n'
         s+=('CAN1_rxDataHandler(0x301,alternate); assert(Board_Order_info[0].Set_Color==6);' if board=='F1' else 'CAN1_rxDataHandler(0x101,alternate); assert(Big_Fu_info[0].Ring_number==5);')+'\n'
     s+='printf("%llu\\n",(unsigned long long)trace);\n'
-    if board=='F4' and not old:
-        s+='''
- uint8_t short_payload[]={0x42};
+    if not old:
+        s+=f'''
+ uint8_t short_payload[]={{0x42}};
  unsigned previous_tx_count=tx_count;
- assert(Board_Tx(&hcan1,0x306,short_payload,9)==HAL_ERROR);
+ assert(Board_Tx(&{primary_can},0x306,short_payload,9)==HAL_ERROR);
  assert(tx_count==previous_tx_count);
  expected_can=&hcan2;
  assert(Board_Tx(&hcan2,0x306,short_payload,sizeof(short_payload))==HAL_OK);

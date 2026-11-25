@@ -21,6 +21,7 @@ typedef struct
 
 extern Big_Fu_info_t Big_Fu_info[5];
 
-uint8_t Board_Tx(uint32_t std, uint8_t *data, char can, uint32_t DL);
+HAL_StatusTypeDef Board_Tx(CAN_HandleTypeDef *can_handle, uint32_t std_id, const uint8_t *data,
+                           uint32_t length);
 
 #endif

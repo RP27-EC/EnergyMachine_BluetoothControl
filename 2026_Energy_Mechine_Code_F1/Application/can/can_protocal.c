@@ -9,6 +9,7 @@
 
 /* Includes ------------------------------------------------------------------*/
 #include "can_protocal.h"
+#include "can.h"
 #include "main.h"
 
 Big_Fu_info_t Big_Fu_info[5];
@@ -35,6 +36,7 @@ void Board_Info_Tx()
     if (board_number < ENERGY_BOARD_COUNT)
     {
         Energy_EncodeFeedback(can_Dafu_data, &Big_Fu_info[board_number]);
-        Board_Tx(Energy_FeedbackId(board_number), can_Dafu_data, 1, ENERGY_FEEDBACK_SIZE);
+        // F1 µÄ hcan ¾ä±ú°ó¶¨ CAN1¡£
+        Board_Tx(&hcan, Energy_FeedbackId(board_number), can_Dafu_data, ENERGY_FEEDBACK_SIZE);
     }
 }

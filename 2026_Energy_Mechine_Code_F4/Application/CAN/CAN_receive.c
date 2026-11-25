@@ -18,6 +18,7 @@
   */
 
 #include "CAN_receive.h"
+#include "can_protocal.h"
 #include "main.h"
 
 extern CAN_HandleTypeDef hcan1;
@@ -31,17 +32,14 @@ CAN_RxHeaderTypeDef hcan2RxFrame;
 CAN_TxFrameTypeDef hcan1TxFrame;
 CAN_TxFrameTypeDef hcan2TxFrame;
 
-__WEAK void CAN1_rxDataHandler(uint32_t canId, uint8_t *rxBuf);
-__WEAK void CAN2_rxDataHandler(uint32_t canId, uint8_t *rxBuf);
-
-Board_info_t Board_info;
+// Board_info_t Board_info;
 motor_info_t motor_info;
 Board_Order_info_t Board_Order_info[5];
 Big_Fu_info_t Big_Fu_info[5];
 
 void BOARD_CAN1_RX(uint32_t canId, uint8_t *rxBuf)
 {
-    Board_info.offline_cnt_max = OFFLINE_TIME_MAX;
+    // Board_info.offline_cnt_max = OFFLINE_TIME_MAX;
 
     switch (canId)
     {
@@ -49,31 +47,31 @@ void BOARD_CAN1_RX(uint32_t canId, uint8_t *rxBuf)
     {
         // 使用本帧传入的数据地址；当前 HAL 路径仍指向原全局数组，无额外拷贝。
         Energy_DecodeFeedback(&Big_Fu_info[0], rxBuf);
-        Board_info.B1_offline_cnt = 0;
+        // Board_info.B1_offline_cnt = 0;
         break;
     }
     case ENERGY_FEEDBACK_ID_2:
     {
         Energy_DecodeFeedback(&Big_Fu_info[1], rxBuf);
-        Board_info.B2_offline_cnt = 0;
+        // Board_info.B2_offline_cnt = 0;
         break;
     }
     case ENERGY_FEEDBACK_ID_3:
     {
         Energy_DecodeFeedback(&Big_Fu_info[2], rxBuf);
-        Board_info.B3_offline_cnt = 0;
+        // Board_info.B3_offline_cnt = 0;
         break;
     }
     case ENERGY_FEEDBACK_ID_4:
     {
         Energy_DecodeFeedback(&Big_Fu_info[3], rxBuf);
-        Board_info.B4_offline_cnt = 0;
+        // Board_info.B4_offline_cnt = 0;
         break;
     }
     case ENERGY_FEEDBACK_ID_5:
     {
         Energy_DecodeFeedback(&Big_Fu_info[4], rxBuf);
-        Board_info.B5_offline_cnt = 0;
+        // Board_info.B5_offline_cnt = 0;
 
         break;
     }
@@ -85,10 +83,8 @@ void BOARD_CAN1_RX(uint32_t canId, uint8_t *rxBuf)
     }
 }
 
-/**
- *	@brief	CAN 接收中断回调函数
- */
-static void CAN_Rx_Callback(CAN_HandleTypeDef *hcan)
+/* FIFO0 收到报文后按总线分发。CAN1 接收叶片反馈，CAN2 接收电机反馈。 */
+void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)
 {
     if (hcan->Instance == CAN1)
     {
@@ -101,29 +97,6 @@ static void CAN_Rx_Callback(CAN_HandleTypeDef *hcan)
         HAL_CAN_GetRxMessage(hcan, CAN_RX_FIFO0, &hcan2RxFrame, can2_rx_data);
 
         CAN2_rxDataHandler(hcan2RxFrame.StdId, can2_rx_data);
-    }
-}
-
-/**
-  * @brief          hal CAN fifo call back, receive motor data
-  * @param[in]      hcan, the point to CAN handle
-  * @retval         none
-  */
-/**
-  * @brief          hal库CAN回调函数,接收电机数据
-  * @param[in]      hcan:CAN句柄指针
-  * @retval         none
-  */
-void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)
-{
-
-    if (hcan->Instance == CAN1)
-    {
-        CAN_Rx_Callback(hcan);
-    }
-    else if (hcan->Instance == CAN2)
-    {
-        CAN_Rx_Callback(hcan);
     }
 }
 
@@ -179,19 +152,4 @@ void CAN2_Init(void)
 
     // 开启CAN2
     HAL_CAN_Start(&hcan2);
-}
-
-/* rxData Handler [Weak] functions -------------------------------------------*/
-/**
- *	@brief	[__WEAK] 需要在  中实现具体的 CAN1 数据处理协议 
- */
-__WEAK void CAN1_rxDataHandler(uint32_t canId, uint8_t *rxBuf)
-{
-}
-
-/**
- *	@brief	[__WEAK] 需要在  中实现具体的 CAN2 数据处理协议
- */
-__WEAK void CAN2_rxDataHandler(uint32_t canId, uint8_t *rxBuf)
-{
 }
