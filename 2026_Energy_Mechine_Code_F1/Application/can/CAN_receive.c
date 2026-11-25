@@ -105,7 +105,7 @@ void Board_RX(uint32_t ID, uint8_t *data)
     switch (ID)
     {
 
-    case CAN_BOARD_ID_1_F: //0x301
+    case ENERGY_ORDER_ID_1: //0x301
     {
         // 使用本帧传入的数据地址；当前 HAL 路径仍指向原全局数组，无额外拷贝。
         Energy_DecodeOrder(&Board_Order_info[0], data); //第一篇扇叶
@@ -114,7 +114,7 @@ void Board_RX(uint32_t ID, uint8_t *data)
         break;
     }
 
-    case CAN_BOARD_ID_2_F: //0x302
+    case ENERGY_ORDER_ID_2: //0x302
     {
         Energy_DecodeOrder(&Board_Order_info[1], data);
         // Board_Can_info.B2_offline_cnt = 0;
@@ -122,7 +122,7 @@ void Board_RX(uint32_t ID, uint8_t *data)
         break;
     }
 
-    case CAN_BOARD_ID_3_F:
+    case ENERGY_ORDER_ID_3:
     {
         Energy_DecodeOrder(&Board_Order_info[2], data);
         // Board_Can_info.B3_offline_cnt = 0;
@@ -130,7 +130,7 @@ void Board_RX(uint32_t ID, uint8_t *data)
         break;
     }
 
-    case CAN_BOARD_ID_4_F:
+    case ENERGY_ORDER_ID_4:
     {
         Energy_DecodeOrder(&Board_Order_info[3], data);
         // Board_Can_info.B4_offline_cnt = 0;
@@ -138,14 +138,14 @@ void Board_RX(uint32_t ID, uint8_t *data)
         break;
     }
 
-    case CAN_BOARD_ID_5_F:
+    case ENERGY_ORDER_ID_5:
     {
         Energy_DecodeOrder(&Board_Order_info[4], data);
         // Board_Can_info.B5_offline_cnt = 0;
         break;
     }
 
-    case CAN_RING_MODE:
+    case ENERGY_RING_MODE_ID:
     {
         ring_mode = data
             [0]; //里的传进去的data数组也是can1_rx_data[0]，这是由HAL库函数和自定义函数嵌套导致的结果

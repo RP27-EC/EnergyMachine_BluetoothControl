@@ -57,5 +57,5 @@ void Ring_mode_Tx(uint8_t ring_mode)
     last_ring_mode = ring_mode;
     uint8_t data[8] = {0};
     data[0] = ring_mode;
-    Board_Tx(CAN_RING_MODE_ID, data, 1, 0x08);
+    Board_Tx(ENERGY_RING_MODE_ID, data, 1, 0x08);
 }

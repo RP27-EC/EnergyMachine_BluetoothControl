@@ -4,6 +4,12 @@
 
 int main(void)
 {
+    const uint32_t feedback_ids[5] = {ENERGY_FEEDBACK_ID_1, ENERGY_FEEDBACK_ID_2,
+                                      ENERGY_FEEDBACK_ID_3, ENERGY_FEEDBACK_ID_4,
+                                      ENERGY_FEEDBACK_ID_5};
+    const uint32_t order_ids[5] = {ENERGY_ORDER_ID_1, ENERGY_ORDER_ID_2, ENERGY_ORDER_ID_3,
+                                   ENERGY_ORDER_ID_4, ENERGY_ORDER_ID_5};
+    assert(ENERGY_RING_MODE_ID == 0x306);
     const uint8_t feedback_bytes[7] = {11, 22, 33, 44, 55, 66, 77};
     const uint8_t order_bytes[8] = {17, 28, 39, 40, 51, 62, 73, 84};
     Big_Fu_info_t feedback = {11, 22, 33, 44, 55, 66, 77};
@@ -28,6 +34,8 @@ int main(void)
     {
         assert(Energy_FeedbackId(i) == 0x101 + i);
         assert(Energy_OrderId(i) == 0x301 + i);
+        assert(feedback_ids[i] == 0x101 + i);
+        assert(order_ids[i] == 0x301 + i);
     }
     return 0;
 }

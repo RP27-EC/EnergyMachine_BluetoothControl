@@ -35,21 +35,9 @@ typedef enum
     CAN_MOTOR_ALL_ID = 0x200,
     CAN_3508_ID = 0x203,
     CAN_SHOOT = 0x207,
-
-    CAN_BOARD_ID_1 = 0x101,
-    CAN_BOARD_ID_2 = 0x102,
-    CAN_BOARD_ID_3 = 0x103,
-    CAN_BOARD_ID_4 = 0x104,
-    CAN_BOARD_ID_5 = 0x105,
-
-    CAN_BOARD_ID_1_F = 0x301,
-    CAN_BOARD_ID_2_F = 0x302,
-    CAN_BOARD_ID_3_F = 0x303,
-    CAN_BOARD_ID_4_F = 0x304,
-    CAN_BOARD_ID_5_F = 0x305,
-
-    CAN_RING_MODE_ID = 0x306,
 } can_msg_id_e;
+
+// 叶片业务 ID 统一定义于 Common/energy_protocol.h，使用 ENERGY_*_ID_* 名称。
 
 typedef struct
 {

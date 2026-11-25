@@ -10,12 +10,31 @@
 #define ENERGY_BOARD_COUNT 5u
 #define ENERGY_FEEDBACK_SIZE 7u
 #define ENERGY_ORDER_SIZE 8u
-#define ENERGY_RING_MODE_ID 0x306u
 #define ENERGY_MODE_DISABLE 0u
 #define ENERGY_MODE_RGB_TEST 1u
 #define ENERGY_MODE_TARGET_TEST 2u
 #define ENERGY_MODE_NORMAL 3u
 #define ENERGY_MODE_SINGLE_SCORE 4u
+
+/* 叶片业务 CAN ID：F1、F4 共用，收发两端不得另行定义数值。 */
+typedef enum
+{
+    /* F1 → F4：五片叶片的命中、环数等状态反馈。 */
+    ENERGY_FEEDBACK_ID_1 = 0x101,
+    ENERGY_FEEDBACK_ID_2 = 0x102,
+    ENERGY_FEEDBACK_ID_3 = 0x103,
+    ENERGY_FEEDBACK_ID_4 = 0x104,
+    ENERGY_FEEDBACK_ID_5 = 0x105,
+
+    /* F4 → F1：五片叶片的工作、颜色、模式和成绩指令。 */
+    ENERGY_ORDER_ID_1 = 0x301,
+    ENERGY_ORDER_ID_2 = 0x302,
+    ENERGY_ORDER_ID_3 = 0x303,
+    ENERGY_ORDER_ID_4 = 0x304,
+    ENERGY_ORDER_ID_5 = 0x305,
+
+    ENERGY_RING_MODE_ID = 0x306, // F4 → F1：环屏蔽模式
+} EnergyCanId;
 typedef struct
 {
     uint8_t hitted_so_shutdown; // 主控下发的击中后关闭字段
@@ -86,11 +105,17 @@ static __inline void Energy_DecodeFeedback(Big_Fu_info_t *value, const uint8_t *
 /* 索引 0～4 映射到反馈 ID 0x101～0x105；调用者保证索引有效。 */
 static __inline uint32_t Energy_FeedbackId(unsigned index)
 {
-    return 0x101u + index;
+    static const uint32_t ids[ENERGY_BOARD_COUNT] = {ENERGY_FEEDBACK_ID_1, ENERGY_FEEDBACK_ID_2,
+                                                     ENERGY_FEEDBACK_ID_3, ENERGY_FEEDBACK_ID_4,
+                                                     ENERGY_FEEDBACK_ID_5};
+    return ids[index];
 }
 /* 索引 0～4 映射到指令 ID 0x301～0x305；调用者保证索引有效。 */
 static __inline uint32_t Energy_OrderId(unsigned index)
 {
-    return 0x301u + index;
+    static const uint32_t ids[ENERGY_BOARD_COUNT] = {ENERGY_ORDER_ID_1, ENERGY_ORDER_ID_2,
+                                                     ENERGY_ORDER_ID_3, ENERGY_ORDER_ID_4,
+                                                     ENERGY_ORDER_ID_5};
+    return ids[index];
 }
 #endif
