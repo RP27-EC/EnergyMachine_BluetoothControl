@@ -14,6 +14,7 @@
 #include "string.h"
 /* Exported functions --------------------------------------------------------*/
 
+void CAN1_rxDataHandler(uint32_t canId, uint8_t *rxBuf);
 void Board_RX(uint32_t ID, uint8_t *data);
 
 void Board_Info_Tx(void);

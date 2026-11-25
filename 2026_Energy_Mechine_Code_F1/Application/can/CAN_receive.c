@@ -6,6 +6,7 @@
  */
 
 #include "CAN_receive.h"
+#include "can_protocal.h"
 #include "main.h"
 
 extern CAN_HandleTypeDef hcan;
@@ -20,8 +21,6 @@ CAN_RxHeaderTypeDef hcan1RxFrame;
 Board_Order_info_t Board_Order_info[5];
 
 //上述将.h文件中定义的结构体变量实例化，方便在.c文件中使用
-
-__WEAK void CAN1_rxDataHandler(uint32_t canId, uint8_t *rxBuf);
 
 /* Private functions ---------------------------------------------------------*/
 /**
@@ -151,12 +150,4 @@ void Board_RX(uint32_t ID, uint8_t *data)
         break;
     }
     }
-}
-
-/* rxData Handler [Weak] functions -------------------------------------------*/
-/**
- *	@brief	[__WEAK] 需要在  中实现具体的 CAN1 数据处理协议 
- */
-__WEAK void CAN1_rxDataHandler(uint32_t canId, uint8_t *rxBuf)
-{
 }
