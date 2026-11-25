@@ -1,4 +1,5 @@
 #include "Communication_Task.h"
+#include "hit_detection.h"
 
 void Communication(void const *argument)
 {

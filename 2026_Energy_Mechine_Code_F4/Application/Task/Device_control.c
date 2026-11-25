@@ -2,6 +2,10 @@
  * @file Device_control.c
  * @brief 业务任务入口，按原顺序处理游戏、电机、遥控与显示。
  */
+#include "energy_game.h"
+#include "motor_control.h"
+#include "remote_command.h"
+#include "score_display.h"
 #include "control_modules.h"
 
 /* 默认 RTOS 任务每轮递增的共享时钟，沿用原实现，不是硬件精确毫秒计时。 */

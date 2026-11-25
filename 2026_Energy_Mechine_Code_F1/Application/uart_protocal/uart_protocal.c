@@ -11,7 +11,7 @@
 RingReadings_t ring_readings;
 
 /* 检查帧起始标记，再按串口报文中的字节顺序更新十环读数。 */
-static void Uart_Data_Update(const uint8_t *rxBuf)
+void Uart_Data_Update(const uint8_t *rxBuf)
 {
     uint16_t frame_start = (uint16_t)((rxBuf[0] << 8) | rxBuf[1]);
     if (frame_start != VISION_SOF)

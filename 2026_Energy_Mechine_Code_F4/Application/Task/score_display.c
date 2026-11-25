@@ -2,6 +2,7 @@
  * @file score_display.c
  * @brief 比赛计时、成绩显示与重复刷新抑制。
  */
+#include "score_display.h"
 #include "control_modules.h"
 DisplayState display_state = {0};
 /* 秒数四舍五入并限制到两位十进制显示范围。 */

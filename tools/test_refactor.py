@@ -34,6 +34,7 @@ def application(board, old=False, number=4):
     out += '''
 typedef int TIM_HandleTypeDef;
 typedef int CAN_HandleTypeDef;
+typedef int HAL_StatusTypeDef;
 typedef struct { int unused; } CAN_TxHeaderTypeDef;
 static uint64_t trace = 1469598103934665603ULL;
 static void record(unsigned v) { trace = (trace ^ v) * 1099511628211ULL; }
@@ -50,8 +51,10 @@ static void record(unsigned v) { trace = (trace ^ v) * 1099511628211ULL; }
             s = re.sub(r'extern[^;]+;', '', s)
         out += '\n'+s+'\n'
     if not old:
-        for h in sorted((ROOT/root).rglob('*_state.h')):
-            out += clean(read(h))+'\n'
+        internal_headers = (['RGB_Control/hit_detection.h', 'RGB_Control/target_sensor.h', 'RGB_Control/rgb_modes.h']
+                            if board == 'F1' else ['Task/control_state.h'])
+        for h in internal_headers:
+            out += clean(read(root+h))+'\n'
     # Record calls with their actual signatures, including zero-argument calls.
     led_header = (root+'WS2812/WS2812.h' if board == 'F1' else '2026_Energy_Mechine_Code_F4/MDK-ARM/WS2812.h')
     seen = set()

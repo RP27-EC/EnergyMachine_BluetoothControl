@@ -2,6 +2,8 @@
  * @file energy_game.c
  * @brief 大小符流程、目标切换、成绩累计与复位。
  */
+#include "energy_game.h"
+#include "score_display.h"
 #include "control_modules.h"
 GameState game_state = {
     .small_speed = 1, .timeout_enabled = 1, .advance_on_hit = 1, .dual_target_enabled = 1};

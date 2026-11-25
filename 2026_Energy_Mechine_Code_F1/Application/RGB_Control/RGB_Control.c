@@ -2,7 +2,9 @@
  * @file RGB_Control.c
  * @brief 正常比赛灯效与模式分发，分发后统一装载灯区数据。
  */
-#include "rgb_state.h"
+#include "RGB_Control.h"
+#include "hit_detection.h"
+#include "rgb_modes.h"
 #include "Config.h"
 
 //烧录版本

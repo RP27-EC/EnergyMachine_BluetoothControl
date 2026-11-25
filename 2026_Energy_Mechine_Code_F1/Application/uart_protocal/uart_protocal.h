@@ -33,4 +33,9 @@ typedef struct
 } RingReadings_t;
 
 extern RingReadings_t ring_readings;
+
+/* rxBuf 指向报文开头，调用方需提供帧头和十环字段。 */
+void Uart_Data_Update(const uint8_t *rxBuf);
+void USART1_rxDataHandler(uint8_t *rxBuf);
+void USART2_rxDataHandler(uint8_t *rxBuf);
 #endif

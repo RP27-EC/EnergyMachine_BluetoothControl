@@ -2,6 +2,8 @@
  * @file remote_command.c
  * @brief 遥控输入转换为速度模式、颜色、测试和塌陷设置。
  */
+#include "remote_command.h"
+#include "score_display.h"
 #include "control_modules.h"
 /* 摇杆组合切换大小符并请求复位；两个独立 if 的优先顺序沿用原代码。 */
 void RemoteCommand_SelectSpeedMode(void)
