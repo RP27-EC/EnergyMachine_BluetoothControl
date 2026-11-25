@@ -13,13 +13,14 @@
 // #define OFFLINE_TIME_MAX 25
 
 /* CAN send and receive ID */
-typedef enum
-{
-
-    //F1 头文件中的这两个定义目前没有功能作用，看起来是保留下来的电机相关定义？
-    CAN_MOTOR_ALL_ID = 0x200,
-    CAN_3508_ID = 0x201,
-} can_msg_id_e;
+// 未使用的电机 ID 模板：F1 无电机收发业务，注释保留。
+// typedef enum
+// {
+//
+//     //F1 头文件中的这两个定义目前没有功能作用，看起来是保留下来的电机相关定义？
+//     CAN_MOTOR_ALL_ID = 0x200,
+//     CAN_3508_ID = 0x201,
+// } can_msg_id_e;
 
 //五个扇叶的 F1 → F4，  反馈指令id    反馈命中、环数等状态
 //F4 → 五个扇叶的 F1，    控制指令id  下发亮灯、工作状态等指令

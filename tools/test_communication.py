@@ -21,7 +21,9 @@ def source(board, old):
     can='can/' if board=='F1' else 'CAN/'
     protocol='can/' if board=='F1' else 'Protocal/'
     header=clean(read(root+can+'CAN_receive.h',old))
-    ids=re.search(r'typedef enum\s*\{.*?\}\s*can_msg_id_e;',header,re.S).group()
+    # Current F1 uses shared leaf IDs only; old sources and F4 retain motor IDs.
+    ids=(re.search(r'typedef enum\s*\{.*?\}\s*can_msg_id_e;',header,re.S).group()
+         if old or board=='F4' else '')
     s='#include <stdint.h>\n#include <stdio.h>\n#include <string.h>\n#include <assert.h>\n'
     s+=clean(read('Common/energy_protocol.h'))+'\n'+ids+'\n'
     s+='''
