@@ -51,7 +51,6 @@ typedef struct
 /*------------------F1µÄÊý¾Ý-----------------*/
 
 void CAN1_Init(void);
-void get_Centrol_measure(Board_Order_info_t *ptr);
 
 /* Extern  ------------------------------------------------------------------*/
 extern Board_Can_info_t Board_Can_info;

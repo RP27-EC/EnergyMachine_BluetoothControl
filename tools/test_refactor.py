@@ -18,7 +18,7 @@ BASELINE = "b02034c"
 def read(path, old=False):
     data = subprocess.check_output(["git", "show", f"{BASELINE}:{path}"], cwd=ROOT) if old else (ROOT / path).read_bytes()
     try:
-        return data.decode("utf-8")
+        return data.decode("utf-8-sig")
     except UnicodeDecodeError:
         return data.decode("gb18030")
 
@@ -51,7 +51,7 @@ static void record(unsigned v) { trace = (trace ^ v) * 1099511628211ULL; }
         out += '\n'+s+'\n'
     if not old:
         for h in sorted((ROOT/root).rglob('*_state.h')):
-            out += clean(h.read_text(encoding='utf-8'))+'\n'
+            out += clean(read(h))+'\n'
     # Record calls with their actual signatures, including zero-argument calls.
     led_header = (root+'WS2812/WS2812.h' if board == 'F1' else '2026_Energy_Mechine_Code_F4/MDK-ARM/WS2812.h')
     seen = set()

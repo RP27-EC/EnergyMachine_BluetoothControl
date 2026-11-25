@@ -96,19 +96,6 @@ void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)
 
 /*每篇扇叶的信息
 因为这些成员都是 uint8_t，接收数组 can1_rx_data 的元素也都是 uint8_t*/
-void get_Centrol_measure(Board_Order_info_t *ptr)
-{
-
-    ptr->hitted_so_shutdown = can1_rx_data[0];
-    ptr->enable_ready = can1_rx_data[1];
-    ptr->Board_Work = can1_rx_data[2];
-    ptr->Set_Color = can1_rx_data[3];
-    ptr->Total_ring_number = can1_rx_data[4];
-    ptr->Small_or_Big = can1_rx_data[5];
-    ptr->mode = can1_rx_data[6];
-    ptr->Big_group_number = can1_rx_data[7];
-}
-
 void Board_RX(uint32_t ID, uint8_t *data)
 {
     can_online = 1; // 收到任意F4帧→主控在线

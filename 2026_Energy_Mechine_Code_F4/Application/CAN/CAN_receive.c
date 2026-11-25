@@ -39,17 +39,6 @@ motor_info_t motor_info;
 Board_Order_info_t Board_Order_info[5];
 Big_Fu_info_t Big_Fu_info[5];
 
-void get_DAFU_measure(Big_Fu_info_t *ptr)
-{
-    ptr->Color = can1_rx_data[0];
-    ptr->Last_Color = can1_rx_data[1];
-    ptr->Hit_LED_state = can1_rx_data[2];
-    ptr->Single_Hit_State = can1_rx_data[3];
-    ptr->Ring_number = can1_rx_data[4];
-    ptr->hit_wrong = can1_rx_data[5];
-    ptr->fb_hitted_so_shutdown = can1_rx_data[6];
-}
-
 void BOARD_CAN1_RX(uint32_t canId, uint8_t *rxBuf)
 {
     Board_info.offline_cnt_max = OFFLINE_TIME_MAX;
