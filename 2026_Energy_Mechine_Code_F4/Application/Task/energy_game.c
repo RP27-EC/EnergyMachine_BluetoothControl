@@ -391,30 +391,14 @@ void EnergyGame_Step(void)
         }
     }
 
-    //误击处理
-    if (Big_Fu_info[numbers[0]].hit_wrong)
+    // 任一叶片上报误击，就请求复位。
+    for (unsigned i = 0; i < ENERGY_BOARD_COUNT; ++i)
     {
-        if (!game_state.Reset)
+        if (Big_Fu_info[i].hit_wrong)
+        {
             game_state.Reset = 1;
-    }
-    else if (Big_Fu_info[numbers[1]].hit_wrong)
-    {
-        if (!game_state.Reset)
-            game_state.Reset = 1;
-    }
-    else if (Big_Fu_info[numbers[2]].hit_wrong)
-    {
-        if (!game_state.Reset)
-            game_state.Reset = 1;
-    }
-    else if (Big_Fu_info[numbers[3]].hit_wrong)
-    {
-        if (!game_state.Reset)
-            game_state.Reset = 1;
-    }
-    else if (Big_Fu_info[numbers[4]].hit_wrong)
-    {
-        game_state.Reset = 1;
+            break;
+        }
     }
 
     //组数和击打数达到5时，且Reset标志为1，执行复位操作
