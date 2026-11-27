@@ -10,10 +10,9 @@ typedef struct
     uint8_t motor_control;   // 0 停止、1 运行；右拨杆切入下档时翻转
     uint8_t s2_down_now;     // 本轮右拨杆档位：1 上、3 中、2 下
     uint8_t s2_down_last;    // 上一轮右拨杆档位，与本轮比较以检测切档，只响应切入下档
-    float motor_speed;       // 本轮目标转速，单位 rpm；方向标志决定正负，传给速度 PID
     float sin_value;         // sin(角频率 × 时间 + 相位偏移) 的当前值，参与大符速度计算
     int8_t change_direction; // 0 不翻转目标转速、1 取负；每次从停止切到运行时翻转此标志
-    float sin_phase;         // 大符进入时根据当前转速反算的相位偏移，单位弧度
+    float sin_phase;         // 切入大符时根据已保存的目标转速反算的相位，单位弧度
     uint8_t prev_big_speed;  // 0 表示下次进入大符需计算相位，1 表示已计算；进入小符时清零
     float a_x_1000;          // 启停切档时生成的幅值整数尺度参数，取值 780～1044，再除以 1000
     float a_x_1;             // 大符曲线幅值，取值 0.780～1.044；与正弦值相乘后加基值

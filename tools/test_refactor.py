@@ -163,6 +163,8 @@ int16_t MotorSpeedControl_CalcCurrent(float target, int16_t measured)
 void CAN_cmd_motor(int16_t a,int16_t b,int16_t c,int16_t d) { record((unsigned)c); }
 void osDelay(unsigned delay);
 '''
+        if not old:
+            out += 'struct { float target_rpm; int16_t measured_rpm; } motor_speed[2];\n'
         sources = ['Task/Device_control.c']
         if not old:
             sources += [str(p.relative_to(ROOT/root)).replace('\\','/') for p in sorted((ROOT/root/'Task').glob('*.c')) if p.name not in ['Device_control.c','Command_send_task.c']]

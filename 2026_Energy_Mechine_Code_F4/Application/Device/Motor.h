@@ -4,11 +4,12 @@
 #include "main.h"
 #include "CAN_receive.h"
 
-/* 速度控制使用的本地电机反馈，不是 CAN 线上报文结构体。 */
+/* 速度控制使用的本地电机转速，CAN 反馈只更新实际转速。 */
 typedef struct
 {
-    int16_t speed_rpm; // 实际转速，单位 rpm；由反馈帧字节 2、3 解析，供速度 PID 使用
-} motor_measure_t;
+    float target_rpm;     // 控制任务计算，传给 PID 前应用转向
+    int16_t measured_rpm; // CAN2 反馈转速，由报文字节 2、3 解析
+} motor_speed_t;
 
 typedef struct
 {
@@ -33,7 +34,7 @@ void MOTOR_CAN2_RX(uint32_t canId, uint8_t *rxBuf);
 void BOARD_CAN1_RX(uint32_t canId, uint8_t *rxBuf);
 void BOARD_CAN2_RX(uint32_t canId, uint8_t *rxBuf);
 
-void get_motor_measure(motor_measure_t *ptr);
+void get_motor_measure(motor_speed_t *ptr);
 
-extern motor_measure_t motor_measure[2];
+extern motor_speed_t motor_speed[2];
 #endif

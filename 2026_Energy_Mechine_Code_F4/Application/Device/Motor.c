@@ -12,7 +12,7 @@ static pid_t speed_pid;
 
 #define ABS(x) ((x > 0) ? (x) : (-x))
 
-motor_measure_t motor_measure[2];
+motor_speed_t motor_speed[2];
 static CAN_TxHeaderTypeDef motor_tx_message;
 static uint8_t motor_can_send_data[8];
 
@@ -43,9 +43,9 @@ void MotorSpeedControl_Init(void)
     MotorSpeedControl_Reset();
 }
 /* 当前只使用转速反馈；未消费的角度链、电流和附加状态不再保存或计算。 */
-void get_motor_measure(motor_measure_t *ptr)
+void get_motor_measure(motor_speed_t *ptr)
 {
-    ptr->speed_rpm = (int16_t)(can2_rx_data[2] << 8 | can2_rx_data[3]);
+    ptr->measured_rpm = (int16_t)(can2_rx_data[2] << 8 | can2_rx_data[3]);
 }
 
 void MOTOR_CAN2_RX(uint32_t canId, uint8_t *rxBuf)
@@ -55,7 +55,7 @@ void MOTOR_CAN2_RX(uint32_t canId, uint8_t *rxBuf)
     {
     case CAN_3508_ID:
     {
-        get_motor_measure(&motor_measure[0]);
+        get_motor_measure(&motor_speed[0]);
         motor_info.offline_cnt = 0;
         break;
     }

@@ -88,20 +88,28 @@ int main(void) {
  assert(MotorSpeedControl_CalcCurrent(-950.0f, -900) == -910);
 '''
     if not old:
-        s+=' check_pid_terms();\n'
+        s+=' check_pid_terms();\n motor_speed[0].target_rpm = 321.25f;\n'
     s+='''
  for(unsigned raw=0;raw<65536;raw++) {
   can2_rx_data[0]=(raw>>3)&31; can2_rx_data[1]=raw;
   can2_rx_data[2]=raw>>8; can2_rx_data[3]=raw;
   can2_rx_data[4]=raw>>7; can2_rx_data[5]=raw^55; can2_rx_data[6]=raw^99;
   MOTOR_CAN2_RX(0x203,can2_rx_data);
-  assert(motor_measure[0].speed_rpm==(int16_t)(uint16_t)raw);
+'''
+    feedback = 'motor_measure[0].speed_rpm' if old else 'motor_speed[0].measured_rpm'
+    s+=f'  const int16_t measured_rpm = {feedback};\n'
+    s+='''
+  assert(measured_rpm==(int16_t)(uint16_t)raw);
   assert(motor_info.offline_cnt==0 && motor_info.offline_cnt_max==25);
   for (unsigned i = 0; i < sizeof(targets) / sizeof(targets[0]); ++i) {
-   int16_t current = MotorSpeedControl_CalcCurrent(targets[i], motor_measure[0].speed_rpm);
+   int16_t current = MotorSpeedControl_CalcCurrent(targets[i], measured_rpm);
    CAN_cmd_motor(0, 0, current, 0);
   }
  }
+'''
+    if not old:
+        s+=' assert(motor_speed[0].target_rpm == 321.25f);\n'
+    s+='''
  motor_info.offline_cnt=17;
  MOTOR_CAN2_RX(0x777,can2_rx_data);
  assert(motor_info.offline_cnt==17);

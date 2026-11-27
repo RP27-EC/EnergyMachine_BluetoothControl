@@ -47,9 +47,7 @@ void MotorControl_Step(void)
 
     if (!game_state.small_speed && game_state.big_speed)
     {
-        /* 首次进入大符模式时计算相位偏移，使正弦不从0开始
-    首次切入大符时，从当前实际转速反解出正弦相位，让曲线“无缝衔接”当前速度，
-    而不是从 sin(0)=0 开始突跳。 */
+        /* 切入大符时，用此前保存的目标转速反算初始相位，让正弦曲线尽量衔接。 */
         if (!motor_state.prev_big_speed)
         {
             if (fabsf(motor_state.a_x_1) < 1e-6f)
@@ -58,7 +56,8 @@ void MotorControl_Step(void)
             }
             else
             {
-                float tmp = (motor_state.motor_speed / 907.0f - motor_state.b) / motor_state.a_x_1;
+                float tmp =
+                    (motor_speed[0].target_rpm / 907.0f - motor_state.b) / motor_state.a_x_1;
                 if (tmp > 1.0f)
                     tmp = 1.0f;
                 else if (tmp < -1.0f)
@@ -70,8 +69,9 @@ void MotorControl_Step(void)
         }
 
         motor_state.sin_value = sin(motor_state.w_x_1 * usTms / 1000.0f + motor_state.sin_phase);
-        motor_state.motor_speed = (motor_state.a_x_1 * motor_state.sin_value + motor_state.b) *
-                                  907; //目标速度rpm，因为pid反馈就是rpm
+        // 曲线值换算为 PID 使用的目标转速，单位 rpm。
+        motor_speed[0].target_rpm =
+            (motor_state.a_x_1 * motor_state.sin_value + motor_state.b) * 907;
 
         for (int i = 0; i <= 4; i++)
         {
@@ -83,7 +83,7 @@ void MotorControl_Step(void)
     {
         /* 离开大符模式，允许下一次进入时重新计算相位 */
         motor_state.prev_big_speed = 0;
-        motor_state.motor_speed = 950; //目标速度rpm
+        motor_speed[0].target_rpm = 950.0f; //目标速度rpm
         for (int i = 0; i <= 4; i++)
         {
             Board_Order_info[i].Small_or_Big = SMALL;
@@ -93,9 +93,11 @@ void MotorControl_Step(void)
     if (motor_state.motor_control == 1)
     {
         if (motor_state.change_direction)
-            motor_state.motor_speed = -motor_state.motor_speed; //翻转方向
+        {
+            motor_speed[0].target_rpm = -motor_speed[0].target_rpm; // 翻转方向
+        }
         int16_t current_cmd =
-            MotorSpeedControl_CalcCurrent(motor_state.motor_speed, motor_measure[0].speed_rpm);
+            MotorSpeedControl_CalcCurrent(motor_speed[0].target_rpm, motor_speed[0].measured_rpm);
         CAN_cmd_motor(0, 0, current_cmd, 0);
     }
 }
