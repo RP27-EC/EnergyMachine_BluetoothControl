@@ -12,10 +12,6 @@
 #include "rp_config.h"
 #include "score_display.h"
 
-
-#define all_ring 0  // 不屏蔽环
-#define most_ring 1 // 屏蔽 1～3 环
-#define few_ring 2  // 屏蔽 1～6 环
 /* 摇杆组合切换大小符并请求复位；两个独立 if 的优先顺序沿用原代码。 */
 void RemoteCommand_SelectSpeedMode(void)
 {
