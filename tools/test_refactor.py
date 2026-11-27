@@ -52,7 +52,7 @@ static void record(unsigned v) { trace = (trace ^ v) * 1099511628211ULL; }
         out += '\n'+s+'\n'
     if not old:
         internal_headers = (['RGB_Control/hit_detection.h', 'RGB_Control/target_sensor.h', 'RGB_Control/rgb_modes.h']
-                            if board == 'F1' else ['Task/control_state.h'])
+                            if board == 'F1' else ['Modules/control_state.h'])
         for h in internal_headers:
             out += clean(read(root+h))+'\n'
     # Record calls with their actual signatures, including zero-argument calls.
@@ -166,13 +166,13 @@ void osDelay(unsigned delay);
         if not old:
             out += 'struct { float target_rpm; int16_t measured_rpm; } motor_speed[2];\n'
         sources = ['Task/Device_control.c']
-        if not old:
-            sources += [str(p.relative_to(ROOT/root)).replace('\\','/') for p in sorted((ROOT/root/'Task').glob('*.c')) if p.name not in ['Device_control.c','Command_send_task.c']]
         # Prototypes from newly extracted modules must precede the task entry.
         if not old:
-            for p in sorted((ROOT/root/'Task').glob('*.h')):
-                if p.name not in ['Device_control.h','Command_send_task.h'] and not p.name.endswith('_state.h'):
-                    out += clean(read(str(p.relative_to(ROOT)).replace('\\','/')))+'\n'
+            modules = ROOT / root / 'Modules'
+            sources += [p.relative_to(ROOT / root).as_posix() for p in sorted(modules.glob('*.c'))]
+            for p in sorted(modules.glob('*.h')):
+                if not p.name.endswith('_state.h'):
+                    out += clean(read(p.relative_to(ROOT).as_posix()))+'\n'
         for src in sources:
             out += clean(read(root+src, old))+'\n'
         out += '''

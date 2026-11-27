@@ -45,15 +45,18 @@ F4 发送仍先自增计数器，再以模 5 结果选板，因此首次发给�
 
 ### F4
 
+以下路径以 F4 的 `Application/` 为根。`Task/` 放自定义 FreeRTOS 任务，`Modules/` 放主控任务调用的业务模块。
+
 | 文件 | 职责 | 状态所有权 |
 | --- | --- | --- |
+| Task/Command_send_task.c | 轮流向五片叶片下发 CAN 指令，环屏蔽模式变化时发送 | 读取应用层的 ring_mode |
 | Task/Device_control.c | 保留任务入口、离线分支和调用顺序 | 外部仍使用的 usTms、cnt_ms、ring_mode |
-| Task/energy_game.c | 目标激活、大小符阶段、得分和复位 | GameState |
-| Task/motor_control.c | 启停、方向、曲线相位、速度目标、PID 调用 | MotorState |
-| Task/remote_command.c | 模式与颜色选择、遥控意图解释 | 原先持久化的开关缓存 |
-| Task/score_display.c | 比赛计时、取整、显示与缓存 | DisplayState |
-| Task/control_state.h | Task 模块内部状态定义 | 当前仍有明确的跨模块读写 |
-| Task/control_modules.h | Task 模块内部操作入口 | 统一声明模块调用 |
+| Modules/energy_game.c | 目标激活、大小符阶段、得分和复位 | GameState |
+| Modules/motor_control.c | 启停、方向、曲线相位、速度目标、PID 调用 | MotorState |
+| Modules/remote_command.c | 模式与颜色选择、遥控意图解释 | 原先持久化的开关缓存 |
+| Modules/score_display.c | 比赛计时、取整、显示与缓存 | DisplayState |
+| Modules/control_state.h | 四个业务模块共用的状态定义 | 当前仍有明确的跨模块读写 |
+| Modules/control_modules.h | 控制模块使用的公共头文件和模式常量 | 提供模块共用定义 |
 
 原 `test_yes_1/2/3` 分别改为 `timeout_enabled`、`advance_on_hit`、
 `dual_target_enabled`。它们有独立的组合含义，没有强行合成单一模式枚举。

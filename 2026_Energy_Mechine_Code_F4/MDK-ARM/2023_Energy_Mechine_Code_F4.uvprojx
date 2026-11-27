@@ -340,7 +340,7 @@
               <MiscControls></MiscControls>
               <Define>USE_HAL_DRIVER,STM32F407xx</Define>
               <Undefine></Undefine>
-              <IncludePath>../Core/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy;../Drivers/CMSIS/Device/ST/STM32F4xx/Include;../Drivers/CMSIS/Include;../Application/Device;../Application/Protocal;../Application/Driver;../Application/CAN;../Application/rp_math;../Application/Flag_State;../MDK-ARM;../Middlewares/Third_Party/FreeRTOS/Source/include;../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS;../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F;../Application/Task;../Application</IncludePath>
+              <IncludePath>../Core/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy;../Drivers/CMSIS/Device/ST/STM32F4xx/Include;../Drivers/CMSIS/Include;../Application/Device;../Application/Protocal;../Application/Driver;../Application/CAN;../Application/rp_math;../Application/Flag_State;../MDK-ARM;../Middlewares/Third_Party/FreeRTOS/Source/include;../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS;../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F;../Application/Task;../Application/Modules;../Application</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -1375,25 +1375,30 @@
               <FileType>1</FileType>
               <FilePath>..\Application\Task\Device_control.c</FilePath>
             </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>Application/Modules</GroupName>
+          <Files>
             <File>
               <FileName>energy_game.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\Application\Task\energy_game.c</FilePath>
+              <FilePath>..\Application\Modules\energy_game.c</FilePath>
             </File>
             <File>
               <FileName>motor_control.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\Application\Task\motor_control.c</FilePath>
+              <FilePath>..\Application\Modules\motor_control.c</FilePath>
             </File>
             <File>
               <FileName>remote_command.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\Application\Task\remote_command.c</FilePath>
+              <FilePath>..\Application\Modules\remote_command.c</FilePath>
             </File>
             <File>
               <FileName>score_display.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\Application\Task\score_display.c</FilePath>
+              <FilePath>..\Application\Modules\score_display.c</FilePath>
             </File>
           </Files>
         </Group>
