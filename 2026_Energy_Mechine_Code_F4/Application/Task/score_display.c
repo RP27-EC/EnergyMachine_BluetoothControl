@@ -45,12 +45,15 @@ void ScoreDisplay_Reset(void)
 /* dt_s 为任务实际间隔秒数；首次有效击打后计时，整轮结束后停止并显示成绩。 */
 void ScoreDisplay_Step(float dt_s)
 {
+    const uint8_t single_score_mode = game_state.small_speed && !game_state.big_speed &&
+                                      Board_Order_info[0].mode == MODE_SINGLE_SCORE;
     uint8_t has_hit_now = 0;
     for (int i = 0; i <= 4; i++)
     {
         uint8_t ring_now = u8_limit_0_99((uint16_t)(Big_Fu_info[i].Ring_number));
+        // 小符单点训练用环数变化识别未置命中标志的击打。
         if (Big_Fu_info[i].Hit_LED_state == ON ||
-            (SW1_DOWN && ring_now > 0 && ring_now != display_state.last_hit_ring))
+            (single_score_mode && ring_now > 0 && ring_now != display_state.last_hit_ring))
         {
             has_hit_now = 1;
             //击打完成前储存击打环数
@@ -125,7 +128,7 @@ void ScoreDisplay_Step(float dt_s)
         show_time = display_state.Time;
         show_ring = display_state.last_hit_ring;
     }
-    else if (SW1_DOWN && has_hit_now) // 单发模式：受击时显示当前环数
+    else if (single_score_mode && has_hit_now) // 单发模式：受击时显示当前环数
     {
         show_time = 0;
         show_ring = display_state.last_hit_ring;

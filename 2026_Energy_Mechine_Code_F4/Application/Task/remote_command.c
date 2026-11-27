@@ -46,9 +46,13 @@ void RemoteCommand_UpdateMode(void)
         last_sw2 = now_sw2;
     }
 
-    if (SW1_DOWN) //一直亮某一个，打中了还是亮那一个
+    const uint8_t is_small = game_state.small_speed && !game_state.big_speed;
+    const uint8_t is_big = !game_state.small_speed && game_state.big_speed;
+
+    if (SW1_DOWN && is_small)
     {
-        for (int i = 0; i <= 4; i++)
+        // 小符下档固定同一片叶片，供反复击打。
+        for (unsigned i = 0; i < ENERGY_BOARD_COUNT; ++i)
         {
             // Board_Order_info[i].mode = 2;
             Board_Order_info[i].mode = MODE_SINGLE_SCORE;
@@ -56,15 +60,15 @@ void RemoteCommand_UpdateMode(void)
         game_state.advance_on_hit = 0;
         game_state.timeout_enabled = 1;
     }
-
-    if (SW1_MID) //正常模式
+    else if (SW1_MID || (SW1_DOWN && is_big))
     {
-        for (int i = 0; i <= 4; i++)
+        // 中档和大符下档都下发正常命中模式。
+        for (unsigned i = 0; i < ENERGY_BOARD_COUNT; ++i)
         {
-            Board_Order_info[i].mode = 3;
+            Board_Order_info[i].mode = ENERGY_MODE_NORMAL;
         }
-        game_state.timeout_enabled = 1;
         game_state.advance_on_hit = 1;
+        game_state.timeout_enabled = 1;
     }
 
     if (CH3_VALUE <= -600 && CH2_VALUE == 0 && ring_mode == 0) //左摇杆往下，RGB测试 或者不切换扇叶
