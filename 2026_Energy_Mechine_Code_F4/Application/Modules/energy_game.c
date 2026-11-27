@@ -1,6 +1,7 @@
 /**
  * @file energy_game.c
  * @brief 大小符流程、目标切换、成绩累计与复位。
+ * @details 按随机顺序选靶，处理命中换靶、超时和误击复位，整轮结束后汇总成绩。
  */
 #include "energy_game.h"
 #include "score_display.h"
