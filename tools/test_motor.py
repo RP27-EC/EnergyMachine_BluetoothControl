@@ -63,11 +63,11 @@ int16_t MotorSpeedControl_CalcCurrent(float target_rpm, int16_t measured_rpm)
 static void check_pid_terms(void)
 {
     pid_t pid = {0};
-    pid.params.kp = 2.0f;
-    pid.params.ki = 0.5f;
-    pid.params.kd = 3.0f;
-    pid.params.integral_limit = 5000u;
-    pid.params.output_limit = 12000u;
+    pid.kp = 2.0f;
+    pid.ki = 0.5f;
+    pid.kd = 3.0f;
+    pid.integral_limit = 5000u;
+    pid.output_limit = 12000u;
 
     pid_calc(&pid, 2.0f, 6.0f);
     assert(pid.pout == 8.0f && pid.iout == 2.0f && pid.dout == 12.0f &&

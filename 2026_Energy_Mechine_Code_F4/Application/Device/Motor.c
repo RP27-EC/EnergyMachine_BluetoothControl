@@ -34,11 +34,11 @@ void MotorSpeedControl_Reset(void)
 
 void MotorSpeedControl_Init(void)
 {
-    speed_pid.params.kp = 18.0f;
-    speed_pid.params.ki = 0.2f;
-    speed_pid.params.kd = 0.0f;
-    speed_pid.params.integral_limit = 5000u;
-    speed_pid.params.output_limit = 12000u;
+    speed_pid.kp = 18.0f;
+    speed_pid.ki = 0.2f;
+    speed_pid.kd = 0.0f;
+    speed_pid.integral_limit = 5000u;
+    speed_pid.output_limit = 12000u;
 
     MotorSpeedControl_Reset();
 }
@@ -91,20 +91,18 @@ void CAN_cmd_motor(int16_t motor1, int16_t motor2, int16_t motor3, int16_t motor
 */
 static void pid_calc(pid_t *pid, float measure, float target)
 {
+    const float error = target - measure;
 
-    pid->measure = measure; //measure
-    pid->target = target;
-    pid->err[1] = pid->err[2];
-    pid->err[2] = target - measure; //target- measure
+    pid->pout = pid->kp * error;
 
-    pid->pout = pid->params.kp * pid->err[2];  //kp*err
-    pid->iout += pid->params.ki * pid->err[2]; //ki*err
-    abs_limit(&pid->iout, pid->params.integral_limit);
-    pid->dout = pid->params.kd * (pid->err[2] - pid->err[1]);
+    pid->iout += pid->ki * error;
+    abs_limit(&pid->iout, pid->integral_limit);
+
+    pid->dout = pid->kd * (error - pid->previous_error);
+    pid->previous_error = error;
 
     pid->pos_out = pid->pout + pid->iout + pid->dout;
-    abs_limit(&pid->pos_out, pid->params.output_limit);
-    pid->last_pos_out = pid->pos_out; //update last time
+    abs_limit(&pid->pos_out, pid->output_limit);
 }
 
 int16_t MotorSpeedControl_CalcCurrent(float target_rpm, int16_t measured_rpm)

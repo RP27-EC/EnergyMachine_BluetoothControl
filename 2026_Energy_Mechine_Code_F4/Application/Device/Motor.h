@@ -17,28 +17,12 @@ typedef struct
     float kd;
     uint32_t integral_limit; // 积分项限幅
     uint32_t output_limit;   // 电流指令限幅
-} MotorSpeedPidParams;
 
-typedef struct __pid_t
-{
-    MotorSpeedPidParams params;
-
-    float target;  //目标值
-    float measure; //测量值
-    float err[3];  // err[1] 为上一轮误差，err[2] 为本轮误差
-
-    float pout; //p输出
-    float iout; //i输出
-    float dout; //d输出
-
-    float pos_out;      //本次位置式输出
-    float last_pos_out; //上次输出
-
-    float last_delta_out;
-
-    float max_err;
-    float deadband;
-
+    float previous_error; // 上一轮误差，供微分项使用
+    float pout;
+    float iout;
+    float dout;
+    float pos_out; // 本轮电流指令，限幅后由调用接口取出
 } pid_t;
 
 void MotorSpeedControl_Init(void);
