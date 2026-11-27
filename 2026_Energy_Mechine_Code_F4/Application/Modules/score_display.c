@@ -3,7 +3,12 @@
  * @brief 比赛计时、成绩显示与重复刷新抑制。
  */
 #include "score_display.h"
-#include "control_modules.h"
+#include "../../../Common/energy_protocol.h"
+#include "CAN_receive.h"
+#include "WS2812.h"
+#include "control_state.h"
+#include "rp_config.h"
+
 DisplayState display_state = {0};
 /* 秒数四舍五入并限制到两位十进制显示范围。 */
 static uint8_t time_to_u8_0_99(float t_s)
@@ -58,7 +63,7 @@ void ScoreDisplay_Step(float dt_s)
 {
     const uint8_t is_small = game_state.small_speed && !game_state.big_speed;
     const uint8_t is_big = !game_state.small_speed && game_state.big_speed;
-    const uint8_t single_score_mode = is_small && Board_Order_info[0].mode == MODE_SINGLE_SCORE;
+    const uint8_t single_score_mode = is_small && Board_Order_info[0].mode == ENERGY_MODE_SINGLE_SCORE;
     uint8_t has_hit_now = 0;
     for (int i = 0; i <= 4; i++)
     {

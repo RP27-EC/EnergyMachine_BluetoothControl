@@ -3,8 +3,16 @@
  * @brief 电机启停、方向、正弦目标速度与 PID 输出。
  */
 #include "motor_control.h"
+#include "CAN_receive.h"
+#include "Device_control.h"
+#include "Motor.h"
+#include "control_state.h"
+#include "rc.h"
 #include "remote_command.h"
-#include "control_modules.h"
+#include "rp_config.h"
+#include <math.h>
+#include <stdlib.h>
+
 MotorState motor_state = {0};
 /* 处理启停沿，再选择速度模式、计算速度并驱动电机；随机参数更新时机保持原样。 */
 void MotorControl_Step(void)

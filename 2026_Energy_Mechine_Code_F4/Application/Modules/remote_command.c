@@ -3,8 +3,19 @@
  * @brief 遥控输入转换为速度模式、颜色、测试和塌陷设置。
  */
 #include "remote_command.h"
+#include "../../../Common/energy_protocol.h"
+#include "CAN_receive.h"
+#include "Device_control.h"
+#include "WS2812.h"
+#include "control_state.h"
+#include "rc.h"
+#include "rp_config.h"
 #include "score_display.h"
-#include "control_modules.h"
+
+
+#define all_ring 0  // 不屏蔽环
+#define most_ring 1 // 屏蔽 1～3 环
+#define few_ring 2  // 屏蔽 1～6 环
 /* 摇杆组合切换大小符并请求复位；两个独立 if 的优先顺序沿用原代码。 */
 void RemoteCommand_SelectSpeedMode(void)
 {
@@ -55,7 +66,7 @@ void RemoteCommand_UpdateMode(void)
         for (unsigned i = 0; i < ENERGY_BOARD_COUNT; ++i)
         {
             // Board_Order_info[i].mode = 2;
-            Board_Order_info[i].mode = MODE_SINGLE_SCORE;
+            Board_Order_info[i].mode = ENERGY_MODE_SINGLE_SCORE;
         }
         game_state.advance_on_hit = 0;
         game_state.timeout_enabled = 1;
@@ -71,7 +82,7 @@ void RemoteCommand_UpdateMode(void)
         game_state.timeout_enabled = 1;
     }
 
-    if (CH3_VALUE <= -600 && CH2_VALUE == 0 && ring_mode == 0) //左摇杆往下，RGB测试 或者不切换扇叶
+    if (CH3_VALUE <= -600 && CH2_VALUE == 0 && ring_mode == all_ring) //左摇杆往下，RGB测试 或者不切换扇叶
     {
         for (int i = 0; i <= 4; i++)
         {

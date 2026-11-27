@@ -4,8 +4,14 @@
  * @details 按随机顺序选靶，处理命中换靶、超时和误击复位，整轮结束后汇总成绩。
  */
 #include "energy_game.h"
+#include "../../../Common/energy_protocol.h"
+#include "CAN_receive.h"
+#include "Device_control.h"
+#include "control_state.h"
+#include "rp_config.h"
+#include "rp_math.h"
 #include "score_display.h"
-#include "control_modules.h"
+
 GameState game_state = {
     .small_speed = 1, .timeout_enabled = 1, .advance_on_hit = 1, .dual_target_enabled = 1};
 
@@ -311,7 +317,7 @@ void EnergyGame_Step(void)
     //========================小符模式===============================
     else if (is_small)
     {
-        if (Board_Order_info[1].mode == MODE_SINGLE_SCORE) //如果指令数组中的模式为4
+        if (Board_Order_info[1].mode == ENERGY_MODE_SINGLE_SCORE) //如果指令数组中的模式为4
         {
             for (int i = 0; i <= 4; i++)
                 Board_Order_info[i].Board_Work = OFF;
