@@ -37,25 +37,8 @@ void Device_control(void const *argument)
             MotorSpeedControl_Reset();
             CAN_cmd_motor(0, 0, 0, 0);
 
-            game_state.small_speed = 1; //初始选择小符
-            game_state.big_speed = 0;
-
-            for (int i = 0; i <= 4; i++)
-            {
-                Board_Order_info[i].Board_Work = OFF;
-            }
-            game_state.fix_flag = 0;
-            game_state.hit_group_cnt = 0;
-            display_state.Time = 0;
-            display_state.last_time = 0;
-            display_state.last_ring = 0;
-            display_state.Time_big = 0.0f;
-            display_state.Time_small = 0.0f;
-            display_state.big_time_running = 0;
-            display_state.big_time_done = 0;
-            display_state.small_time_running = 0;
-            display_state.small_time_done = 0;
-            display_state.last_hit_ring = 0;
+            EnergyGame_RemoteOffline();
+            ScoreDisplay_RemoteOffline();
         }
 
         //=========在线处理

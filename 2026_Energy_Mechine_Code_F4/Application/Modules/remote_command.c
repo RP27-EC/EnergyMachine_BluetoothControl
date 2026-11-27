@@ -84,7 +84,7 @@ void RemoteCommand_UpdateMode(void)
         game_state.fix_flag = 0;
     }
 
-    if (!game_state.small_speed && game_state.big_speed)
+    if (is_big)
     {
         if (CH3_VALUE <= -600 && CH2_VALUE <= -600)
         {
@@ -104,7 +104,7 @@ void RemoteCommand_UpdateMode(void)
         ring_mode = all_ring;
     }
 
-    if (SW1_UP && !game_state.small_speed && game_state.big_speed) //正常模式
+    if (SW1_UP && is_big) //正常模式
     {
         for (int i = 0; i <= 4; i++)
         {
@@ -117,7 +117,7 @@ void RemoteCommand_UpdateMode(void)
     {
         game_state.dual_target_enabled = 1;
     }
-    if (SW1_UP && game_state.small_speed && !game_state.big_speed) //无限制一直亮直到你打中
+    if (SW1_UP && is_small) //无限制一直亮直到你打中
     {
         for (int i = 0; i <= 4; i++)
         {

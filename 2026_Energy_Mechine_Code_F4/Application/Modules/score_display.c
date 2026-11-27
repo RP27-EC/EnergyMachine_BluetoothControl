@@ -25,9 +25,7 @@ static uint8_t u8_limit_0_99(uint16_t v)
     return (uint8_t)v;
 }
 
-//清理大小符计时和部分显示状态，并显示“0000”。
-/* 清计时和显示缓存，并立即显示零；不同于离线分支只清状态。 */
-void ScoreDisplay_Reset(void)
+static void ScoreDisplay_ClearRoundState(void)
 {
     display_state.Time = 0;
     display_state.last_time = 0;
@@ -38,6 +36,19 @@ void ScoreDisplay_Reset(void)
     display_state.small_time_running = 0;
     display_state.small_time_done = 0;
     display_state.last_hit_ring = 0;
+}
+
+void ScoreDisplay_RemoteOffline(void)
+{
+    ScoreDisplay_ClearRoundState();
+    display_state.last_ring = 0;
+}
+
+//清理大小符计时和部分显示状态，并显示“0000”。
+/* 清计时和显示缓存，并立即显示零；不同于离线分支只清状态。 */
+void ScoreDisplay_Reset(void)
+{
+    ScoreDisplay_ClearRoundState();
     WS_ShowNum_TimeRing(0, 0, NUM_RED, NUM_GREEN, NUM_BLUE);
 }
 
@@ -45,8 +56,9 @@ void ScoreDisplay_Reset(void)
 /* dt_s 为任务实际间隔秒数；首次有效击打后计时，整轮结束后停止并显示成绩。 */
 void ScoreDisplay_Step(float dt_s)
 {
-    const uint8_t single_score_mode = game_state.small_speed && !game_state.big_speed &&
-                                      Board_Order_info[0].mode == MODE_SINGLE_SCORE;
+    const uint8_t is_small = game_state.small_speed && !game_state.big_speed;
+    const uint8_t is_big = !game_state.small_speed && game_state.big_speed;
+    const uint8_t single_score_mode = is_small && Board_Order_info[0].mode == MODE_SINGLE_SCORE;
     uint8_t has_hit_now = 0;
     for (int i = 0; i <= 4; i++)
     {
@@ -61,7 +73,7 @@ void ScoreDisplay_Step(float dt_s)
         }
     }
     /* 计时逻辑：开始->运行->完成停止；超时/重置后重新开始 */
-    if (!game_state.small_speed && game_state.big_speed)
+    if (is_big)
     {
         // 大符：首次击打后才开始计时
         if (!display_state.big_time_running && !display_state.big_time_done &&
@@ -85,7 +97,7 @@ void ScoreDisplay_Step(float dt_s)
         }
         display_state.Time = time_to_u8_0_99(display_state.Time_big);
     }
-    else if (game_state.small_speed && !game_state.big_speed)
+    else if (is_small)
     {
         // 小符：首次击打后才开始计时
         if (!display_state.small_time_running && !display_state.small_time_done &&

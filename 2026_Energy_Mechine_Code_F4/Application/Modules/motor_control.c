@@ -35,6 +35,8 @@ void MotorControl_Step(void)
     }
 
     RemoteCommand_SelectSpeedMode();
+    const uint8_t is_small = game_state.small_speed && !game_state.big_speed;
+    const uint8_t is_big = !game_state.small_speed && game_state.big_speed;
 
     if (game_state.big_speed == 1 && SW1_UP) //选择大符单／双目标分支
     {
@@ -45,7 +47,7 @@ void MotorControl_Step(void)
         game_state.dual_target_enabled = 1;
     }
 
-    if (!game_state.small_speed && game_state.big_speed)
+    if (is_big)
     {
         /* 切入大符时，用此前保存的目标转速反算初始相位，让正弦曲线尽量衔接。 */
         if (!motor_state.prev_big_speed)
@@ -79,7 +81,7 @@ void MotorControl_Step(void)
         }
     }
 
-    else if (game_state.small_speed && !game_state.big_speed)
+    else if (is_small)
     {
         /* 离开大符模式，允许下一次进入时重新计算相位 */
         motor_state.prev_big_speed = 0;
