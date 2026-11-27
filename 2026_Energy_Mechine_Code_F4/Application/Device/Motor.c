@@ -8,7 +8,7 @@
 
 #include "Motor.h"
 
-pid_t pid_spd[2];
+static pid_t speed_pid;
 
 #define ABS(x) ((x > 0) ? (x) : (-x))
 
@@ -24,14 +24,23 @@ void abs_limit(float *a, float ABS_MAX)
         *a = -ABS_MAX;
 }
 
-void PID_struct_init(pid_t *pid, uint32_t maxout, uint32_t intergral_limit, float kp, float ki,
-                     float kd)
+void MotorSpeedControl_Reset(void)
 {
-    pid->IntegralLimit = intergral_limit;
-    pid->MaxOutput = maxout;
-    pid->p = kp;
-    pid->i = ki;
-    pid->d = kd;
+    speed_pid.pout = 0.0f;
+    speed_pid.iout = 0.0f;
+    speed_pid.dout = 0.0f;
+    speed_pid.pos_out = 0.0f;
+}
+
+void MotorSpeedControl_Init(void)
+{
+    speed_pid.params.kp = 18.0f;
+    speed_pid.params.ki = 0.2f;
+    speed_pid.params.kd = 0.0f;
+    speed_pid.params.integral_limit = 5000u;
+    speed_pid.params.output_limit = 12000u;
+
+    MotorSpeedControl_Reset();
 }
 /* 当前只使用转速反馈；未消费的角度链、电流和附加状态不再保存或计算。 */
 void get_motor_measure(motor_measure_t *ptr)
@@ -80,17 +89,29 @@ void CAN_cmd_motor(int16_t motor1, int16_t motor2, int16_t motor3, int16_t motor
 /*
 	底盘PID（速度环）
 */
-void pid_calc(pid_t *pid, float measure, float target)
+static void pid_calc(pid_t *pid, float measure, float target)
 {
 
     pid->measure = measure; //measure
     pid->target = target;
+    pid->err[1] = pid->err[2];
     pid->err[2] = target - measure; //target- measure
 
-    pid->pout = pid->p * pid->err[2];  //kp*err
-    pid->iout += pid->i * pid->err[2]; //ki*err
-    abs_limit(&(pid->iout), pid->IntegralLimit);
+    pid->pout = pid->params.kp * pid->err[2];  //kp*err
+    pid->iout += pid->params.ki * pid->err[2]; //ki*err
+    abs_limit(&pid->iout, pid->params.integral_limit);
+    pid->dout = pid->params.kd * (pid->err[2] - pid->err[1]);
+
     pid->pos_out = pid->pout + pid->iout + pid->dout;
-    abs_limit(&(pid->pos_out), pid->MaxOutput);
+    abs_limit(&pid->pos_out, pid->params.output_limit);
     pid->last_pos_out = pid->pos_out; //update last time
+}
+
+int16_t MotorSpeedControl_CalcCurrent(float target_rpm, int16_t measured_rpm)
+{
+    // 沿用当前电机的控制行为，每轮只计入本轮积分增量。
+    speed_pid.iout = 0.0f;
+    pid_calc(&speed_pid, measured_rpm, target_rpm);
+
+    return (int16_t)speed_pid.pos_out;
 }

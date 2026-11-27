@@ -16,7 +16,9 @@ int ring_mode = 0;
 void Device_control(void const *argument)
 {
     /* USER CODE BEGIN Device_control */
-    PID_struct_init(&pid_spd[0], 12000, 5000, 18.0f, 0.2f, 0.015f);
+    // 原初始化参数留档，旧版的 Kd 未参与计算。
+    // PID_struct_init(&pid_spd[0], 12000, 5000, 18.0f, 0.2f, 0.015f);
+    MotorSpeedControl_Init();
 
     Random_Number_Generate(); //打乱五片扇叶的顺序
     uint32_t last_time_tick = HAL_GetTick();
@@ -32,6 +34,7 @@ void Device_control(void const *argument)
         //=========离线处理
         if (RC_OFFLINE)
         {
+            MotorSpeedControl_Reset();
             CAN_cmd_motor(0, 0, 0, 0);
 
             game_state.small_speed = 1; //初始选择小符

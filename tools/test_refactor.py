@@ -153,6 +153,13 @@ void rc_sensor_heart_beat(void *p) { (void)p; }
 unsigned HAL_GetTick(void) { return tick; }
 void PID_struct_init(void *p,unsigned a,unsigned b,float c,float d,float e) { (void)p; }
 void pid_calc(void *p,float measured,float target) { pid_spd[0].pos_out=target-measured; record((unsigned)(int)(target*1000)); }
+void MotorSpeedControl_Init(void) {}
+void MotorSpeedControl_Reset(void) {}
+int16_t MotorSpeedControl_CalcCurrent(float target, int16_t measured)
+{
+    record((unsigned)(int)(target * 1000));
+    return (int16_t)(target - measured);
+}
 void CAN_cmd_motor(int16_t a,int16_t b,int16_t c,int16_t d) { record((unsigned)c); }
 void osDelay(unsigned delay);
 '''

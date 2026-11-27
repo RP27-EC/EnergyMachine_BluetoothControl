@@ -10,15 +10,22 @@ typedef struct
     int16_t speed_rpm; // 实际转速，单位 rpm；由反馈帧字节 2、3 解析，供速度 PID 使用
 } motor_measure_t;
 
+typedef struct
+{
+    float kp;
+    float ki;
+    float kd;
+    uint32_t integral_limit; // 积分项限幅
+    uint32_t output_limit;   // 电流指令限幅
+} MotorSpeedPidParams;
+
 typedef struct __pid_t
 {
-    float p;
-    float i;
-    float d;
+    MotorSpeedPidParams params;
 
     float target;  //目标值
     float measure; //测量值
-    float err[3];  //误差
+    float err[3];  // err[1] 为上一轮误差，err[2] 为本轮误差
 
     float pout; //p输出
     float iout; //i输出
@@ -32,23 +39,17 @@ typedef struct __pid_t
     float max_err;
     float deadband;
 
-    uint32_t MaxOutput;     //输出限幅
-    uint32_t IntegralLimit; //积分限幅
-
 } pid_t;
 
-void PID_struct_init(pid_t *pid, uint32_t maxout, uint32_t intergral_limit, float kp, float ki,
-                     float kd);
+void MotorSpeedControl_Init(void);
+void MotorSpeedControl_Reset(void);
+int16_t MotorSpeedControl_CalcCurrent(float target_rpm, int16_t measured_rpm);
 
 void MOTOR_CAN2_RX(uint32_t canId, uint8_t *rxBuf);
 void BOARD_CAN1_RX(uint32_t canId, uint8_t *rxBuf);
 void BOARD_CAN2_RX(uint32_t canId, uint8_t *rxBuf);
 
 void get_motor_measure(motor_measure_t *ptr);
-void pid_calc(pid_t *pid, float fdb, float ref);
-void PID_struct_init(pid_t *pid, uint32_t maxout, uint32_t intergral_limit, float kp, float ki,
-                     float kd);
 
-extern pid_t pid_spd[2];
 extern motor_measure_t motor_measure[2];
 #endif

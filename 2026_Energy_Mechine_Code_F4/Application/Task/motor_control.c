@@ -30,7 +30,7 @@ void MotorControl_Step(void)
 
     if (motor_state.motor_control == 0) //不允许运行时发零电流
     {
-        pid_spd[0].pos_out = 0;
+        MotorSpeedControl_Reset();
         CAN_cmd_motor(0, 0, 0, 0);
     }
 
@@ -94,15 +94,8 @@ void MotorControl_Step(void)
     {
         if (motor_state.change_direction)
             motor_state.motor_speed = -motor_state.motor_speed; //翻转方向
-        pid_calc(&pid_spd[0], motor_measure[0].speed_rpm,
-                 motor_state.motor_speed); //pid计算
-        pid_spd[0].pout = 0;
-        pid_spd[0].iout = 0; //积分每轮都被请？？？？？？？？
-        CAN_cmd_motor(0, 0, pid_spd[0].pos_out, 0);
-    }
-    if (!motor_state.motor_control)
-    {
-        pid_spd[0].pout = 0;
-        pid_spd[0].iout = 0;
+        int16_t current_cmd =
+            MotorSpeedControl_CalcCurrent(motor_state.motor_speed, motor_measure[0].speed_rpm);
+        CAN_cmd_motor(0, 0, current_cmd, 0);
     }
 }
