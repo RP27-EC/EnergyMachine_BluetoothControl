@@ -6,12 +6,11 @@ import shutil
 from test_refactor import read, clean, initialization_source
 
 with tempfile.TemporaryDirectory(prefix='energy-init-') as tmp:
-    for board in ['F1','F4']:
-        results=[]
-        for old in [True,False]:
-            source='#include <stdint.h>\n#include <stdio.h>\n#include <string.h>\n'+clean(read('Common/energy_protocol.h'))+'\n'
-            source+=initialization_source(board, old)
-            source+='''
+    results=[]
+    for old in [True,False]:
+        source='#include <stdint.h>\n#include <stdio.h>\n#include <string.h>\n'+clean(read('Common/energy_protocol.h'))+'\n'
+        source+=initialization_source(old)
+        source+='''
 int main(void) {
  Board_Order_info_t orders[5]; Big_Fu_info_t feedback[5];
  for(unsigned pass=0;pass<3;pass++) {
@@ -22,8 +21,8 @@ int main(void) {
  return 0;
 }
 '''
-            p=Path(tmp)/f'{board}-{old}.c';p.write_text(source,encoding='utf-8');exe=p.with_suffix('.exe')
-            subprocess.run([shutil.which('gcc'),'-std=c99',str(p),'-o',str(exe)],check=True)
-            results.append(subprocess.check_output([str(exe)]))
-        assert results[0]==results[1], board
-        print(f'{board}: initialization matches baseline, including untouched bytes')
+        p=Path(tmp)/f'F1-{old}.c';p.write_text(source,encoding='utf-8');exe=p.with_suffix('.exe')
+        subprocess.run([shutil.which('gcc'),'-std=c99',str(p),'-o',str(exe)],check=True)
+        results.append(subprocess.check_output([str(exe)]))
+    assert results[0]==results[1], 'F1'
+    print('F1: initialization matches baseline, including untouched bytes')

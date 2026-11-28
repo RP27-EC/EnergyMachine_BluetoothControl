@@ -32,7 +32,6 @@
 #include "uart_drv.h"
 #include "rc.h"
 #include "motor.h"
-#include "Flag_State.h"
 #include "WS2812.h"
 #include "rp_config.h"
 
@@ -131,12 +130,7 @@ int main(void)
   /* USER CODE BEGIN WHILE */
 	//WS_CloseAll_R();
 	//WS_Write_R(200,0,0);
-	
-	Board_Order_info_Init(Board_Order_info);
-	Big_Fu_info_Init(Big_Fu_info);
-				
-  
-	
+
   while (1)
   {
 		

@@ -37,10 +37,10 @@ def function(text, name):
     return text[start:end]+'\n'
 
 
-def initialization_source(board, old=False):
-    root = f"2026_Energy_Mechine_Code_{board}/Application/"
-    if old or board == "F4":
-        return clean(read(root + "Flag_State/Flag_State.c", old))
+def initialization_source(old=False):
+    root = "2026_Energy_Mechine_Code_F1/Application/"
+    if old:
+        return clean(read(root + "Flag_State/Flag_State.c", old=True))
     protocol = read(root + "can/can_protocal.c")
     return function(protocol, "Board_Order_info_Init") + function(protocol, "Big_Fu_info_Init")
 
@@ -84,8 +84,8 @@ static void record(unsigned v) { trace = (trace ^ v) * 1099511628211ULL; }
         args = [] if params.strip() in ('', 'void') else [re.findall(r'\w+', p)[-1] for p in params.split(',')]
         out += f'void {name}({params}) {{ record({index+1});'+''.join(f'record((unsigned){a});' for a in args)+'}\n'
     out += 'void HAL_Delay(unsigned t) { record(t); }\n'
-    out += initialization_source(board, old)+'\n'
     if board == 'F1':
+        out += initialization_source(old)+'\n'
         out += '\n#include <assert.h>\n'
         out += '''
 #define BLUE 1
@@ -223,7 +223,6 @@ void osDelay(unsigned delay) {
 }
 int main(int argc,char **argv) {
  scenario=(unsigned)atoi(argv[1]); rng+=scenario;
- Board_Order_info_Init(Board_Order_info); Big_Fu_info_Init(Big_Fu_info);
  rc_info.s1=3; rc_info.s2=3;
  if(!setjmp(finished)) Device_control(NULL);
  printf("%llu\\n",(unsigned long long)trace); return 0;

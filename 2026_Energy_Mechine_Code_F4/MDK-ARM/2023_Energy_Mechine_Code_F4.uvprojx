@@ -340,7 +340,7 @@
               <MiscControls></MiscControls>
               <Define>USE_HAL_DRIVER,STM32F407xx</Define>
               <Undefine></Undefine>
-              <IncludePath>../Core/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy;../Drivers/CMSIS/Device/ST/STM32F4xx/Include;../Drivers/CMSIS/Include;../Application/Device;../Application/Protocal;../Application/Driver;../Application/CAN;../Application/rp_math;../Application/Flag_State;../MDK-ARM;../Middlewares/Third_Party/FreeRTOS/Source/include;../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS;../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F;../Application/Task;../Application/Modules;../Application</IncludePath>
+              <IncludePath>../Core/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy;../Drivers/CMSIS/Device/ST/STM32F4xx/Include;../Drivers/CMSIS/Include;../Application/Device;../Application/Protocal;../Application/Driver;../Application/CAN;../Application/rp_math;../MDK-ARM;../Middlewares/Third_Party/FreeRTOS/Source/include;../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS;../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F;../Application/Task;../Application/Modules;../Application</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -715,16 +715,6 @@
               <FileName>rp_math.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\Application\rp_math\rp_math.c</FilePath>
-            </File>
-          </Files>
-        </Group>
-        <Group>
-          <GroupName>Application/State</GroupName>
-          <Files>
-            <File>
-              <FileName>Flag_State.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\Application\Flag_State\Flag_State.c</FilePath>
             </File>
           </Files>
         </Group>
