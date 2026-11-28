@@ -14,6 +14,9 @@
 #include "string.h"
 /* Exported functions --------------------------------------------------------*/
 
+void Board_Order_info_Init(Board_Order_info_t *Order);
+void Big_Fu_info_Init(Big_Fu_info_t *Big_Fu);
+
 void CAN1_rxDataHandler(uint32_t canId, uint8_t *rxBuf);
 void Board_RX(uint32_t ID, uint8_t *data);
 

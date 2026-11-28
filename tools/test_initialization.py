@@ -3,14 +3,14 @@ from pathlib import Path
 import subprocess
 import tempfile
 import shutil
-from test_refactor import read, clean
+from test_refactor import read, clean, initialization_source
 
 with tempfile.TemporaryDirectory(prefix='energy-init-') as tmp:
     for board in ['F1','F4']:
         results=[]
         for old in [True,False]:
             source='#include <stdint.h>\n#include <stdio.h>\n#include <string.h>\n'+clean(read('Common/energy_protocol.h'))+'\n'
-            source+=clean(read(f'2026_Energy_Mechine_Code_{board}/Application/Flag_State/Flag_State.c',old))
+            source+=initialization_source(board, old)
             source+='''
 int main(void) {
  Board_Order_info_t orders[5]; Big_Fu_info_t feedback[5];

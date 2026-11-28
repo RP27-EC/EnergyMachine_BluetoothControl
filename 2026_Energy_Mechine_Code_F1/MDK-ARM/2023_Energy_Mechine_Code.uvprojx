@@ -340,7 +340,7 @@
               <MiscControls></MiscControls>
               <Define>USE_HAL_DRIVER,STM32F103xE</Define>
               <Undefine></Undefine>
-              <IncludePath>../Core/Inc;../Drivers/STM32F1xx_HAL_Driver/Inc;../Drivers/STM32F1xx_HAL_Driver/Inc/Legacy;../Drivers/CMSIS/Device/ST/STM32F1xx/Include;../Drivers/CMSIS/Include;../Application/RC;../Application/WS2812;../../2023_Energy_Mechine_Code;../Core;../Application/can;../Application;../Application/Flag_State;../Middlewares/Third_Party/FreeRTOS/Source/include;../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS;../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM3;../Application/RGB_Control;../Application/Task;../Application/uart_driver;../Application/uart_protocal</IncludePath>
+              <IncludePath>../Core/Inc;../Drivers/STM32F1xx_HAL_Driver/Inc;../Drivers/STM32F1xx_HAL_Driver/Inc/Legacy;../Drivers/CMSIS/Device/ST/STM32F1xx/Include;../Drivers/CMSIS/Include;../Application/RC;../Application/WS2812;../../2023_Energy_Mechine_Code;../Core;../Application/can;../Application;../Middlewares/Third_Party/FreeRTOS/Source/include;../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS;../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM3;../Application/RGB_Control;../Application/Task;../Application/uart_driver;../Application/uart_protocal</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -1436,16 +1436,6 @@
               <FileName>rgb_modes.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\Application\RGB_Control\rgb_modes.c</FilePath>
-            </File>
-          </Files>
-        </Group>
-        <Group>
-          <GroupName>Application/State</GroupName>
-          <Files>
-            <File>
-              <FileName>Flag_State.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\Application\Flag_State\Flag_State.c</FilePath>
             </File>
           </Files>
         </Group>

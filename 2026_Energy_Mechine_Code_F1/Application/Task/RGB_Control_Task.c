@@ -1,4 +1,5 @@
 #include "RGB_Control_Task.h"
+#include "can_protocal.h"
 
 void RGB_Task(void const *argument)
 {

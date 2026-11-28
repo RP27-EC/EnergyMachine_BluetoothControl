@@ -28,6 +28,23 @@ def clean(text):
     return re.sub(r'^\s*#\s*include[^\n]*', '', text, flags=re.M)
 
 
+def function(text, name):
+    text=clean(text)
+    match=re.search(r'void\s+'+name+r'\s*\([^;]*?\)\s*\{',text)
+    start=match.start(); end=match.end(); depth=1
+    while depth:
+        depth += (text[end]=='{')-(text[end]=='}'); end+=1
+    return text[start:end]+'\n'
+
+
+def initialization_source(board, old=False):
+    root = f"2026_Energy_Mechine_Code_{board}/Application/"
+    if old or board == "F4":
+        return clean(read(root + "Flag_State/Flag_State.c", old))
+    protocol = read(root + "can/can_protocal.c")
+    return function(protocol, "Board_Order_info_Init") + function(protocol, "Big_Fu_info_Init")
+
+
 def application(board, old=False, number=4):
     root = f"2026_Energy_Mechine_Code_{board}/Application/"
     out = '#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n#include <setjmp.h>\n'
@@ -67,7 +84,7 @@ static void record(unsigned v) { trace = (trace ^ v) * 1099511628211ULL; }
         args = [] if params.strip() in ('', 'void') else [re.findall(r'\w+', p)[-1] for p in params.split(',')]
         out += f'void {name}({params}) {{ record({index+1});'+''.join(f'record((unsigned){a});' for a in args)+'}\n'
     out += 'void HAL_Delay(unsigned t) { record(t); }\n'
-    out += clean(read(root+'Flag_State/Flag_State.c', old))+'\n'
+    out += initialization_source(board, old)+'\n'
     if board == 'F1':
         out += '\n#include <assert.h>\n'
         out += '''

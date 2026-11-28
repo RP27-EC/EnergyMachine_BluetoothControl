@@ -4,16 +4,7 @@ import subprocess
 import tempfile
 import shutil
 import re
-from test_refactor import ROOT, read, clean
-
-
-def function(text, name):
-    text=clean(text)
-    match=re.search(r'void\s+'+name+r'\s*\([^;]*?\)\s*\{',text)
-    start=match.start(); end=match.end(); depth=1
-    while depth:
-        depth += (text[end]=='{')-(text[end]=='}'); end+=1
-    return text[start:end]+'\n'
+from test_refactor import ROOT, read, clean, function
 
 
 def source(board, old):
