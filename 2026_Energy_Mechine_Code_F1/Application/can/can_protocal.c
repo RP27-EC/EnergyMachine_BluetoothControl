@@ -4,7 +4,7 @@
  * @Version     V1.0
  * @date        9-September-2020
  * @brief       F1与F4之间的CAN业务协议处理。
- * @details     发送时按本板编号，将Big_Fu_info中的7字节状态反馈打包，通过0x101~0x105上报F4。
+ * @details     接收时将 F4 报文转交 Board_RX 解析；发送时按本板编号，将Big_Fu_info中的7字节状态反馈打包，通过0x101~0x105上报F4。
  */
 
 /* Includes ------------------------------------------------------------------*/
@@ -47,6 +47,14 @@ void Big_Fu_info_Init(Big_Fu_info_t *Big_Fu)
         Big_Fu[index].hit_wrong = 0;
         Big_Fu[index].fb_hitted_so_shutdown = 0;
     }
+}
+
+/************** CAN1 信息接收处理 ***************/
+
+void CAN1_rxDataHandler(uint32_t canId, uint8_t *rxBuf)
+{
+    // 转交传入的缓冲区地址，不在这里替换成固定全局数组。
+    Board_RX(canId, rxBuf);
 }
 
 /************** 信息发送处理 ***************/

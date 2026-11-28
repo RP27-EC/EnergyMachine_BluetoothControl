@@ -73,11 +73,7 @@ void MOTOR_CAN2_RX(uint32_t id,uint8_t *data) {}
     rx=read(root+can+'CAN_receive.c',old)
     if old:
         s+=function(rx,'get_Centrol_measure' if board=='F1' else 'get_DAFU_measure')
-    if board == 'F1':
-        handler = 'Board_RX' if old else 'CAN1_rxDataHandler'
-    else:
-        handler = 'BOARD_CAN1_RX'
-    s += function(rx, handler)
+    s+=function(rx,'Board_RX' if board=='F1' else 'BOARD_CAN1_RX')
     s+='''
 int main(void) {
  for(unsigned k=0;k<30010;k++) {

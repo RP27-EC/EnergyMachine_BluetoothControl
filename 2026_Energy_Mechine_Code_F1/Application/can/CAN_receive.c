@@ -6,6 +6,7 @@
  */
 
 #include "CAN_receive.h"
+#include "can_protocal.h"
 #include "main.h"
 
 extern CAN_HandleTypeDef hcan;
@@ -37,9 +38,52 @@ static void CAN_Filter_ParamsInit(CAN_FilterTypeDef *sFilterConfig)
     sFilterConfig->SlaveStartFilterBank = 0;
 }
 
+/* Exported functions --------------------------------------------------------*/
+/**
+ *	@brief	CAN1 初始化
+ */
+void CAN1_Init(void)
+{
+    CAN_FilterTypeDef sFilterConfig;
+
+    // 配置CAN标识符滤波器
+    CAN_Filter_ParamsInit(&sFilterConfig);
+    HAL_CAN_ConfigFilter(&hcan, &sFilterConfig);
+
+    // 使能接收中断
+    HAL_CAN_ActivateNotification(&hcan, CAN_IT_RX_FIFO0_MSG_PENDING);
+
+    // 开启CAN1
+    HAL_CAN_Start(&hcan);
+}
+
+/**
+ *	@brief	CAN 接收中断回调函数
+ */
+
+/**
+  * @brief          HAL CAN FIFO0 callback for F4 messages
+  * @param[in]      hcan, the point to CAN handle
+  * @retval         none
+  */
+/**
+  * @brief          HAL 的 CAN FIFO0 回调，接收 F4 报文。
+  * @param[in]      hcan:CAN句柄指针
+  * @retval         none
+  */
+void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)
+{
+    if (hcan->Instance == CAN1)
+    {
+        HAL_CAN_GetRxMessage(hcan, CAN_RX_FIFO0, &hcan1RxFrame, can1_rx_data);
+
+        CAN1_rxDataHandler(hcan1RxFrame.StdId, can1_rx_data);
+    }
+}
+
 /*每篇扇叶的信息
 因为这些成员都是 uint8_t，接收数组 can1_rx_data 的元素也都是 uint8_t*/
-static void CAN1_rxDataHandler(uint32_t ID, uint8_t *data)
+void Board_RX(uint32_t ID, uint8_t *data)
 {
     can_online = 1; // 收到 CAN 报文后允许坏环统计开始。
 
@@ -89,48 +133,5 @@ static void CAN1_rxDataHandler(uint32_t ID, uint8_t *data)
     {
         break;
     }
-    }
-}
-
-/* Exported functions --------------------------------------------------------*/
-/**
- *	@brief	CAN1 初始化
- */
-void CAN1_Init(void)
-{
-    CAN_FilterTypeDef sFilterConfig;
-
-    // 配置CAN标识符滤波器
-    CAN_Filter_ParamsInit(&sFilterConfig);
-    HAL_CAN_ConfigFilter(&hcan, &sFilterConfig);
-
-    // 使能接收中断
-    HAL_CAN_ActivateNotification(&hcan, CAN_IT_RX_FIFO0_MSG_PENDING);
-
-    // 开启CAN1
-    HAL_CAN_Start(&hcan);
-}
-
-/**
- *	@brief	CAN 接收中断回调函数
- */
-
-/**
-  * @brief          HAL CAN FIFO0 callback for F4 messages
-  * @param[in]      hcan, the point to CAN handle
-  * @retval         none
-  */
-/**
-  * @brief          HAL 的 CAN FIFO0 回调，接收 F4 报文。
-  * @param[in]      hcan:CAN句柄指针
-  * @retval         none
-  */
-void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)
-{
-    if (hcan->Instance == CAN1)
-    {
-        HAL_CAN_GetRxMessage(hcan, CAN_RX_FIFO0, &hcan1RxFrame, can1_rx_data);
-
-        CAN1_rxDataHandler(hcan1RxFrame.StdId, can1_rx_data);
     }
 }
