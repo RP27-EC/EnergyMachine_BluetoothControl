@@ -6,7 +6,6 @@
  */
 
 #include "CAN_receive.h"
-#include "can_protocal.h"
 #include "main.h"
 
 extern CAN_HandleTypeDef hcan;
@@ -16,8 +15,6 @@ uint8_t ring_mode = 0;
 uint8_t can_online = 0; // 收到过一次F4的CAN帧即置1
 CAN_RxHeaderTypeDef hcan1RxFrame;
 
-// 预留离线检测状态，待补齐检测流程后再启用。
-// Board_Can_info_t Board_Can_info;
 Board_Order_info_t Board_Order_info[5];
 
 //上述将.h文件中定义的结构体变量实例化，方便在.c文件中使用
@@ -40,6 +37,61 @@ static void CAN_Filter_ParamsInit(CAN_FilterTypeDef *sFilterConfig)
     sFilterConfig->SlaveStartFilterBank = 0;
 }
 
+/*每篇扇叶的信息
+因为这些成员都是 uint8_t，接收数组 can1_rx_data 的元素也都是 uint8_t*/
+static void CAN1_rxDataHandler(uint32_t ID, uint8_t *data)
+{
+    can_online = 1; // 收到 CAN 报文后允许坏环统计开始。
+
+    switch (ID)
+    {
+
+    case ENERGY_ORDER_ID_1: //0x301
+    {
+        // 使用本帧传入的数据地址；当前 HAL 路径仍指向原全局数组，无额外拷贝。
+        Energy_DecodeOrder(&Board_Order_info[0], data); //第一篇扇叶
+        break;
+    }
+
+    case ENERGY_ORDER_ID_2: //0x302
+    {
+        Energy_DecodeOrder(&Board_Order_info[1], data);
+        break;
+    }
+
+    case ENERGY_ORDER_ID_3:
+    {
+        Energy_DecodeOrder(&Board_Order_info[2], data);
+        break;
+    }
+
+    case ENERGY_ORDER_ID_4:
+    {
+        Energy_DecodeOrder(&Board_Order_info[3], data);
+        break;
+    }
+
+    case ENERGY_ORDER_ID_5:
+    {
+        Energy_DecodeOrder(&Board_Order_info[4], data);
+        break;
+    }
+
+    case ENERGY_RING_MODE_ID:
+    {
+        ring_mode = data[ENERGY_RING_MODE_OFFSET];
+        //里的传进去的data数组也是can1_rx_data[0]，这是由HAL库函数和自定义函数嵌套导致的结果
+        //但这种写法不统一，不像上面的分支一样接口更加清晰明显
+        break;
+    }
+
+    default:
+    {
+        break;
+    }
+    }
+}
+
 /* Exported functions --------------------------------------------------------*/
 /**
  *	@brief	CAN1 初始化
@@ -59,19 +111,17 @@ void CAN1_Init(void)
     HAL_CAN_Start(&hcan);
 }
 
-//----------------------from here
-
 /**
  *	@brief	CAN 接收中断回调函数
  */
 
 /**
-  * @brief          hal CAN fifo call back, receive motor data
+  * @brief          HAL CAN FIFO0 callback for F4 messages
   * @param[in]      hcan, the point to CAN handle
   * @retval         none
   */
 /**
-  * @brief          hal库CAN回调函数,接收电机数据
+  * @brief          HAL 的 CAN FIFO0 回调，接收 F4 报文。
   * @param[in]      hcan:CAN句柄指针
   * @retval         none
   */
@@ -82,72 +132,5 @@ void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)
         HAL_CAN_GetRxMessage(hcan, CAN_RX_FIFO0, &hcan1RxFrame, can1_rx_data);
 
         CAN1_rxDataHandler(hcan1RxFrame.StdId, can1_rx_data);
-    }
-}
-
-//--------to here  感觉可以把CAN_Rx_Callback和HAL_CAN_RxFifo0MsgPendingCallback合并成一个函数，减少代码量
-
-/*每篇扇叶的信息
-因为这些成员都是 uint8_t，接收数组 can1_rx_data 的元素也都是 uint8_t*/
-void Board_RX(uint32_t ID, uint8_t *data)
-{
-    can_online = 1; // 收到任意F4帧→主控在线
-    // Board_Can_info.offline_cnt_max = OFFLINE_TIME_MAX;
-
-    switch (ID)
-    {
-
-    case ENERGY_ORDER_ID_1: //0x301
-    {
-        // 使用本帧传入的数据地址；当前 HAL 路径仍指向原全局数组，无额外拷贝。
-        Energy_DecodeOrder(&Board_Order_info[0], data); //第一篇扇叶
-        // Board_Can_info.B1_offline_cnt = 0;
-
-        break;
-    }
-
-    case ENERGY_ORDER_ID_2: //0x302
-    {
-        Energy_DecodeOrder(&Board_Order_info[1], data);
-        // Board_Can_info.B2_offline_cnt = 0;
-
-        break;
-    }
-
-    case ENERGY_ORDER_ID_3:
-    {
-        Energy_DecodeOrder(&Board_Order_info[2], data);
-        // Board_Can_info.B3_offline_cnt = 0;
-
-        break;
-    }
-
-    case ENERGY_ORDER_ID_4:
-    {
-        Energy_DecodeOrder(&Board_Order_info[3], data);
-        // Board_Can_info.B4_offline_cnt = 0;
-
-        break;
-    }
-
-    case ENERGY_ORDER_ID_5:
-    {
-        Energy_DecodeOrder(&Board_Order_info[4], data);
-        // Board_Can_info.B5_offline_cnt = 0;
-        break;
-    }
-
-    case ENERGY_RING_MODE_ID:
-    {
-        ring_mode = data[ENERGY_RING_MODE_OFFSET];
-        //里的传进去的data数组也是can1_rx_data[0]，这是由HAL库函数和自定义函数嵌套导致的结果
-        //但这种写法不统一，不像上面的分支一样接口更加清晰明显
-        break;
-    }
-
-    default:
-    {
-        break;
-    }
     }
 }

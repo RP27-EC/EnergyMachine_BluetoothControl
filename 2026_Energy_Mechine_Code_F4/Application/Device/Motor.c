@@ -50,20 +50,9 @@ void get_motor_measure(motor_speed_t *ptr)
 
 void MOTOR_CAN2_RX(uint32_t canId, uint8_t *rxBuf)
 {
-    motor_info.offline_cnt_max = OFFLINE_TIME_MAX;
-    switch (canId)
-    {
-    case CAN_3508_ID:
+    if (canId == CAN_3508_ID)
     {
         get_motor_measure(&motor_speed[0]);
-        motor_info.offline_cnt = 0;
-        break;
-    }
-
-    default:
-    {
-        break;
-    }
     }
 }
 

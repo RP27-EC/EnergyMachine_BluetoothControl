@@ -73,7 +73,11 @@ void MOTOR_CAN2_RX(uint32_t id,uint8_t *data) {}
     rx=read(root+can+'CAN_receive.c',old)
     if old:
         s+=function(rx,'get_Centrol_measure' if board=='F1' else 'get_DAFU_measure')
-    s+=function(rx,'Board_RX' if board=='F1' else 'BOARD_CAN1_RX')
+    if board == 'F1':
+        handler = 'Board_RX' if old else 'CAN1_rxDataHandler'
+    else:
+        handler = 'BOARD_CAN1_RX'
+    s += function(rx, handler)
     s+='''
 int main(void) {
  for(unsigned k=0;k<30010;k++) {
@@ -96,7 +100,7 @@ int main(void) {
         s+='for(unsigned mode=0;mode<3;mode++) { can1_rx_data[0]=mode; CAN1_rxDataHandler(0x306,can1_rx_data); assert(ring_mode==mode); record(ring_mode); }\n'
     if not old:
         s+='uint8_t alternate[8]={9,8,7,6,5,4,3,2};\n'
-        s+=('CAN1_rxDataHandler(0x301,alternate); assert(Board_Order_info[0].Set_Color==6);' if board=='F1' else 'CAN1_rxDataHandler(0x101,alternate); assert(Big_Fu_info[0].Ring_number==5);')+'\n'
+        s+=('CAN1_rxDataHandler(0x301,alternate); assert(Board_Order_info[0].Set_Color==6 && can_online==1);' if board=='F1' else 'CAN1_rxDataHandler(0x101,alternate); assert(Big_Fu_info[0].Ring_number==5);')+'\n'
     s+='printf("%llu\\n",(unsigned long long)trace);\n'
     if not old:
         s+=f'''

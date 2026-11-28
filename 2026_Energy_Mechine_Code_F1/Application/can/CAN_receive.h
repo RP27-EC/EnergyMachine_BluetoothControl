@@ -2,15 +2,13 @@
  * @file        CAN_receive.h
  * @copyright   (C) COPYRIGHT 2019 DJI
  * @brief       F1板CAN消息ID、控制指令类型及接收接口声明。
- * @details     定义板间收发消息ID、F4下发的控制指令结构体和本地离线信息结构体，声明接收缓冲区、状态变量及初始化接口。
+ * @details     通过共享协议引入控制指令类型，声明接收缓冲区、状态变量及初始化接口。
  */
 
 #ifndef CAN_RECEIVE_H
 #define CAN_RECEIVE_H
 #include "struct_typedef.h"
 #include "../../../Common/energy_protocol.h"
-
-// #define OFFLINE_TIME_MAX 25
 
 /* CAN send and receive ID */
 // 未使用的电机 ID 模板：F1 无电机收发业务，注释保留。
@@ -26,24 +24,11 @@
 //F4 → 五个扇叶的 F1，    控制指令id  下发亮灯、工作状态等指令
 // 叶片业务 ID 统一定义于 Common/energy_protocol.h，使用 ENERGY_*_ID_* 名称。
 
-// 预留板间离线检测：尚未实现周期计数和超时判定，暂注释保留。
-// typedef struct
-// {
-//     uint16_t B1_offline_cnt;
-//     uint16_t B2_offline_cnt;
-//     uint16_t B3_offline_cnt;
-//     uint16_t B4_offline_cnt;
-//     uint16_t B5_offline_cnt; //心跳
-//     uint16_t offline_cnt_max;
-//     uint16_t status;
-// } Board_Can_info_t; //代码没发挥功能
-
 /*------------------F1的数据-----------------*/
 
 void CAN1_Init(void);
 
 /* Extern  ------------------------------------------------------------------*/
-// extern Board_Can_info_t Board_Can_info;
 extern uint8_t can1_rx_data[8];
 extern Board_Order_info_t Board_Order_info[5];
 extern uint8_t ring_mode;

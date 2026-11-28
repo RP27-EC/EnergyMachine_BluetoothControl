@@ -24,9 +24,7 @@ int hcan2;
 #define CAN_RTR_DATA 0
 #define CAN_MOTOR_ALL_ID 0x200
 #define CAN_3508_ID 0x203
-#define OFFLINE_TIME_MAX 25
 uint8_t can2_rx_data[8];
-struct { unsigned offline_cnt_max,offline_cnt; } motor_info;
 int HAL_CAN_AddTxMessage(int *bus,CAN_TxHeaderTypeDef *h,uint8_t *data,uint32_t *mailbox) {
  assert(bus==&hcan2 && h->StdId==0x200 && h->DLC==8 &&
         h->IDE==CAN_ID_STD && h->RTR==CAN_RTR_DATA);
@@ -35,6 +33,9 @@ int HAL_CAN_AddTxMessage(int *bus,CAN_TxHeaderTypeDef *h,uint8_t *data,uint32_t 
  *mailbox=0; return 0;
 }
 '''
+    if old:
+        s += '#define OFFLINE_TIME_MAX 25\n'
+        s += 'struct { unsigned offline_cnt_max,offline_cnt; } motor_info;\n'
     s+=clean(read(root+'Motor.h',old))+'\n'+clean(read(root+'Motor.c',old))
     if old:
         s+='''
@@ -98,9 +99,10 @@ int main(void) {
 '''
     feedback = 'motor_measure[0].speed_rpm' if old else 'motor_speed[0].measured_rpm'
     s+=f'  const int16_t measured_rpm = {feedback};\n'
+    s += '  assert(measured_rpm==(int16_t)(uint16_t)raw);\n'
+    if old:
+        s += '  assert(motor_info.offline_cnt==0 && motor_info.offline_cnt_max==25);\n'
     s+='''
-  assert(measured_rpm==(int16_t)(uint16_t)raw);
-  assert(motor_info.offline_cnt==0 && motor_info.offline_cnt_max==25);
   for (unsigned i = 0; i < sizeof(targets) / sizeof(targets[0]); ++i) {
    int16_t current = MotorSpeedControl_CalcCurrent(targets[i], measured_rpm);
    CAN_cmd_motor(0, 0, current, 0);
@@ -109,13 +111,16 @@ int main(void) {
 '''
     if not old:
         s+=' assert(motor_speed[0].target_rpm == 321.25f);\n'
-    s+='''
- motor_info.offline_cnt=17;
- MOTOR_CAN2_RX(0x777,can2_rx_data);
- assert(motor_info.offline_cnt==17);
- return 0;
-}
-'''
+    if old:
+        s += ' motor_info.offline_cnt=17;\n'
+    else:
+        s += ' motor_speed[0].measured_rpm=17;\n'
+    s += ' MOTOR_CAN2_RX(0x777,can2_rx_data);\n'
+    if old:
+        s += ' assert(motor_info.offline_cnt==17);\n'
+    else:
+        s += ' assert(motor_speed[0].measured_rpm==17);\n'
+    s += ' return 0;\n}\n'
     return s
 
 

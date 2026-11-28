@@ -32,46 +32,37 @@ CAN_RxHeaderTypeDef hcan2RxFrame;
 CAN_TxFrameTypeDef hcan1TxFrame;
 CAN_TxFrameTypeDef hcan2TxFrame;
 
-// Board_info_t Board_info;
-motor_info_t motor_info;
 Board_Order_info_t Board_Order_info[5];
 Big_Fu_info_t Big_Fu_info[5];
 
 void BOARD_CAN1_RX(uint32_t canId, uint8_t *rxBuf)
 {
-    // Board_info.offline_cnt_max = OFFLINE_TIME_MAX;
-
     switch (canId)
     {
     case ENERGY_FEEDBACK_ID_1:
     {
         // 使用本帧传入的数据地址；当前 HAL 路径仍指向原全局数组，无额外拷贝。
         Energy_DecodeFeedback(&Big_Fu_info[0], rxBuf);
-        // Board_info.B1_offline_cnt = 0;
         break;
     }
     case ENERGY_FEEDBACK_ID_2:
     {
         Energy_DecodeFeedback(&Big_Fu_info[1], rxBuf);
-        // Board_info.B2_offline_cnt = 0;
         break;
     }
     case ENERGY_FEEDBACK_ID_3:
     {
         Energy_DecodeFeedback(&Big_Fu_info[2], rxBuf);
-        // Board_info.B3_offline_cnt = 0;
         break;
     }
     case ENERGY_FEEDBACK_ID_4:
     {
         Energy_DecodeFeedback(&Big_Fu_info[3], rxBuf);
-        // Board_info.B4_offline_cnt = 0;
         break;
     }
     case ENERGY_FEEDBACK_ID_5:
     {
         Energy_DecodeFeedback(&Big_Fu_info[4], rxBuf);
-        // Board_info.B5_offline_cnt = 0;
 
         break;
     }
