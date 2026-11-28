@@ -108,6 +108,6 @@ void MotorControl_Step(void)
         }
         int16_t current_cmd =
             MotorSpeedControl_CalcCurrent(motor_speed[0].target_rpm, motor_speed[0].measured_rpm);
-        CAN_cmd_motor(0, 0, current_cmd, 0);
+        CAN_cmd_motor(current_cmd, 0, 0, 0);
     }
 }

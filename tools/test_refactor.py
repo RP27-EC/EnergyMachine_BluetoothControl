@@ -143,6 +143,7 @@ int main(int argc, char **argv) {
 '''
     else:
         out += '''
+#include <assert.h>
 Board_Order_info_t Board_Order_info[5]; Big_Fu_info_t Big_Fu_info[5];
 typedef struct { int ch0,ch1,ch2,ch3,s1,s2; } TestRcInfo;
 TestRcInfo rc_info;
@@ -177,7 +178,17 @@ int16_t MotorSpeedControl_CalcCurrent(float target, int16_t measured)
     record((unsigned)(int)(target * 1000));
     return (int16_t)(target - measured);
 }
-void CAN_cmd_motor(int16_t a,int16_t b,int16_t c,int16_t d) { record((unsigned)c); }
+void CAN_cmd_motor(int16_t a, int16_t b, int16_t c, int16_t d)
+{
+    const int16_t currents[] = {a, b, c, d};
+    const unsigned motor_slot = CAN_3508_ID - 0x201;
+    assert(motor_slot < 4);
+    for (unsigned slot = 0; slot < 4; ++slot)
+    {
+        assert(slot == motor_slot || currents[slot] == 0);
+    }
+    record((unsigned)currents[motor_slot]);
+}
 void osDelay(unsigned delay);
 '''
         if not old:

@@ -33,7 +33,7 @@
 typedef enum
 {
     CAN_MOTOR_ALL_ID = 0x200,
-    CAN_3508_ID = 0x203,
+    CAN_3508_ID = 0x201,
     CAN_SHOOT = 0x207,
 } can_msg_id_e;
 
