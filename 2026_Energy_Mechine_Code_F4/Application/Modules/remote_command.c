@@ -12,6 +12,14 @@
 #include "rp_config.h"
 #include "score_display.h"
 
+static void RemoteCommand_SetBoardMode(uint8_t mode)
+{
+    for (unsigned i = 0; i < ENERGY_BOARD_COUNT; ++i)
+    {
+        Board_Order_info[i].mode = mode;
+    }
+}
+
 /* 两个摇杆分支按原顺序选大小符并请求复位，随后按左拨杆选择单目或双目。 */
 void RemoteCommand_SelectGameMode(void)
 {
@@ -59,31 +67,22 @@ void RemoteCommand_UpdateMode(void)
     if (SW1_DOWN && game_state.is_small)
     {
         // 小符下档固定同一片叶片，供反复击打。
-        for (unsigned i = 0; i < ENERGY_BOARD_COUNT; ++i)
-        {
-            // Board_Order_info[i].mode = 2;
-            Board_Order_info[i].mode = ENERGY_MODE_SINGLE_SCORE;
-        }
+        // RemoteCommand_SetBoardMode(ENERGY_MODE_TARGET_TEST);
+        RemoteCommand_SetBoardMode(ENERGY_MODE_SINGLE_SCORE);
         game_state.advance_on_hit = 0;
         game_state.timeout_enabled = 1;
     }
     else if (SW1_MID || (SW1_DOWN && game_state.is_big))
     {
         // 中档和大符下档都下发正常命中模式。
-        for (unsigned i = 0; i < ENERGY_BOARD_COUNT; ++i)
-        {
-            Board_Order_info[i].mode = ENERGY_MODE_NORMAL;
-        }
+        RemoteCommand_SetBoardMode(ENERGY_MODE_NORMAL);
         game_state.advance_on_hit = 1;
         game_state.timeout_enabled = 1;
     }
 
     if (CH3_VALUE <= -600 && CH2_VALUE == 0 && ring_mode == all_ring) //左摇杆往下，RGB测试 或者不切换扇叶
     {
-        for (int i = 0; i <= 4; i++)
-        {
-            Board_Order_info[i].mode = 1;
-        }
+        RemoteCommand_SetBoardMode(ENERGY_MODE_RGB_TEST);
         game_state.fix_flag = 1;
     }
     else
@@ -113,10 +112,7 @@ void RemoteCommand_UpdateMode(void)
 
     if (SW1_UP && game_state.is_big) //正常模式
     {
-        for (int i = 0; i <= 4; i++)
-        {
-            Board_Order_info[i].mode = 3;
-        }
+        RemoteCommand_SetBoardMode(ENERGY_MODE_NORMAL);
         game_state.timeout_enabled = 1;
         game_state.advance_on_hit = 1;
     }
@@ -127,10 +123,7 @@ void RemoteCommand_UpdateMode(void)
     }
     if (SW1_UP && game_state.is_small) //无限制一直亮直到你打中
     {
-        for (int i = 0; i <= 4; i++)
-        {
-            Board_Order_info[i].mode = 3;
-        }
+        RemoteCommand_SetBoardMode(ENERGY_MODE_NORMAL);
         game_state.timeout_enabled = 0;
         game_state.advance_on_hit = 1;
     }
