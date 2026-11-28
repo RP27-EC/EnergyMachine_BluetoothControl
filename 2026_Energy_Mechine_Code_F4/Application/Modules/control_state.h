@@ -40,14 +40,14 @@ typedef struct
 
 extern DisplayState display_state;
 
-/* 比赛流程状态：由 energy_game.c 持有，遥控和电机模块会更新模式策略；不作为 CAN 报文发送。 */
+/* 比赛流程状态：由 energy_game.c 持有，遥控模块会更新模式策略；不作为 CAN 报文发送。 */
 typedef struct
 {
     uint8_t color;            // 遥控选择的颜色：0 红、1 蓝；游戏推进时同步给五块叶片
     float First_Ring_number;  // 本组第一个随机目标的环数暂存；组数变化时并入总分后清零
     float Second_Ring_number; // 本组第二个随机目标的环数暂存；单目标时为 0，累计进总分后清零
-    char small_speed;         // 1 选择小符、0 未选小符；有效小符组合为 small_speed=1 且 big_speed=0
-    char big_speed;           // 1 选择大符、0 未选大符；有效大符组合为 big_speed=1 且 small_speed=0
+    char is_small;         // 1 选择小符、0 未选小符；有效小符组合为 is_small=1 且 is_big=0
+    char is_big;           // 1 选择大符、0 未选大符；有效大符组合为 is_big=1 且 is_small=0
     int8_t Reset;             // 1 请求比赛复位；连续执行清状态/准备指令，等待计数达到 50 轮后清零
     int8_t
         number0_time_reset; // 随机序列第 1 个目标已处理命中的标志；置 1 后避免重复计次，组切换/复位清零

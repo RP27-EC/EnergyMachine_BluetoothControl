@@ -52,6 +52,8 @@ void Device_control(void const *argument)
             // 顺序影响本轮使用旧设置还是新设置，提取模块后仍保持原次序。
             EnergyGame_Step();
 
+            MotorControl_UpdateSwitch();
+            RemoteCommand_SelectGameMode();
             MotorControl_Step();
 
             RemoteCommand_UpdateMode();

@@ -8,14 +8,13 @@
 #include "Motor.h"
 #include "control_state.h"
 #include "rc.h"
-#include "remote_command.h"
 #include "rp_config.h"
 #include <math.h>
 #include <stdlib.h>
 
 MotorState motor_state = {0};
-/* 处理启停沿，再选择速度模式、计算速度并驱动电机；随机参数更新时机保持原样。 */
-void MotorControl_Step(void)
+/* 处理右拨杆启停沿，更新大符曲线参数，停机时发送零电流。 */
+void MotorControl_UpdateSwitch(void)
 {
     motor_state.s2_down_now = rc.info->s2;
     if (motor_state.s2_down_last != motor_state.s2_down_now &&
@@ -41,21 +40,12 @@ void MotorControl_Step(void)
         MotorSpeedControl_Reset();
         CAN_cmd_motor(0, 0, 0, 0);
     }
+}
 
-    RemoteCommand_SelectSpeedMode();
-    const uint8_t is_small = game_state.small_speed && !game_state.big_speed;
-    const uint8_t is_big = !game_state.small_speed && game_state.big_speed;
-
-    if (game_state.big_speed == 1 && SW1_UP) //选择大符单／双目标分支
-    {
-        game_state.dual_target_enabled = 0;
-    }
-    else
-    {
-        game_state.dual_target_enabled = 1;
-    }
-
-    if (is_big)
+/* 根据遥控选定的大小符模式计算转速及电流输出。 */
+void MotorControl_Step(void)
+{
+    if (game_state.is_big)
     {
         /* 切入大符时，用此前保存的目标转速反算初始相位，让正弦曲线尽量衔接。 */
         if (!motor_state.prev_big_speed)
@@ -89,7 +79,7 @@ void MotorControl_Step(void)
         }
     }
 
-    else if (is_small)
+    else if (game_state.is_small)
     {
         /* 离开大符模式，允许下一次进入时重新计算相位 */
         motor_state.prev_big_speed = 0;

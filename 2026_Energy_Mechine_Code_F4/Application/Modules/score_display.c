@@ -61,9 +61,8 @@ void ScoreDisplay_Reset(void)
 /* dt_s 为任务实际间隔秒数；首次有效击打后计时，整轮结束后停止并显示成绩。 */
 void ScoreDisplay_Step(float dt_s)
 {
-    const uint8_t is_small = game_state.small_speed && !game_state.big_speed;
-    const uint8_t is_big = !game_state.small_speed && game_state.big_speed;
-    const uint8_t single_score_mode = is_small && Board_Order_info[0].mode == ENERGY_MODE_SINGLE_SCORE;
+    const uint8_t single_score_mode =
+        game_state.is_small && Board_Order_info[0].mode == ENERGY_MODE_SINGLE_SCORE;
     uint8_t has_hit_now = 0;
     for (int i = 0; i <= 4; i++)
     {
@@ -78,7 +77,7 @@ void ScoreDisplay_Step(float dt_s)
         }
     }
     /* 计时逻辑：开始->运行->完成停止；超时/重置后重新开始 */
-    if (is_big)
+    if (game_state.is_big)
     {
         // 大符：首次击打后才开始计时
         if (!display_state.big_time_running && !display_state.big_time_done &&
@@ -102,7 +101,7 @@ void ScoreDisplay_Step(float dt_s)
         }
         display_state.Time = time_to_u8_0_99(display_state.Time_big);
     }
-    else if (is_small)
+    else if (game_state.is_small)
     {
         // 小符：首次击打后才开始计时
         if (!display_state.small_time_running && !display_state.small_time_done &&

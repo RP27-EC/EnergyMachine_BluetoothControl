@@ -12,25 +12,28 @@
 #include "rp_config.h"
 #include "score_display.h"
 
-/* 摇杆组合切换大小符并请求复位；两个独立 if 的优先顺序沿用原代码。 */
-void RemoteCommand_SelectSpeedMode(void)
+/* 两个摇杆分支按原顺序选大小符并请求复位，随后按左拨杆选择单目或双目。 */
+void RemoteCommand_SelectGameMode(void)
 {
     if (CH0_VALUE <= -600 && CH1_VALUE >= 600) //摇杆组合切小符
     {
         ScoreDisplay_Reset();
-        game_state.small_speed = 1;
-        game_state.big_speed = 0;
+        game_state.is_small = 1;
+        game_state.is_big = 0;
         if (!game_state.Reset)
             game_state.Reset = 1;
     }
     if (CH2_VALUE >= 600 && CH3_VALUE >= 600) //摇杆组合切大符
     {
         ScoreDisplay_Reset();
-        game_state.small_speed = 0;
-        game_state.big_speed = 1;
+        game_state.is_small = 0;
+        game_state.is_big = 1;
         if (!game_state.Reset)
             game_state.Reset = 1;
     }
+
+    // 大符上档走单目，中档和下档走双目。
+    game_state.dual_target_enabled = !(game_state.is_big && SW1_UP);
 }
 /* 更新颜色、训练/测试与塌陷配置；在游戏推进后调用，部分设置下一轮生效。 */
 void RemoteCommand_UpdateMode(void)
@@ -53,10 +56,7 @@ void RemoteCommand_UpdateMode(void)
         last_sw2 = now_sw2;
     }
 
-    const uint8_t is_small = game_state.small_speed && !game_state.big_speed;
-    const uint8_t is_big = !game_state.small_speed && game_state.big_speed;
-
-    if (SW1_DOWN && is_small)
+    if (SW1_DOWN && game_state.is_small)
     {
         // 小符下档固定同一片叶片，供反复击打。
         for (unsigned i = 0; i < ENERGY_BOARD_COUNT; ++i)
@@ -67,7 +67,7 @@ void RemoteCommand_UpdateMode(void)
         game_state.advance_on_hit = 0;
         game_state.timeout_enabled = 1;
     }
-    else if (SW1_MID || (SW1_DOWN && is_big))
+    else if (SW1_MID || (SW1_DOWN && game_state.is_big))
     {
         // 中档和大符下档都下发正常命中模式。
         for (unsigned i = 0; i < ENERGY_BOARD_COUNT; ++i)
@@ -91,7 +91,7 @@ void RemoteCommand_UpdateMode(void)
         game_state.fix_flag = 0;
     }
 
-    if (is_big)
+    if (game_state.is_big)
     {
         if (CH3_VALUE <= -600 && CH2_VALUE <= -600)
         {
@@ -111,7 +111,7 @@ void RemoteCommand_UpdateMode(void)
         ring_mode = all_ring;
     }
 
-    if (SW1_UP && is_big) //正常模式
+    if (SW1_UP && game_state.is_big) //正常模式
     {
         for (int i = 0; i <= 4; i++)
         {
@@ -122,9 +122,10 @@ void RemoteCommand_UpdateMode(void)
     }
     else
     {
+        // 按本轮稍后的拨杆读数复核，当前不满足大符上档时设为双目。
         game_state.dual_target_enabled = 1;
     }
-    if (SW1_UP && is_small) //无限制一直亮直到你打中
+    if (SW1_UP && game_state.is_small) //无限制一直亮直到你打中
     {
         for (int i = 0; i <= 4; i++)
         {

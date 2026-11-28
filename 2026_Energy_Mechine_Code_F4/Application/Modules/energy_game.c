@@ -13,12 +13,12 @@
 #include "score_display.h"
 
 GameState game_state = {
-    .small_speed = 1, .timeout_enabled = 1, .advance_on_hit = 1, .dual_target_enabled = 1};
+    .is_small = 1, .timeout_enabled = 1, .advance_on_hit = 1, .dual_target_enabled = 1};
 
 void EnergyGame_RemoteOffline(void)
 {
-    game_state.small_speed = 1; //初始选择小符
-    game_state.big_speed = 0;
+    game_state.is_small = 1; //初始选择小符
+    game_state.is_big = 0;
 
     for (unsigned i = 0; i < ENERGY_BOARD_COUNT; ++i)
     {
@@ -31,9 +31,6 @@ void EnergyGame_RemoteOffline(void)
 /* 同步颜色并清准备标志，再推进游戏和复位；保留独立 if 的执行顺序。 */
 void EnergyGame_Step(void)
 {
-    const uint8_t is_small = game_state.small_speed && !game_state.big_speed;
-    const uint8_t is_big = !game_state.small_speed && game_state.big_speed;
-
     for (int i = 0; i <= 4; i++)
     {
         Board_Order_info[i].Set_Color = game_state.color;
@@ -41,7 +38,7 @@ void EnergyGame_Step(void)
     }
 
     //===================大符状态，且选择单目标处理=================
-    if (is_big && game_state.dual_target_enabled == 0)
+    if (game_state.is_big && game_state.dual_target_enabled == 0)
     {
         //目标尚未处理，且还没完成五组，就打开当前随机目标。
         if (!game_state.number0_time_reset && !game_state.number0_time_reset_ &&
@@ -132,7 +129,7 @@ void EnergyGame_Step(void)
     }
 
     //===================大符模式 大符双目标分支===================
-    if (is_big && game_state.dual_target_enabled == 1)
+    if (game_state.is_big && game_state.dual_target_enabled == 1)
     {
         //打开两个目标
         if (!game_state.number0_time_reset && !game_state.number0_time_reset_ &&
@@ -315,7 +312,7 @@ void EnergyGame_Step(void)
     }
 
     //========================小符模式===============================
-    else if (is_small)
+    else if (game_state.is_small)
     {
         if (Board_Order_info[1].mode == ENERGY_MODE_SINGLE_SCORE) //如果指令数组中的模式为4
         {

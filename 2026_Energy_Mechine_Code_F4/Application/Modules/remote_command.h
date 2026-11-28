@@ -6,6 +6,6 @@
 #define few_ring 2  // 屏蔽 1～6 环
 
 void RemoteCommand_UpdateMode(void);
-void RemoteCommand_SelectSpeedMode(void);
+void RemoteCommand_SelectGameMode(void);
 
 #endif
