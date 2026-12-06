@@ -106,13 +106,13 @@ int main(void)
   MX_DMA_Init();
   MX_CAN1_Init();
   MX_CAN2_Init();
-  MX_USART2_UART_Init();
+  MX_USART3_UART_Init();
   MX_TIM1_Init();
-  MX_TIM3_Init();
+  MX_TIM8_Init();
   /* USER CODE BEGIN 2 */
 	CAN1_Init();
 	CAN2_Init();		
-	USART2_Init();
+	USART3_Init();
 	Init_Rc();
 	WS_ClearFrameRange(send_Buf_Ring, 0, PIXEL_NUM_RING);//全灭
   WS_ShowNum_TimeRing(0,0,NUM_RED,NUM_GREEN,NUM_BLUE);//亮0000
@@ -166,7 +166,7 @@ void SystemClock_Config(void)
   RCC_OscInitStruct.HSEState = RCC_HSE_ON;
   RCC_OscInitStruct.PLL.PLLState = RCC_PLL_ON;
   RCC_OscInitStruct.PLL.PLLSource = RCC_PLLSOURCE_HSE;
-  RCC_OscInitStruct.PLL.PLLM = 25;
+  RCC_OscInitStruct.PLL.PLLM = 12;
   RCC_OscInitStruct.PLL.PLLN = 336;
   RCC_OscInitStruct.PLL.PLLP = RCC_PLLP_DIV2;
   RCC_OscInitStruct.PLL.PLLQ = 4;

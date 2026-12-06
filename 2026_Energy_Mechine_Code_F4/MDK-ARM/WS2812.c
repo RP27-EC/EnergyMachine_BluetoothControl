@@ -1,7 +1,7 @@
 #include "WS2812.h"
 
 extern TIM_HandleTypeDef htim1;
-extern TIM_HandleTypeDef htim3;
+extern TIM_HandleTypeDef htim8;
 
 int16_t send_Buf_R[NUM_R] ;
 int16_t send_Buf_Ring[NUM_RING];
@@ -147,14 +147,14 @@ void WS_CloseAll_R(void)
 	WS_Load_R();
 }
 
-// DMA发送函数使用 TIM3 通道 3 和 DMA 发送Ring+Time 缓冲区
+// TIM8 channel 1 drives the score and time display on C-board PWM5.
 static void WS_Load_Ring(void)
 {
 	if (ws_timering_busy)
 		return;
 
 	ws_timering_busy = 1;
-	HAL_TIM_PWM_Start_DMA(&htim3, TIM_CHANNEL_3, (uint32_t*)send_Buf_Ring, NUM_RING);
+	HAL_TIM_PWM_Start_DMA(&htim8, TIM_CHANNEL_1, (uint32_t*)send_Buf_Ring, NUM_RING);
 }
 
 // PWM 传输完成回调：检测到好了就换下一轮传输
@@ -167,10 +167,10 @@ void HAL_TIM_PWM_PulseFinishedCallback(TIM_HandleTypeDef *htim)
         ws_busy = 0;
     }
 
-    if (htim->Instance == TIM3 && htim->Channel == HAL_TIM_ACTIVE_CHANNEL_3)
+    if (htim->Instance == TIM8 && htim->Channel == HAL_TIM_ACTIVE_CHANNEL_1)
     {
-        HAL_TIM_PWM_Stop_DMA(&htim3, TIM_CHANNEL_3);
-        __HAL_TIM_SET_COMPARE(&htim3, TIM_CHANNEL_3, 0);
+        HAL_TIM_PWM_Stop_DMA(&htim8, TIM_CHANNEL_1);
+        __HAL_TIM_SET_COMPARE(&htim8, TIM_CHANNEL_1, 0);
         ws_timering_busy = 0;
     }
 }

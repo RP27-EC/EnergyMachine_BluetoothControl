@@ -20,7 +20,7 @@ rc_sensor_info_t rc_info = {
 };
 /* Ò£¿ØÇý¶¯ */
 drv_uart_t rc_sensor_driver = {
-    .type = DRV_UART2,
+    .type = DRV_UART3,
     .tx_byte = NULL,
 };
 

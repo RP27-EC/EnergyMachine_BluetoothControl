@@ -13,12 +13,12 @@
 
 #include <string.h>
 
-extern UART_HandleTypeDef huart2;
+extern UART_HandleTypeDef huart3;
 
 /*
 	 更新检查数据
 */
-void USART2_rxDataHandler(uint8_t *rxBuf)
+void USART3_rxDataHandler(uint8_t *rxBuf)
 {
     Rc_Data(rxBuf);
 }

@@ -92,21 +92,24 @@ void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)
 }
 
 /* Private functions ---------------------------------------------------------*/
+/* bxCAN shares these filter banks across the two buses. */
+enum { CAN2_FILTER_START_BANK = 14 };
+
 /**
  *	@brief	CAN 标识符过滤器复位成默认配置
  */
-static void CAN_Filter_ParamsInit(CAN_FilterTypeDef *sFilterConfig)
+static void CAN_Filter_ParamsInit(CAN_FilterTypeDef *sFilterConfig, uint32_t bank)
 {
     sFilterConfig->FilterIdHigh = 0;
     sFilterConfig->FilterIdLow = 0;
     sFilterConfig->FilterMaskIdHigh = 0;                    // 不过滤
     sFilterConfig->FilterMaskIdLow = 0;                     // 不过滤
     sFilterConfig->FilterFIFOAssignment = CAN_FILTER_FIFO0; // 过滤器关联到FIFO0
-    sFilterConfig->FilterBank = 0;                          // 设置过滤器0
+    sFilterConfig->FilterBank = bank;
     sFilterConfig->FilterMode = CAN_FILTERMODE_IDMASK;      // 标识符屏蔽模式
     sFilterConfig->FilterScale = CAN_FILTERSCALE_32BIT;     // 32位宽
     sFilterConfig->FilterActivation = ENABLE;               // 激活滤波器
-    sFilterConfig->SlaveStartFilterBank = 0;
+    sFilterConfig->SlaveStartFilterBank = CAN2_FILTER_START_BANK;
 }
 
 /* Exported functions --------------------------------------------------------*/
@@ -118,7 +121,7 @@ void CAN1_Init(void)
     CAN_FilterTypeDef sFilterConfig;
 
     // 配置CAN标识符滤波器
-    CAN_Filter_ParamsInit(&sFilterConfig);
+    CAN_Filter_ParamsInit(&sFilterConfig, 0);
     HAL_CAN_ConfigFilter(&hcan1, &sFilterConfig);
     // 使能接收中断
     HAL_CAN_ActivateNotification(&hcan1, CAN_IT_RX_FIFO0_MSG_PENDING);
@@ -135,7 +138,7 @@ void CAN2_Init(void)
     CAN_FilterTypeDef sFilterConfig;
 
     // 配置CAN标识符滤波器
-    CAN_Filter_ParamsInit(&sFilterConfig);
+    CAN_Filter_ParamsInit(&sFilterConfig, CAN2_FILTER_START_BANK);
     HAL_CAN_ConfigFilter(&hcan2, &sFilterConfig);
 
     // 使能接收中断

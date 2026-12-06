@@ -11,14 +11,14 @@
 
 #include "string.h"
 
-extern UART_HandleTypeDef huart2;
+extern UART_HandleTypeDef huart3;
 
 /* Private macro -------------------------------------------------------------*/
-#define USART2_RX_DATA_FRAME_LEN (18u)                    // 串口2数据帧长度
-#define USART2_RX_BUF_LEN (USART2_RX_DATA_FRAME_LEN + 6u) // 串口2接收缓冲区长度
+#define USART3_RX_DATA_FRAME_LEN (18u)
+#define USART3_RX_BUF_LEN (USART3_RX_DATA_FRAME_LEN + 6u)
 
 /* Private function prototypes -----------------------------------------------*/
-__WEAK void USART2_rxDataHandler(uint8_t *rxBuf);
+__WEAK void USART3_rxDataHandler(uint8_t *rxBuf);
 
 static void dma_m0_rxcplt_callback(DMA_HandleTypeDef *hdma);
 static void dma_m1_rxcplt_callback(DMA_HandleTypeDef *hdma);
@@ -29,7 +29,7 @@ static HAL_StatusTypeDef DMAEx_MultiBufferStart_NoIT(DMA_HandleTypeDef *hdma, ui
 
 /* Private typedef -----------------------------------------------------------*/
 /* Private variables ---------------------------------------------------------*/
-uint8_t usart2_dma_rxbuf[2][USART2_RX_BUF_LEN];
+uint8_t usart3_dma_rxbuf[2][USART3_RX_BUF_LEN];
 
 /* Exported variables --------------------------------------------------------*/
 
@@ -38,14 +38,14 @@ static void dma_m0_rxcplt_callback(DMA_HandleTypeDef *hdma)
 {
     // 将当前目标内存设置为Memory1
     hdma->Instance->CR |= (uint32_t)(DMA_SxCR_CT);
-    USART2_rxDataHandler(usart2_dma_rxbuf[0]);
+    USART3_rxDataHandler(usart3_dma_rxbuf[0]);
 }
 
 static void dma_m1_rxcplt_callback(DMA_HandleTypeDef *hdma)
 {
     // 将当前目标内存设置为Memory0
     hdma->Instance->CR &= ~(uint32_t)(DMA_SxCR_CT);
-    USART2_rxDataHandler(usart2_dma_rxbuf[1]);
+    USART3_rxDataHandler(usart3_dma_rxbuf[1]);
 }
 
 /**
@@ -58,14 +58,14 @@ static void uart_rx_idle_callback(UART_HandleTypeDef *huart)
     /* clear idle it flag avoid idle interrupt all the time */
     __HAL_UART_CLEAR_IDLEFLAG(huart);
     /* handle received data in idle interrupt */
-    if (huart == &huart2)
+    if (huart == &huart3)
     {
         /* clear DMA transfer complete flag */
         __HAL_DMA_DISABLE(huart->hdmarx);
 
         /* handle dbus data dbus_buf from DMA */
         //uint32_t status = taskENTER_CRITICAL_FROM_ISR();
-        if ((USART2_RX_BUF_LEN - huart->hdmarx->Instance->NDTR) == USART2_RX_DATA_FRAME_LEN)
+        if ((USART3_RX_BUF_LEN - huart->hdmarx->Instance->NDTR) == USART3_RX_DATA_FRAME_LEN)
         {
             if (huart->hdmarx->Instance->CR & DMA_SxCR_CT)
                 huart->hdmarx->XferM1CpltCallback(huart->hdmarx);
@@ -75,7 +75,7 @@ static void uart_rx_idle_callback(UART_HandleTypeDef *huart)
         //taskEXIT_CRITICAL_FROM_ISR(status);
 
         /* restart dma transmission */
-        __HAL_DMA_SET_COUNTER(huart->hdmarx, USART2_RX_BUF_LEN);
+        __HAL_DMA_SET_COUNTER(huart->hdmarx, USART3_RX_BUF_LEN);
         __HAL_DMA_ENABLE(huart->hdmarx);
     }
 }
@@ -240,19 +240,19 @@ void DRV_UART_IRQHandler(UART_HandleTypeDef *huart)
 }
 
 /**
- *	@brief	USART2 Initialization
+ *	@brief	USART3 Initialization
  */
-void USART2_Init(void)
+void USART3_Init(void)
 {
-    __HAL_UART_CLEAR_IDLEFLAG(&huart2);
-    __HAL_UART_ENABLE_IT(&huart2, UART_IT_IDLE);
+    __HAL_UART_CLEAR_IDLEFLAG(&huart3);
+    __HAL_UART_ENABLE_IT(&huart3, UART_IT_IDLE);
 
     // Enable the DMA transfer for the receiver request
-    SET_BIT(huart2.Instance->CR3, USART_CR3_DMAR);
+    SET_BIT(huart3.Instance->CR3, USART_CR3_DMAR);
 
-    DMAEx_MultiBufferStart_NoIT(huart2.hdmarx, (uint32_t)&huart2.Instance->DR,
-                                (uint32_t)usart2_dma_rxbuf[0], (uint32_t)usart2_dma_rxbuf[1],
-                                USART2_RX_DATA_FRAME_LEN);
+    DMAEx_MultiBufferStart_NoIT(huart3.hdmarx, (uint32_t)&huart3.Instance->DR,
+                                (uint32_t)usart3_dma_rxbuf[0], (uint32_t)usart3_dma_rxbuf[1],
+                                USART3_RX_DATA_FRAME_LEN);
 }
 
 void UART_SendData(uint8_t *Data, UART_HandleTypeDef huart)
@@ -262,8 +262,8 @@ void UART_SendData(uint8_t *Data, UART_HandleTypeDef huart)
 
 /* rxData Handler [Weak] functions -------------------------------------------*/
 /**
- *	@brief	[__WEAK] 需要在Potocol Layer中实现具体的 USART2 处理协议
+ *	@brief	[__WEAK] 需要在Potocol Layer中实现具体的 USART3 处理协议
  */
-__WEAK void USART2_rxDataHandler(uint8_t *rxBuf)
+__WEAK void USART3_rxDataHandler(uint8_t *rxBuf)
 {
 }
