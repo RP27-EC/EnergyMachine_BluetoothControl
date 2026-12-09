@@ -1,0 +1,198 @@
+<?xml version='1.0' encoding='utf-8'?>
+<phyphox version="1.20">
+  <title>RM 大符（全功能）</title>
+  <category>RM 训练设备</category>
+  <description>连接 RM_PowerRune 后点 ▶ 启用蓝牙发送。</description>
+  <data-containers>
+    <container size="7" init="170,85,2,1,0,3,13">small</container>
+    <container size="7" init="170,85,2,2,0,0,13">big</container>
+    <container size="7" init="170,85,2,3,0,1,13">rgb</container>
+    <container size="7" init="170,85,4,0,0,4,13">cw</container>
+    <container size="7" init="170,85,4,1,0,5,13">ccw</container>
+    <container size="7" init="170,85,3,0,0,3,13">start</container>
+    <container size="7" init="170,85,5,0,0,5,13">profile0</container>
+    <container size="7" init="170,85,5,1,0,4,13">profile1</container>
+    <container size="7" init="170,85,5,2,0,7,13">profile2</container>
+    <container size="7" init="170,85,6,0,0,6,13">red</container>
+    <container size="7" init="170,85,6,1,0,7,13">blue</container>
+    <container size="7" init="170,85,7,0,0,7,13">ring0</container>
+    <container size="7" init="170,85,7,1,0,6,13">ring1</container>
+    <container size="7" init="170,85,7,2,0,5,13">ring2</container>
+    <container size="7" init="170,85,8,0,0,8,13">reset</container>
+    <container size="7" init="170,85,1,0,0,1,13">stop</container>
+    <container size="1">mode</container>
+    <container size="1">direction</container>
+    <container size="1">rpm</container>
+    <container size="1">flags</container>
+    <container size="1">is_small</container>
+    <container size="1">is_big</container>
+    <container size="1">is_game</container>
+    <container size="1">mode_profile</container>
+    <container size="1">run_state</container>
+    <container size="1">rpm_valid</container>
+    <container size="1">color</container>
+  </data-containers>
+  <input>
+    <bluetooth mode="notification" id="rune" name="RM_PowerRune" uuid="6E400001-B5A3-F393-E0A9-E50E24DCCA9E">
+      <output char="6E400003-B5A3-F393-E0A9-E50E24DCCA9E" conversion="uInt8" offset="2" length="1">mode</output>
+      <output char="6E400003-B5A3-F393-E0A9-E50E24DCCA9E" conversion="uInt8" offset="3" length="1">direction</output>
+      <output char="6E400003-B5A3-F393-E0A9-E50E24DCCA9E" conversion="int16LittleEndian" offset="4" length="2">rpm</output>
+      <output char="6E400003-B5A3-F393-E0A9-E50E24DCCA9E" conversion="uInt8" offset="6" length="1">flags</output>
+    </bluetooth>
+  </input>
+  <views>
+    <view label="运行">
+      <button label="急停／待机">
+        <trigger>stop</trigger>
+      </button>
+      <info label="连接 RM_PowerRune 后点右上角 ▶。先选大小符和方向，再启动电机。" />
+      <separator height="0.7" />
+      <button label="选择小符">
+        <trigger>small</trigger>
+      </button>
+      <button label="选择大符">
+        <trigger>big</trigger>
+      </button>
+      <button label="顺时针 CW">
+        <trigger>cw</trigger>
+      </button>
+      <button label="逆时针 CCW">
+        <trigger>ccw</trigger>
+      </button>
+      <button label="启动电机" visibility="is_game">
+        <trigger>start</trigger>
+      </button>
+      <button label="重开本轮" visibility="is_game">
+        <trigger>reset</trigger>
+      </button>
+      <separator height="0.7" />
+      <value label="最近回传 · 电机">
+        <input>run_state</input>
+        <map min="0" max="0">已停止驱动</map>
+        <map min="1" max="1">已启用</map>
+      </value>
+      <value label="最近回传 · 转速" unit="rpm" precision="0" visibility="rpm_valid">
+        <input>rpm</input>
+      </value>
+      <value label="最近回传 · 设定方向">
+        <input>direction</input>
+        <map min="0" max="0">顺时针</map>
+        <map min="1" max="1">逆时针</map>
+      </value>
+    </view>
+    <view label="训练">
+      <button label="急停／待机">
+        <trigger>stop</trigger>
+      </button>
+      <info label="先在「运行」选择大小符。收到 C 板状态后，本页显示对应的训练选项。" />
+      <value label="最近回传 · 模式">
+        <input>mode_profile</input>
+        <map min="0" max="0">待机</map>
+        <map min="4" max="4">小符 · 限时换靶</map>
+        <map min="5" max="5">小符 · 不限时换靶</map>
+        <map min="6" max="6">小符 · 单靶击打测试</map>
+        <map min="8" max="8">大符 · 双目标</map>
+        <map min="9" max="9">大符 · 单目标</map>
+        <map min="12" max="12">灯光自检</map>
+      </value>
+      <separator height="0.7" />
+      <button label="小符 · 正常限时换靶" visibility="is_small">
+        <trigger>profile0</trigger>
+      </button>
+      <button label="小符 · 不限时换靶" visibility="is_small">
+        <trigger>profile1</trigger>
+      </button>
+      <button label="小符 · 单靶击打测试" visibility="is_small">
+        <trigger>profile2</trigger>
+      </button>
+      <button label="大符 · 双目标" visibility="is_big">
+        <trigger>profile0</trigger>
+      </button>
+      <button label="大符 · 单目标" visibility="is_big">
+        <trigger>profile1</trigger>
+      </button>
+      <info label="大符环数设定" visibility="is_big" />
+      <button label="全环" visibility="is_big">
+        <trigger>ring0</trigger>
+      </button>
+      <button label="屏蔽 1–3 环" visibility="is_big">
+        <trigger>ring1</trigger>
+      </button>
+      <button label="屏蔽 1–6 环" visibility="is_big">
+        <trigger>ring2</trigger>
+      </button>
+    </view>
+    <view label="灯光">
+      <button label="急停／待机">
+        <trigger>stop</trigger>
+      </button>
+      <value label="最近回传 · 阵营灯色">
+        <input>color</input>
+        <map min="0" max="0">红色</map>
+        <map min="1" max="1">蓝色</map>
+      </value>
+      <button label="切换红色">
+        <trigger>red</trigger>
+      </button>
+      <button label="切换蓝色">
+        <trigger>blue</trigger>
+      </button>
+      <separator height="0.7" />
+      <info label="灯光自检请在电机停下后使用。" />
+      <button label="灯光自检">
+        <trigger>rgb</trigger>
+      </button>
+    </view>
+  </views>
+  <analysis sleep="0.03">
+    <formula formula="1-min(1,abs([1]-1))">
+      <input>mode</input>
+      <output>is_small</output>
+    </formula>
+    <formula formula="1-min(1,abs([1]-2))">
+      <input>mode</input>
+      <output>is_big</output>
+    </formula>
+    <formula formula="1-min(1,abs(([1]-1)*([1]-2)))">
+      <input>mode</input>
+      <output>is_game</output>
+    </formula>
+    <formula formula="4*[1]+floor([2]/32)%4">
+      <input>mode</input>
+      <input>flags</input>
+      <output>mode_profile</output>
+    </formula>
+    <formula formula="[1]%2">
+      <input>flags</input>
+      <output>run_state</output>
+    </formula>
+    <formula formula="floor([1]/2)%2">
+      <input>flags</input>
+      <output>rpm_valid</output>
+    </formula>
+    <formula formula="floor([1]/16)%2">
+      <input>flags</input>
+      <output>color</output>
+    </formula>
+  </analysis>
+  <output>
+    <bluetooth id="rune" name="RM_PowerRune" uuid="6E400001-B5A3-F393-E0A9-E50E24DCCA9E">
+      <input char="6E400002-B5A3-F393-E0A9-E50E24DCCA9E" conversion="byteArray" triggerId="small">small</input>
+      <input char="6E400002-B5A3-F393-E0A9-E50E24DCCA9E" conversion="byteArray" triggerId="big">big</input>
+      <input char="6E400002-B5A3-F393-E0A9-E50E24DCCA9E" conversion="byteArray" triggerId="rgb">rgb</input>
+      <input char="6E400002-B5A3-F393-E0A9-E50E24DCCA9E" conversion="byteArray" triggerId="cw">cw</input>
+      <input char="6E400002-B5A3-F393-E0A9-E50E24DCCA9E" conversion="byteArray" triggerId="ccw">ccw</input>
+      <input char="6E400002-B5A3-F393-E0A9-E50E24DCCA9E" conversion="byteArray" triggerId="start">start</input>
+      <input char="6E400002-B5A3-F393-E0A9-E50E24DCCA9E" conversion="byteArray" triggerId="profile0">profile0</input>
+      <input char="6E400002-B5A3-F393-E0A9-E50E24DCCA9E" conversion="byteArray" triggerId="profile1">profile1</input>
+      <input char="6E400002-B5A3-F393-E0A9-E50E24DCCA9E" conversion="byteArray" triggerId="profile2">profile2</input>
+      <input char="6E400002-B5A3-F393-E0A9-E50E24DCCA9E" conversion="byteArray" triggerId="red">red</input>
+      <input char="6E400002-B5A3-F393-E0A9-E50E24DCCA9E" conversion="byteArray" triggerId="blue">blue</input>
+      <input char="6E400002-B5A3-F393-E0A9-E50E24DCCA9E" conversion="byteArray" triggerId="ring0">ring0</input>
+      <input char="6E400002-B5A3-F393-E0A9-E50E24DCCA9E" conversion="byteArray" triggerId="ring1">ring1</input>
+      <input char="6E400002-B5A3-F393-E0A9-E50E24DCCA9E" conversion="byteArray" triggerId="ring2">ring2</input>
+      <input char="6E400002-B5A3-F393-E0A9-E50E24DCCA9E" conversion="byteArray" triggerId="reset">reset</input>
+      <input char="6E400002-B5A3-F393-E0A9-E50E24DCCA9E" conversion="byteArray" triggerId="stop">stop</input>
+    </bluetooth>
+  </output>
+</phyphox>
