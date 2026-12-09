@@ -25,6 +25,8 @@ int hcan2;
 #define CAN_MOTOR_ALL_ID 0x200
 #define CAN_3508_ID 0x203
 uint8_t can2_rx_data[8];
+uint32_t tick;
+uint32_t HAL_GetTick(void) { return tick; }
 int HAL_CAN_AddTxMessage(int *bus,CAN_TxHeaderTypeDef *h,uint8_t *data,uint32_t *mailbox) {
  assert(bus==&hcan2 && h->StdId==0x200 && h->DLC==8 &&
         h->IDE==CAN_ID_STD && h->RTR==CAN_RTR_DATA);
@@ -82,8 +84,18 @@ static void check_pid_terms(void)
 int main(void) {
  const float targets[] = {950.0f, -950.0f, 900.125f, -900.125f};
  MotorSpeedControl_Init();
- for (unsigned cycle = 0; cycle < 3; ++cycle)
+'''
+    if not old:
+        s += ''' assert(!MotorFeedback_IsFresh());
+ /* Use the reference gains for the serialization replay. Production gains can be tuned. */
+ speed_pid.kp = 18.0f;
+ speed_pid.ki = 0.2f;
+'''
+    s += '''
+ for (unsigned cycle = 0; cycle < 3; ++cycle) {
+    MotorSpeedControl_Reset();
     assert(MotorSpeedControl_CalcCurrent(950.0f, 900) == 910);
+ }
  MotorSpeedControl_Reset();
  CAN_cmd_motor(0, 0, 0, 0);
  assert(MotorSpeedControl_CalcCurrent(-950.0f, -900) == -910);
@@ -104,6 +116,7 @@ int main(void) {
         s += '  assert(motor_info.offline_cnt==0 && motor_info.offline_cnt_max==25);\n'
     s+='''
   for (unsigned i = 0; i < sizeof(targets) / sizeof(targets[0]); ++i) {
+   MotorSpeedControl_Reset();
    int16_t current = MotorSpeedControl_CalcCurrent(targets[i], measured_rpm);
    CAN_cmd_motor(0, 0, current, 0);
   }
@@ -119,7 +132,15 @@ int main(void) {
     if old:
         s += ' assert(motor_info.offline_cnt==17);\n'
     else:
-        s += ' assert(motor_speed[0].measured_rpm==17);\n'
+        s += '''
+ assert(motor_speed[0].measured_rpm == 17);
+ assert(MotorFeedback_IsFresh());
+ tick = 501;
+ assert(!MotorFeedback_IsFresh());
+ MOTOR_CAN2_RX(0x203, can2_rx_data);
+ assert(MotorFeedback_IsFresh());
+'''
+
     s += ' return 0;\n}\n'
     return s
 

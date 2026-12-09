@@ -7,44 +7,41 @@
 #include "Device_control.h"
 #include "Motor.h"
 #include "control_state.h"
-#include "rc.h"
 #include "rp_config.h"
 #include <math.h>
 #include <stdlib.h>
 
 MotorState motor_state = {0};
-/* 处理右拨杆启停沿，更新大符曲线参数，停机时发送零电流。 */
-void MotorControl_UpdateSwitch(void)
+
+void MotorControl_Start(void)
 {
-    motor_state.s2_down_now = rc.info->s2;
-    if (motor_state.s2_down_last != motor_state.s2_down_now &&
-        rc.info->s2 == 2) //只有状态发生变化且进入下位
-    {
-        motor_state.motor_control = !motor_state.motor_control; //运行／停止翻转
-
-        if (motor_state.motor_control)
-            motor_state.change_direction =
-                !motor_state.change_direction;              //每次切到运行时 翻转一次方向标志
-        motor_state.a_x_1000 = rand() % 265 + 780;          //用rand重新生成
-        motor_state.a_x_1 = motor_state.a_x_1000 / 1000.0f; //振幅取0.780～1.044
-
-        motor_state.w_x_1000 = rand() % 116 + 1884;
-        motor_state.w_x_1 = motor_state.w_x_1000 / 1000.0f; //角频率取1.884～1.999
-
-        motor_state.b = 2.09f - motor_state.a_x_1;
-    }
-    motor_state.s2_down_last = motor_state.s2_down_now;
-
-    if (motor_state.motor_control == 0) //不允许运行时发零电流
-    {
-        MotorSpeedControl_Reset();
-        CAN_cmd_motor(0, 0, 0, 0);
-    }
+    motor_state.a_x_1 = (rand() % 265 + 780) / 1000.0f;
+    motor_state.w_x_1 = (rand() % 116 + 1884) / 1000.0f;
+    motor_state.b = 2.09f - motor_state.a_x_1;
+    motor_state.prev_big_speed = 0;
+    motor_state.motor_control = 1;
 }
 
-/* 根据遥控选定的大小符模式计算转速及电流输出。 */
+void MotorControl_Stop(void)
+{
+    motor_state.motor_control = 0;
+    motor_state.prev_big_speed = 0;
+    motor_speed[0].target_rpm = 0.0f;
+    MotorSpeedControl_Reset();
+    CAN_cmd_motor(0, 0, 0, 0);
+}
+
 void MotorControl_Step(void)
 {
+    if (!motor_state.motor_control)
+    {
+        CAN_cmd_motor(0, 0, 0, 0);
+        return;
+    }
+
+    float target_rpm = 0.0f;
+
+    //===================大符速度计算========================
     if (game_state.is_big)
     {
         /* 切入大符时，用此前保存的目标转速反算初始相位，让正弦曲线尽量衔接。 */
@@ -57,7 +54,7 @@ void MotorControl_Step(void)
             else
             {
                 float tmp =
-                    (motor_speed[0].target_rpm / 907.0f - motor_state.b) / motor_state.a_x_1;
+                    (fabsf(motor_speed[0].target_rpm) / 907.0f - motor_state.b) / motor_state.a_x_1;
                 if (tmp > 1.0f)
                     tmp = 1.0f;
                 else if (tmp < -1.0f)
@@ -90,14 +87,11 @@ void MotorControl_Step(void)
         }
     }
 
-    if (motor_state.motor_control == 1)
-    {
-        if (motor_state.change_direction)
-        {
-            motor_speed[0].target_rpm = -motor_speed[0].target_rpm; // 翻转方向
-        }
-        int16_t current_cmd =
-            MotorSpeedControl_CalcCurrent(motor_speed[0].target_rpm, motor_speed[0].measured_rpm);
-        CAN_cmd_motor(current_cmd, 0, 0, 0);
-    }
+    //===================电机 PID 计算与输出========================
+    if (motor_state.change_direction)
+        target_rpm = -target_rpm;
+
+    motor_speed[0].target_rpm = target_rpm;
+    int16_t current_cmd = MotorSpeedControl_CalcCurrent(target_rpm, motor_speed[0].measured_rpm);
+    CAN_cmd_motor(current_cmd, 0, 0, 0);
 }

@@ -1,0 +1,124 @@
+<view class="page">
+  <view class="connection">
+    <view class="connection-head">
+      <view class="connection-text">
+        <text class="eyebrow">蓝牙连接</text>
+        <text class="device-name">{{ready ? deviceName : 'RM_PowerRune'}}</text>
+      </view>
+      <view class="link-state {{ready ? 'link-live' : ''}}">
+        <view class="dot"></view>
+        <text>{{ready ? '已连接' : (connecting ? '连接中' : '未连接')}}</text>
+      </view>
+    </view>
+    <view class="connection-actions">
+      <button wx:if="{{ready}}" class="ghost dark" bindtap="disconnect">断开连接</button>
+      <block wx:else>
+        <button class="ghost dark" bindtap="toggleScan" disabled="{{connecting}}">
+          {{scanning ? '停止扫描' : '扫描设备'}}
+        </button>
+        <button wx:if="{{lastDevice}}" class="ghost dark" bindtap="reconnect" disabled="{{connecting}}">
+          手动重连
+        </button>
+      </block>
+    </view>
+    <view wx:if="{{!ready && (scanning || devices.length)}}" class="devices">
+      <view wx:if="{{!devices.length}}" class="empty">正在搜索 RM_PowerRune</view>
+      <view wx:for="{{devices}}" wx:key="deviceId" class="device">
+        <view>
+          <text class="scan-name">{{item.name}}</text>
+          <text class="rssi">{{item.rssi}} dBm</text>
+        </view>
+        <button class="ghost dark compact" disabled="{{connecting}}"
+          data-id="{{item.deviceId}}" data-name="{{item.name}}" bindtap="chooseDevice">连接</button>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{fault}}" class="feedback">{{fault}}</view>
+
+  <view class="panel telemetry">
+    <view class="panel-head">
+      <text class="title">实时状态</text>
+      <text class="data-state {{!stale ? 'data-live' : ''}}">
+        {{!ready ? '未连接' : (stale ? (status ? '遥测已中断' : '等待遥测') : '遥测在线')}}
+      </text>
+    </view>
+    <view class="telemetry-grid">
+      <view class="speed">
+        <text class="caption">实时转速</text>
+        <view class="dial">
+          <text class="rpm">{{!stale && status.rpmValid ? status.rpm : '—'}}</text>
+          <text class="unit">rpm</text>
+        </view>
+      </view>
+      <view class="status">
+        <text class="caption">工作模式</text>
+        <text class="state-value">{{stale ? '—' : modeName}}</text>
+        <text class="caption">设定方向</text>
+        <text class="state-value">{{stale ? '—' : (status.direction === 0 ? '顺时针 CW' : '逆时针 CCW')}}</text>
+      </view>
+    </view>
+    <view class="transfer">
+      <text wx:if="{{!stale && status.resetting}}" class="transfer-detail">本轮复位中</text>
+      <text wx:elif="{{!stale}}" class="transfer-detail">{{status.running ? '电机运行中' : '电机已停止驱动'}}</text>
+      <text>{{transfer}}</text>
+    </view>
+  </view>
+
+  <view class="control-group">
+    <button class="stop" disabled="{{!ready}}" bindtap="stop">急停 / 待机</button>
+    <button class="start" disabled="{{!ready || stopPending || stale || status.running || !profileNames.length}}"
+      bindtap="control" data-command="{{cmd.START}}">启动</button>
+  </view>
+
+  <view class="panel options">
+    <text class="title">工作模式</text>
+    <view class="buttons">
+      <button wx:for="{{modes}}" wx:key="id"
+        class="choice {{!stale && status.mode === item.id ? 'selected' : ''}}"
+        disabled="{{!ready || stopPending || (item.id === 3 && status.running)}}" data-command="{{cmd.MODE}}" data-value="{{item.id}}"
+        bindtap="control">{{item.text}}</button>
+    </view>
+
+    <block wx:if="{{!stale && profileNames.length}}">
+      <text class="label">目标流程</text>
+      <view class="buttons">
+        <button wx:for="{{profileNames}}" wx:key="*this"
+          class="choice {{status.profile === index ? 'selected' : ''}}"
+          disabled="{{stopPending}}" data-command="{{cmd.PROFILE}}" data-value="{{index}}"
+          bindtap="control">{{item}}</button>
+      </view>
+    </block>
+
+    <text class="label">旋转方向</text>
+    <view class="buttons">
+      <button class="choice {{!stale && status.direction === 0 ? 'selected' : ''}}"
+        disabled="{{!ready || stopPending}}" data-command="{{cmd.DIRECTION}}" data-value="{{0}}"
+        bindtap="control">顺时针 CW</button>
+      <button class="choice {{!stale && status.direction === 1 ? 'selected' : ''}}"
+        disabled="{{!ready || stopPending}}" data-command="{{cmd.DIRECTION}}" data-value="{{1}}"
+        bindtap="control">逆时针 CCW</button>
+    </view>
+
+    <text class="label">阵营灯色</text>
+    <view class="buttons">
+      <button class="choice {{!stale && status.color === 0 ? 'selected' : ''}}"
+        disabled="{{!ready || stopPending}}" data-command="{{cmd.COLOR}}" data-value="{{0}}"
+        bindtap="control">红方</button>
+      <button class="choice {{!stale && status.color === 1 ? 'selected' : ''}}"
+        disabled="{{!ready || stopPending}}" data-command="{{cmd.COLOR}}" data-value="{{1}}"
+        bindtap="control">蓝方</button>
+    </view>
+
+    <block wx:if="{{!stale && status.mode === 2}}">
+      <text class="label">环数屏蔽</text>
+      <view class="buttons">
+        <button class="choice" wx:for="{{masks}}" wx:key="*this" disabled="{{stopPending}}"
+          data-command="{{cmd.RING_MASK}}" data-value="{{index}}" bindtap="control">{{item}}</button>
+      </view>
+    </block>
+
+    <button wx:if="{{!stale && profileNames.length}}" class="choice round-reset"
+      disabled="{{stopPending}}" data-command="{{cmd.RESET_ROUND}}" bindtap="control">重开本轮</button>
+  </view>
+</view>

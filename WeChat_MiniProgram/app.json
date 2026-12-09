@@ -1,0 +1,11 @@
+{
+  "pages": ["pages/control/control"],
+  "window": {
+    "navigationBarTitleText": "RM 能量机关",
+    "navigationBarBackgroundColor": "#142537",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#f1f4f7"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

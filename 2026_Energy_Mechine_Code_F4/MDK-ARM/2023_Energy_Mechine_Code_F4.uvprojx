@@ -652,11 +652,6 @@
               <FilePath>..\Application\Device\Motor.c</FilePath>
             </File>
             <File>
-              <FileName>rc.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\Application\Device\rc.c</FilePath>
-            </File>
-            <File>
               <FileName>WS2812.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\WS2812.c</FilePath>
@@ -672,20 +667,15 @@
               <FilePath>..\Application\Driver\drv_io.c</FilePath>
             </File>
             <File>
-              <FileName>uart_drv.c</FileName>
+              <FileName>ble_uart.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\Application\Driver\uart_drv.c</FilePath>
+              <FilePath>..\Application\Driver\ble_uart.c</FilePath>
             </File>
           </Files>
         </Group>
         <Group>
           <GroupName>Application/Protocal</GroupName>
           <Files>
-            <File>
-              <FileName>usart_potocal.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\Application\Protocal\usart_potocal.c</FilePath>
-            </File>
             <File>
               <FileName>can_protocal.c</FileName>
               <FileType>1</FileType>
@@ -1381,9 +1371,9 @@
               <FilePath>..\Application\Modules\motor_control.c</FilePath>
             </File>
             <File>
-              <FileName>remote_command.c</FileName>
+              <FileName>ble_control.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\Application\Modules\remote_command.c</FilePath>
+              <FilePath>..\Application\Modules\ble_control.c</FilePath>
             </File>
             <File>
               <FileName>score_display.c</FileName>

@@ -29,8 +29,7 @@
 /* USER CODE BEGIN Includes */
 #include "CAN_receive.h"
 #include "can_protocal.h"
-#include "uart_drv.h"
-#include "rc.h"
+#include "ble_uart.h"
 #include "motor.h"
 #include "WS2812.h"
 #include "rp_config.h"
@@ -106,14 +105,13 @@ int main(void)
   MX_DMA_Init();
   MX_CAN1_Init();
   MX_CAN2_Init();
-  MX_USART3_UART_Init();
+  MX_USART1_UART_Init();
   MX_TIM1_Init();
   MX_TIM8_Init();
   /* USER CODE BEGIN 2 */
 	CAN1_Init();
 	CAN2_Init();		
-	USART3_Init();
-	Init_Rc();
+	BleUart_Start();
 	WS_ClearFrameRange(send_Buf_Ring, 0, PIXEL_NUM_RING);//全灭
   WS_ShowNum_TimeRing(0,0,NUM_RED,NUM_GREEN,NUM_BLUE);//亮0000
   /* USER CODE END 2 */

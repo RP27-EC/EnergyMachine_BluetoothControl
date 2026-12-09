@@ -43,12 +43,6 @@ static void ScoreDisplay_ClearRoundState(void)
     display_state.last_hit_ring = 0;
 }
 
-void ScoreDisplay_RemoteOffline(void)
-{
-    ScoreDisplay_ClearRoundState();
-    display_state.last_ring = 0;
-}
-
 //清理大小符计时和部分显示状态，并显示“0000”。
 /* 清计时和显示缓存，并立即显示零；不同于离线分支只清状态。 */
 void ScoreDisplay_Reset(void)

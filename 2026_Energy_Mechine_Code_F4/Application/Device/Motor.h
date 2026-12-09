@@ -8,7 +8,7 @@
 typedef struct
 {
     float target_rpm;     // 控制任务计算，传给 PID 前应用转向
-    int16_t measured_rpm; // CAN2 反馈转速，由报文字节 2、3 解析
+    volatile int16_t measured_rpm; // CAN2 反馈转速，由报文字节 2、3 解析
 } motor_speed_t;
 
 typedef struct
@@ -26,6 +26,7 @@ typedef struct
     float pos_out; // 本轮电流指令，限幅后由调用接口取出
 } pid_t;
 
+uint8_t MotorFeedback_IsFresh(void);
 void MotorSpeedControl_Init(void);
 void MotorSpeedControl_Reset(void);
 int16_t MotorSpeedControl_CalcCurrent(float target_rpm, int16_t measured_rpm);

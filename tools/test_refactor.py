@@ -246,8 +246,12 @@ def run(board, old, directory):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(); parser.add_argument('--board', choices=['F1','F4','all'], default='all'); args=parser.parse_args()
     with tempfile.TemporaryDirectory(prefix='energy-tests-') as tmp:
-        for board in (['F1','F4'] if args.board=='all' else [args.board]):
-            expected=run(board,True,Path(tmp)); actual=run(board,False,Path(tmp))
-            assert actual==expected, f'{board}: baseline={expected}, current={actual}'
-            print(f'{board}: {len(actual)} x 12000 steps match baseline {BASELINE}')
+        if args.board in ('F1', 'all'):
+            expected = run('F1', True, Path(tmp))
+            actual = run('F1', False, Path(tmp))
+            assert actual == expected, f'F1: baseline={expected}, current={actual}'
+            print(f'F1: {len(actual)} x 12000 steps match baseline {BASELINE}')
+    if args.board in ('F4', 'all'):
+        from test_ble_control import check_control
+        check_control()
 

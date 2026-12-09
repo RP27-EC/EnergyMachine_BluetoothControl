@@ -22,7 +22,6 @@
 
 #include "main.h"
 #include "../../../Common/energy_protocol.h"
-#include "rc.h"
 
 #define BOARD_CAN hcan1
 #define MOTOR_CAN hcan2

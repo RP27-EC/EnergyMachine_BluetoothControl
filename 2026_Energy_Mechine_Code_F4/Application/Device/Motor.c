@@ -13,6 +13,16 @@ static pid_t speed_pid;
 #define ABS(x) ((x > 0) ? (x) : (-x))
 
 motor_speed_t motor_speed[2];
+static volatile uint32_t last_motor_feedback;
+static volatile uint8_t motor_feedback_seen;
+
+uint8_t MotorFeedback_IsFresh(void)
+{
+    if (!motor_feedback_seen)
+        return 0;
+    uint32_t last = last_motor_feedback;
+    return HAL_GetTick() - last <= 500u;
+}
 static CAN_TxHeaderTypeDef motor_tx_message;
 static uint8_t motor_can_send_data[8];
 
@@ -53,6 +63,8 @@ void MOTOR_CAN2_RX(uint32_t canId, uint8_t *rxBuf)
     if (canId == CAN_3508_ID)
     {
         get_motor_measure(&motor_speed[0]);
+        last_motor_feedback = HAL_GetTick();
+        motor_feedback_seen = 1;
     }
 }
 

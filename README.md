@@ -1,82 +1,42 @@
-# 能量机关控制
+# 能量机关控制 · 蓝牙版
 
-**用了记得拔掉插头电源和电池！！！（一直通电会减少灯板寿命）**
----
-* 将左拨杆处于中间，刚进入时能量机关处于小符模式
+微信小程序通过 BLE 连接 ESP32，再由 ESP32 的 UART2 转发到大疆 C 板。上电后先选择大小符和方向，再启动电机。手机锁屏或断连时，机关继续运行。重连后可查看当前状态或发送停止指令。
 
-* 想要电机转或者不转，就将右拨杆从中间位置拨为下面位置
+| 部分 | 工程入口 |
+| --- | --- |
+| STM32F407 大疆 C 板 | [F4 Keil 工程](2026_Energy_Mechine_Code_F4/MDK-ARM/2023_Energy_Mechine_Code_F4.uvprojx) |
+| DOIT DevKit V1 ESP32 | [ESP-IDF v5.5.6 工程](ESP32_BLE_Bridge/CMakeLists.txt) |
+| 微信小程序 | [项目配置](WeChat_MiniProgram/project.config.json) |
 
-## 小符模式
+[接线、编译导入和通信协议](docs/蓝牙版接线与协议.md)
 
-* 将左拨杆处于中间，刚进入时能量机关处于小符模式
+**使用完毕后拔掉机关电源和电池。**
 
-* 将右摇杆往左上拨，会进入且重置小符模式
----
-| 遥控器 | 效果 |
-|---|---|
-| 右拨杆处于中间 | 亮蓝色，初始不转 |
-| 右拨杆处于下面 | 亮蓝色，初始直接转动 |
-| 右拨杆处于上面 | 亮红色 |
-| 左拨杆处于上面 | 无时间限制一直亮直到你打中 |
-| 左拨杆处于下面 | 一直亮某一个并受击打显示环数 |
----
-## 大符模式
+## F4 主控板与接线
 
-* 将左摇杆往右上拨，会进入或重置大符模式
-
-* 左摇杆在左上：正常模式；左摇杆在左下：靶环塌陷1~3环；左摇杆右下：靶环塌陷1~6环；
----
-| 遥控器 | 效果 |
-|---|---|
-| 右拨杆处于中间 | 亮蓝色，初始不转 |
-| 右拨杆处于下面 | 亮蓝色，初始直接转动 |
-| 右拨杆处于上面 | 亮红色 |
-| 左拨杆处于上面 | 以大符模式速度转，但是只亮一个灯 |
----
-
-## 特殊形态
-
-### 灯光检测
-
-将左摇杆往下拨，且现在并非靶环塌陷模式，则会进入灯光检测模式
+F4 主控使用大疆 RoboMaster C 型开发板。CAN1 接滑环，CAN2 接 3508 电调。数码管信号接 PWM5，R 标灯信号接 PWM1。ESP32 接 C 板外壳丝印 UART2，对应 STM32 USART1（PA9 TX、PB7 RX）。
 
 ## 数码管（WS2812）
 
-- 左边显示你从第一次击打开始的时间，直到你击打结束
-- 右边在击打完成前显示上次击打环数，击打完后小符显示总环数，大符显示平均环数*10（因为没有小数点）
-
-## Add
-
-本来左拨杆上面和下面分别为灯光全灭和击打检测模式，现因为视觉调试进行修改
+- 左侧显示从第一次有效击打到本轮结束的时间。
+- 右侧在本轮进行时显示上次击打环数。结束后显示小符总环数或大符平均环数 × 10。
 
 ## 与旧版的主要改动
 
-对照基线为 Git 提交 `b02034c`，即双板应用层重构前的完整源码。
+对照基线为 Git 提交 `b02034c`，即双板应用层重构前的源码。
 
 ### F4 主控
 
-旧版的 [`Device_control.c`](2026_Energy_Mechine_Code_F4/Application/Task/Device_control.c) 把遥控、选靶、电机和成绩显示写在同一个任务里。现在任务负责安排调用顺序，各环节的实现放在 `Application/Modules`。
-
-| 功能 | 现在从哪里看 |
+| 功能 | 源码 |
 | --- | --- |
-| 大小符选靶、命中计数、误击和复位 | [`energy_game.c`](2026_Energy_Mechine_Code_F4/Application/Modules/energy_game.c) |
-| 摇杆切大小符、拨杆选单目或双目、灯检与环屏蔽 | [`remote_command.c`](2026_Energy_Mechine_Code_F4/Application/Modules/remote_command.c) |
-| 电机启停、目标转速和输出电流 | [`motor_control.c`](2026_Energy_Mechine_Code_F4/Application/Modules/motor_control.c) |
-| 速度 PID、CAN2 转速反馈和电流帧发送 | [`Motor.c`](2026_Energy_Mechine_Code_F4/Application/Device/Motor.c) |
-| 成绩计时、环数汇总后送显和显示刷新 | [`score_display.c`](2026_Energy_Mechine_Code_F4/Application/Modules/score_display.c) |
+| USART1 中断收发 | [ble_uart.c](2026_Energy_Mechine_Code_F4/Application/Driver/ble_uart.c) |
+| 蓝牙指令、大小符模式及状态上报 | [ble_control.c](2026_Energy_Mechine_Code_F4/Application/Modules/ble_control.c) |
+| 大小符选靶、命中计数、误击和复位 | [energy_game.c](2026_Energy_Mechine_Code_F4/Application/Modules/energy_game.c) |
+| 电机启停、目标转速和输出电流 | [motor_control.c](2026_Energy_Mechine_Code_F4/Application/Modules/motor_control.c) |
+| 速度 PID、CAN2 转速反馈和电流帧发送 | [Motor.c](2026_Energy_Mechine_Code_F4/Application/Device/Motor.c) |
+| 成绩计时与显示刷新 | [score_display.c](2026_Energy_Mechine_Code_F4/Application/Modules/score_display.c) |
 
-遥控在线时，一轮控制按下面的顺序执行。
-
-```text
-EnergyGame_Step()
-  → MotorControl_UpdateSwitch()
-  → RemoteCommand_SelectGameMode()
-  → MotorControl_Step()
-  → RemoteCommand_UpdateMode()
-  → ScoreDisplay_Step(dt_s)
-```
-
-遥控模块更新 `game_state.is_big`、`game_state.is_small` 和 `dual_target_enabled`。切换大小符的当轮，电机使用新模式计算转速，赛局从下一轮开始使用新模式。写叶片灯效模式时统一调用 `RemoteCommand_SetBoardMode()`，协议中的正常比赛模式为 `ENERGY_MODE_NORMAL`（3）。
+控制任务每轮先处理蓝牙指令，再推进比赛流程、更新电机输出和数码管，最后按周期发送状态。
 
 速度 PID 的参数、误差和输出统一保存在一个结构体中。旧版每轮只保留当轮积分对电流的贡献，当前速度控制入口沿用这一点。默认参数为 `Kp = 18.0`、`Ki = 0.2`、`Kd = 0.0`。大符按正弦曲线计算目标转速，小符的目标转速为 `950 rpm`。
 
@@ -134,7 +94,7 @@ EnergyGame_Step()
 | F1 任务与初始化 | 15 组各 12,000 轮的回放与旧版基线一致，初始化测试也通过。 |
 | F4 最近一次灯效赋值重构 | 3 组各 12,000 轮的回放与该次重构前一致。 |
 | CAN 与共享协议 | F1、F4 各 30,010 轮 CAN 回放通过，共享协议编解码测试通过。 |
-| 电机 | 262,144 组速度与电流回放通过。 |
+| 电机 | 旧 PID 参数下，262,144 组速度与电流回放通过。当前调参后的回放仍使用旧电流指令作为预期值，有一项结果与预期不同。 |
 | Keil 全量编译 | F1 为 0 错误、0 警告，F4 为 0 错误、1 条原有的 `DMA_Start` 未使用警告。 |
 
 复测脚本可在 [`tools/`](tools) 找到。F4 用 `python -B tools/test_refactor.py --board F4` 与最早的 `b02034c` 作整轮比较时会报告差异。大符下档模式修正属于已知的行为改动。最近一次灯效赋值重构的回放使用该次重构前的代码作对照。

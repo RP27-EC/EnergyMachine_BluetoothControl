@@ -1,24 +1,19 @@
 #ifndef ENERGY_CONTROL_STATE_H
 #define ENERGY_CONTROL_STATE_H
 #include <stdint.h>
-/* F4 Task 模块内部状态，不直接发送 CAN。
- * usTms、cnt_ms 仍通过 Device_control.h 暴露并由默认任务更新。
- * 保留已有跨模块读写，不表示已经建立线程同步保护。 */
-/* 电机控制状态：由 motor_control.c 持有，跨轮保存启停、方向和速度曲线参数。 */
+/* F4 Task 模块内部状态*/
+
+/* 电机控制状态由 motor_control.c 持有。 */
 typedef struct
 {
-    uint8_t motor_control;   // 0 停止、1 运行；右拨杆切入下档时翻转
-    uint8_t s2_down_now;     // 本轮右拨杆档位：1 上、3 中、2 下
-    uint8_t s2_down_last;    // 上一轮右拨杆档位，与本轮比较以检测切档，只响应切入下档
-    float sin_value;         // sin(角频率 × 时间 + 相位偏移) 的当前值，参与大符速度计算
-    int8_t change_direction; // 0 不翻转目标转速、1 取负；每次从停止切到运行时翻转此标志
-    float sin_phase;         // 切入大符时根据已保存的目标转速反算的相位，单位弧度
-    uint8_t prev_big_speed;  // 0 表示下次进入大符需计算相位，1 表示已计算；进入小符时清零
-    float a_x_1000;          // 启停切档时生成的幅值整数尺度参数，取值 780～1044，再除以 1000
-    float a_x_1;             // 大符曲线幅值，取值 0.780～1.044；与正弦值相乘后加基值
-    float w_x_1000;          // 启停切档时生成的角频率整数尺度参数，取值 1884～1999
-    float w_x_1;             // 大符曲线角频率，取值 1.884～1.999，单位弧度/秒
-    float b;                 // 大符速度曲线基值，等于 2.09 - a_x_1；曲线结果乘 907 转为 rpm
+    uint8_t motor_control;    // 0 停止、1 运行
+    uint8_t change_direction; // 0 正转、1 对目标转速取反
+    uint8_t prev_big_speed;   // 1 已计算当前大符曲线的初始相位
+    float sin_value;
+    float sin_phase;
+    float a_x_1;
+    float w_x_1;
+    float b;
 } MotorState;
 
 extern MotorState motor_state;
@@ -26,24 +21,25 @@ extern MotorState motor_state;
 /* 成绩显示状态：由 score_display.c 持有，区分实际累计秒数与已送显的整数值。 */
 typedef struct
 {
-    uint8_t last_time;          // 上次实际送显的秒数；与本轮结果相同则可跳过重复显示，复位/离线清零
-    uint8_t last_ring;          // 上次实际送显的环数或成绩；用于抑制重复显示，比赛复位/离线清零
+    uint8_t last_time;          // 上次实际送显的秒数；与本轮结果相同则可跳过重复显示，复位清零
+    uint8_t last_ring;          // 上次实际送显的环数或成绩；用于抑制重复显示，比赛复位清零
     uint8_t Time;               // 本轮显示秒数，由累计秒数四舍五入并限制为 0～99
-    float Time_big;             // 大符从首次有效击打起累计的秒数，按实际任务间隔累加，复位/离线清零
-    float Time_small;           // 小符从首次有效击打起累计的秒数，按实际任务间隔累加，复位/离线清零
+    float Time_big;             // 大符从首次有效击打起累计的秒数，按实际任务间隔累加，复位清零
+    float Time_small;           // 小符从首次有效击打起累计的秒数，按实际任务间隔累加，复位清零
     uint8_t big_time_running;   // 1 正在累加大符时间、0 停止；首次有效击打置 1，结束或复位清零
-    uint8_t big_time_done;      // 1 表示本轮大符计时完成；完成 5 组置 1，复位/离线清零
+    uint8_t big_time_done;      // 1 表示本轮大符计时完成；完成 5 组置 1，复位清零
     uint8_t small_time_running; // 1 正在累加小符时间、0 停止；首次有效击打置 1，结束或复位清零
-    uint8_t small_time_done;    // 1 表示本轮小符计时完成；累计 5 次命中置 1，复位/离线清零
-    uint8_t last_hit_ring;      // 最近记录的单次环数；进行中或单点训练时显示，复位/离线清零
+    uint8_t small_time_done;    // 1 表示本轮小符计时完成；累计 5 次命中置 1，复位清零
+    uint8_t last_hit_ring;      // 最近记录的单次环数；进行中或单点训练时显示，复位清零
 } DisplayState;
 
 extern DisplayState display_state;
 
-/* 比赛流程状态：由 energy_game.c 持有，遥控模块会更新模式策略；不作为 CAN 报文发送。 */
+/* 比赛流程状态：由 energy_game.c 持有，蓝牙控制模块会更新模式策略；不作为 CAN 报文发送。 */
 typedef struct
 {
-    uint8_t color;            // 遥控选择的颜色：0 红、1 蓝；游戏推进时同步给五块叶片
+    uint8_t color; // 蓝牙选择的颜色：0 红、1 蓝；游戏推进时同步给五块叶片
+
     float First_Ring_number;  // 本组第一个随机目标的环数暂存；组数变化时并入总分后清零
     float Second_Ring_number; // 本组第二个随机目标的环数暂存；单目标时为 0，累计进总分后清零
     char is_small;         // 1 选择小符、0 未选小符；有效小符组合为 is_small=1 且 is_big=0

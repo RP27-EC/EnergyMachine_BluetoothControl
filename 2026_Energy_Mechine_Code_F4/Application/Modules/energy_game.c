@@ -13,20 +13,7 @@
 #include "score_display.h"
 
 GameState game_state = {
-    .is_small = 1, .timeout_enabled = 1, .advance_on_hit = 1, .dual_target_enabled = 1};
-
-void EnergyGame_RemoteOffline(void)
-{
-    game_state.is_small = 1; //初始选择小符
-    game_state.is_big = 0;
-
-    for (unsigned i = 0; i < ENERGY_BOARD_COUNT; ++i)
-    {
-        Board_Order_info[i].Board_Work = OFF;
-    }
-    game_state.fix_flag = 0;
-    game_state.hit_group_cnt = 0;
-}
+    .timeout_enabled = 1, .advance_on_hit = 1, .dual_target_enabled = 1};
 
 /* 同步颜色并清准备标志，再推进游戏和复位；保留独立 if 的执行顺序。 */
 void EnergyGame_Step(void)
