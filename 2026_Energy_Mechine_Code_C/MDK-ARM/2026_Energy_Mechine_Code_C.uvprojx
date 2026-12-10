@@ -7,7 +7,7 @@
 
   <Targets>
     <Target>
-      <TargetName>2023_Energy_Mechine_Code_F4</TargetName>
+      <TargetName>2026_Energy_Mechine_Code_C</TargetName>
       <ToolsetNumber>0x4</ToolsetNumber>
       <ToolsetName>ARM-ADS</ToolsetName>
       <pCCUsed>5060528::V5.06 update 5 (build 528)::ARMCC</pCCUsed>
@@ -48,8 +48,8 @@
             <NotGenerated>0</NotGenerated>
             <InvalidFlash>1</InvalidFlash>
           </TargetStatus>
-          <OutputDirectory>2023_Energy_Mechine_Code_F4\</OutputDirectory>
-          <OutputName>2023_Energy_Mechine_Code_F4</OutputName>
+          <OutputDirectory>2026_Energy_Mechine_Code_C\</OutputDirectory>
+          <OutputName>2026_Energy_Mechine_Code_C</OutputName>
           <CreateExecutable>1</CreateExecutable>
           <CreateLib>0</CreateLib>
           <CreateHexFile>1</CreateHexFile>
@@ -1405,7 +1405,7 @@
   <LayerInfo>
     <Layers>
       <Layer>
-        <LayName>2023_Energy_Mechine_Code_F4</LayName>
+        <LayName>2026_Energy_Mechine_Code_C</LayName>
         <LayPrjMark>1</LayPrjMark>
       </Layer>
     </Layers>

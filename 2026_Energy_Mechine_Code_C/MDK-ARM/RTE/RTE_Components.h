@@ -3,8 +3,8 @@
  * Auto generated Run-Time-Environment Component Configuration File
  *      *** Do not modify ! ***
  *
- * Project: '2023_Energy_Mechine_Code_F4' 
- * Target:  '2023_Energy_Mechine_Code_F4' 
+ * Project: '2026_Energy_Mechine_Code_C'
+ * Target:  '2026_Energy_Mechine_Code_C'
  */
 
 #ifndef RTE_COMPONENTS_H
