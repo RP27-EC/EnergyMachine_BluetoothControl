@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <phyphox version="1.20">
-  <title>RM 大符（全功能）</title>
+  <title>RM 大符（回传修正版）</title>
   <category>RM 训练设备</category>
   <description>连接 RM_PowerRune 后点 ▶ 启用蓝牙发送。</description>
   <data-containers>

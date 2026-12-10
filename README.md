@@ -6,7 +6,7 @@
 | --- | --- |
 | STM32F407 大疆 C 板 | [F4 Keil 工程](2026_Energy_Mechine_Code_C/MDK-ARM/2026_Energy_Mechine_Code_C.uvprojx) |
 | DOIT DevKit V1 ESP32 | [ESP-IDF v5.5.6 工程](ESP32_BLE_Bridge/CMakeLists.txt) |
-| 手机控制 | [Phyphox 导入二维码](Phyphox/RM-PowerRune-QR.png) · [控制面板文件](Phyphox/RM-PowerRune.phyphox) |
+| 手机控制 | [Phyphox 导入二维码](Phyphox/RM-PowerRune-QR-v2.png) · [控制面板文件](Phyphox/RM-PowerRune.phyphox) |
 
 [接线、编译导入和通信协议](docs/蓝牙版接线与协议.md)
 
