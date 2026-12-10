@@ -1,12 +1,12 @@
 # 能量机关控制 · 蓝牙版
 
-微信小程序通过 BLE 连接 ESP32，再由 ESP32 的 UART2 转发到大疆 C 板。上电后先选择大小符和方向，再启动电机。手机锁屏或断连时，机关继续运行。重连后可查看当前状态或发送停止指令。
+手机通过 Phyphox 连接 ESP32，再由 ESP32 的 UART2 转发到大疆 C 板。上电后先选择大小符和方向，再启动电机。手机锁屏或断连时，机关继续运行。重连后可查看当前状态或发送停止指令。
 
 | 部分 | 工程入口 |
 | --- | --- |
 | STM32F407 大疆 C 板 | [F4 Keil 工程](2026_Energy_Mechine_Code_F4/MDK-ARM/2023_Energy_Mechine_Code_F4.uvprojx) |
 | DOIT DevKit V1 ESP32 | [ESP-IDF v5.5.6 工程](ESP32_BLE_Bridge/CMakeLists.txt) |
-| 微信小程序 | [项目配置](WeChat_MiniProgram/project.config.json) |
+| 手机控制 | [Phyphox 导入二维码](Phyphox/RM-PowerRune-QR.png) · [控制面板文件](Phyphox/RM-PowerRune.phyphox) |
 
 [接线、编译导入和通信协议](docs/蓝牙版接线与协议.md)
 
