@@ -4,7 +4,8 @@ $root = Split-Path $PSScriptRoot -Parent
 $logRoot = Join-Path $env:TEMP 'energy-refactor-build'
 New-Item -ItemType Directory -Path $logRoot -Force | Out-Null
 foreach ($board in @('F1', 'F4')) {
-    $project = (Get-ChildItem -LiteralPath (Join-Path $root "2026_Energy_Mechine_Code_$board\MDK-ARM") -Filter '*.uvprojx').FullName
+    $folder = if ($board -eq 'F4') { '2026_Energy_Mechine_Code_C' } else { '2026_Energy_Mechine_Code_F1' }
+    $project = (Get-ChildItem -LiteralPath (Join-Path $root "$folder\MDK-ARM") -Filter '*.uvprojx').FullName
     $log = Join-Path $logRoot "$board-$Label.log"
     $action = if ($Rebuild) { '-r' } else { '-b' }
     $process = Start-Process -FilePath $Uv -ArgumentList @($action, ('"' + $project + '"'), '-o', ('"' + $log + '"')) -WindowStyle Hidden -PassThru

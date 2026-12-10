@@ -4,11 +4,11 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from test_refactor import ROOT, clean, read
+from test_refactor import ROOT, board_directory, clean, read
 
 
 def check_control():
-    root = "2026_Energy_Mechine_Code_F4/Application/"
+    root = f"{board_directory('F4')}/Application/"
     code = """
 #include <assert.h>
 #include <math.h>

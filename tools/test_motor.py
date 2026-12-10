@@ -7,11 +7,11 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
-from test_refactor import read, clean
+from test_refactor import board_directory, read, clean
 
 
 def source(old):
-    root='2026_Energy_Mechine_Code_F4/Application/Device/'
+    root=f"{board_directory('F4', old)}/Application/Device/"
     s='''
 #include <stdint.h>
 #include <stdio.h>

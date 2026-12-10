@@ -1,4 +1,4 @@
-﻿"""Compare application behavior with the immutable pre-refactor Git baseline.
+"""Compare application behavior with the immutable pre-refactor Git baseline.
 
 HAL/LED/PID/RTOS boundaries are replaced by deterministic recording doubles.
 This is a single-threaded characterization test, not a hardware timing test.
@@ -13,6 +13,12 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = "b02034c"
+
+
+def board_directory(board, old=False):
+    if board == "F4" and not old:
+        return "2026_Energy_Mechine_Code_C"
+    return f"2026_Energy_Mechine_Code_{board}"
 
 
 def read(path, old=False):
@@ -46,7 +52,7 @@ def initialization_source(old=False):
 
 
 def application(board, old=False, number=4):
-    root = f"2026_Energy_Mechine_Code_{board}/Application/"
+    root = f"{board_directory(board, old)}/Application/"
     out = '#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n#include <setjmp.h>\n'
     out += '''
 typedef int TIM_HandleTypeDef;
@@ -73,7 +79,7 @@ static void record(unsigned v) { trace = (trace ^ v) * 1099511628211ULL; }
         for h in internal_headers:
             out += clean(read(root+h))+'\n'
     # Record calls with their actual signatures, including zero-argument calls.
-    led_header = (root+'WS2812/WS2812.h' if board == 'F1' else '2026_Energy_Mechine_Code_F4/MDK-ARM/WS2812.h')
+    led_header = (root+'WS2812/WS2812.h' if board == 'F1' else f"{board_directory(board, old)}/MDK-ARM/WS2812.h")
     seen = set()
     for index, (name, params) in enumerate(re.findall(r'void\s+(\w+)\s*\(([^;{}]*)\)\s*;', clean(read(led_header, old)))):
         if name in seen:

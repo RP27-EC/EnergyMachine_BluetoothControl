@@ -21,7 +21,7 @@ try {
             Sort-Object LastWriteTime -Descending | Select-Object -First 1 -ExpandProperty FullName
     }
     if (-not $formatter) { throw 'clang-format not found' }
-    $files = Get-ChildItem Common, tests, 2026_Energy_Mechine_Code_F1/Application, 2026_Energy_Mechine_Code_F4/Application -Recurse -File |
+    $files = Get-ChildItem Common, tests, 2026_Energy_Mechine_Code_F1/Application, 2026_Energy_Mechine_Code_C/Application -Recurse -File |
         Where-Object { $_.Extension -in '.c', '.h' }
     foreach ($file in $files) {
         & $formatter --style=file --dry-run --Werror --ferror-limit=1 $file.FullName

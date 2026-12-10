@@ -4,11 +4,11 @@ import subprocess
 import tempfile
 import shutil
 import re
-from test_refactor import ROOT, read, clean, function
+from test_refactor import ROOT, board_directory, read, clean, function
 
 
 def source(board, old):
-    root=f'2026_Energy_Mechine_Code_{board}/Application/'
+    root=f'{board_directory(board, old)}/Application/'
     can='can/' if board=='F1' else 'CAN/'
     protocol='can/' if board=='F1' else 'Protocal/'
     header=clean(read(root+can+'CAN_receive.h',old))

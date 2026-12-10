@@ -4,7 +4,7 @@
 
 | 部分 | 工程入口 |
 | --- | --- |
-| STM32F407 大疆 C 板 | [F4 Keil 工程](2026_Energy_Mechine_Code_F4/MDK-ARM/2023_Energy_Mechine_Code_F4.uvprojx) |
+| STM32F407 大疆 C 板 | [F4 Keil 工程](2026_Energy_Mechine_Code_C/MDK-ARM/2023_Energy_Mechine_Code_F4.uvprojx) |
 | DOIT DevKit V1 ESP32 | [ESP-IDF v5.5.6 工程](ESP32_BLE_Bridge/CMakeLists.txt) |
 | 手机控制 | [Phyphox 导入二维码](Phyphox/RM-PowerRune-QR.png) · [控制面板文件](Phyphox/RM-PowerRune.phyphox) |
 
@@ -29,12 +29,12 @@ F4 主控使用大疆 RoboMaster C 型开发板。CAN1 接滑环，CAN2 接 3508
 
 | 功能 | 源码 |
 | --- | --- |
-| USART1 中断收发 | [ble_uart.c](2026_Energy_Mechine_Code_F4/Application/Driver/ble_uart.c) |
-| 蓝牙指令、大小符模式及状态上报 | [ble_control.c](2026_Energy_Mechine_Code_F4/Application/Modules/ble_control.c) |
-| 大小符选靶、命中计数、误击和复位 | [energy_game.c](2026_Energy_Mechine_Code_F4/Application/Modules/energy_game.c) |
-| 电机启停、目标转速和输出电流 | [motor_control.c](2026_Energy_Mechine_Code_F4/Application/Modules/motor_control.c) |
-| 速度 PID、CAN2 转速反馈和电流帧发送 | [Motor.c](2026_Energy_Mechine_Code_F4/Application/Device/Motor.c) |
-| 成绩计时与显示刷新 | [score_display.c](2026_Energy_Mechine_Code_F4/Application/Modules/score_display.c) |
+| USART1 中断收发 | [ble_uart.c](2026_Energy_Mechine_Code_C/Application/Driver/ble_uart.c) |
+| 蓝牙指令、大小符模式及状态上报 | [ble_control.c](2026_Energy_Mechine_Code_C/Application/Modules/ble_control.c) |
+| 大小符选靶、命中计数、误击和复位 | [energy_game.c](2026_Energy_Mechine_Code_C/Application/Modules/energy_game.c) |
+| 电机启停、目标转速和输出电流 | [motor_control.c](2026_Energy_Mechine_Code_C/Application/Modules/motor_control.c) |
+| 速度 PID、CAN2 转速反馈和电流帧发送 | [Motor.c](2026_Energy_Mechine_Code_C/Application/Device/Motor.c) |
+| 成绩计时与显示刷新 | [score_display.c](2026_Energy_Mechine_Code_C/Application/Modules/score_display.c) |
 
 控制任务每轮先处理蓝牙指令，再推进比赛流程、更新电机输出和数码管，最后按周期发送状态。
 
@@ -67,7 +67,7 @@ F4 主控使用大疆 RoboMaster C 型开发板。CAN1 接滑环，CAN2 接 3508
 | CAN2 | F4 → C620 | `0x200` | 电机电流指令，1 号电调使用 `data[0..1]` |
 | CAN2 | C620 → F4 | `0x201` | 1 号电调反馈，F4 读取 `data[2..3]` 的转速 |
 
-旧版电机使用 `0x203` 反馈和 `0x200` 帧的第三个电流槽位。当前 F4 工程按 **1 号 C620** 配置，使用 `0x201` 反馈和第一个电流槽位。 [电机 CAN 定义](2026_Energy_Mechine_Code_F4/Application/CAN/CAN_receive.h) · [电流发送调用](2026_Energy_Mechine_Code_F4/Application/Modules/motor_control.c)
+旧版电机使用 `0x203` 反馈和 `0x200` 帧的第三个电流槽位。当前 F4 工程按 **1 号 C620** 配置，使用 `0x201` 反馈和第一个电流槽位。 [电机 CAN 定义](2026_Energy_Mechine_Code_C/Application/CAN/CAN_receive.h) · [电流发送调用](2026_Energy_Mechine_Code_C/Application/Modules/motor_control.c)
 
 ### 遥控操作对照
 
@@ -79,13 +79,13 @@ F4 主控使用大疆 RoboMaster C 型开发板。CAN1 接滑环，CAN2 接 3508
 | 中档 | 正常灯效，有超时，击中推进下一片 | 正常灯效，双目，有超时 |
 | 下档 | 固定一片反复击打，显示受击环数 | 正常灯效，双目，有超时 |
 
-旧版左拨杆下档也会让大符进入小符单点训练分支。当前单点训练仅在小符下档生效，大符下档走正常双目。灯检与正常灯效的覆盖顺序可在 [`RemoteCommand_UpdateMode()`](2026_Energy_Mechine_Code_F4/Application/Modules/remote_command.c) 查看。
+旧版左拨杆下档也会让大符进入小符单点训练分支。当前单点训练仅在小符下档生效，大符下档走正常双目。灯检与正常灯效的覆盖顺序可在 [`RemoteCommand_UpdateMode()`](2026_Energy_Mechine_Code_C/Application/Modules/remote_command.c) 查看。
 
 ### 清理的旧代码
 
-- F4 原来在 `osKernelStart()` 后调用的两处板间初始化已移除。正常启动由调度器接管，这两处调用执行不到。 [F4 `main.c`](2026_Energy_Mechine_Code_F4/Core/Src/main.c)
-- 已清理两板的板间超时占位，以及 F4 只写入、未参与判断的电机离线计数。F4 遥控失联时仍发送零电流并关闭叶片工作状态。F1 在收到 CAN 报文后启动坏环统计。 [F4 失联处理](2026_Energy_Mechine_Code_F4/Application/Task/Device_control.c) · [F1 坏环统计](2026_Energy_Mechine_Code_F1/Application/RGB_Control/target_sensor.c)
-- F4 应用层的数学工具头文件归入 [`Application/rp_math`](2026_Energy_Mechine_Code_F4/Application/rp_math)，各模块直接包含所需接口。
+- F4 原来在 `osKernelStart()` 后调用的两处板间初始化已移除。正常启动由调度器接管，这两处调用执行不到。 [F4 `main.c`](2026_Energy_Mechine_Code_C/Core/Src/main.c)
+- 已清理两板的板间超时占位，以及 F4 只写入、未参与判断的电机离线计数。F4 遥控失联时仍发送零电流并关闭叶片工作状态。F1 在收到 CAN 报文后启动坏环统计。 [F4 失联处理](2026_Energy_Mechine_Code_C/Application/Task/Device_control.c) · [F1 坏环统计](2026_Energy_Mechine_Code_F1/Application/RGB_Control/target_sensor.c)
+- F4 应用层的数学工具头文件归入 [`Application/rp_math`](2026_Energy_Mechine_Code_C/Application/rp_math)，各模块直接包含所需接口。
 
 ### 验证结果
 
