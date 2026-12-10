@@ -146,32 +146,32 @@
   </views>
   <analysis sleep="0.03">
     <formula formula="1-min(1,abs([1]-1))">
-      <input>mode</input>
+      <input keep="true">mode</input>
       <output>is_small</output>
     </formula>
     <formula formula="1-min(1,abs([1]-2))">
-      <input>mode</input>
+      <input keep="true">mode</input>
       <output>is_big</output>
     </formula>
     <formula formula="1-min(1,abs(([1]-1)*([1]-2)))">
-      <input>mode</input>
+      <input keep="true">mode</input>
       <output>is_game</output>
     </formula>
     <formula formula="4*[1]+floor([2]/32)%4">
-      <input>mode</input>
-      <input>flags</input>
+      <input keep="true">mode</input>
+      <input keep="true">flags</input>
       <output>mode_profile</output>
     </formula>
     <formula formula="[1]%2">
-      <input>flags</input>
+      <input keep="true">flags</input>
       <output>run_state</output>
     </formula>
     <formula formula="floor([1]/2)%2">
-      <input>flags</input>
+      <input keep="true">flags</input>
       <output>rpm_valid</output>
     </formula>
     <formula formula="floor([1]/16)%2">
-      <input>flags</input>
+      <input keep="true">flags</input>
       <output>color</output>
     </formula>
   </analysis>
