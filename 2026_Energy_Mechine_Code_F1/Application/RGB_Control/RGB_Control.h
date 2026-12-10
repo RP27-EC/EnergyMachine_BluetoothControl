@@ -1,4 +1,4 @@
-#ifndef _RGB_CONTROL_H__
+﻿#ifndef _RGB_CONTROL_H__
 #define _RGB_CONTROL_H__
 
 #include "WS2812.h"

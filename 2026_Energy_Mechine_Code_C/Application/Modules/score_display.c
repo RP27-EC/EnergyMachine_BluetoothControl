@@ -1,6 +1,9 @@
-/**
+ï»¿/**
  * @file score_display.c
- * @brief ±ÈÈü¼ÆÊ±¡¢³É¼¨ÏÔÊ¾ÓëÖØ¸´Ë¢ĞÂÒÖÖÆ¡£
+ * @brief æ¯”èµ›è®¡æ—¶ã€æˆç»©æ˜¾ç¤ºä¸é‡å¤åˆ·æ–°æŠ‘åˆ¶ã€‚
+ * @details show_timeåªæ˜¯æ•°ç ç®¡åä¸¤ä½åˆ·å±ç”¨çš„ï¼Œ
+ * show_ring å’Œ last_hit_ring æ˜¯æ˜¾ç¤ºå±‚çš„åˆ†èº«ï¼Œåªè´Ÿè´£æŠŠæˆç»©ç”»åˆ°ç¯ç ä¸Šï¼›
+ * çœŸæ­£æœ‰â€œå®é™…ç”¨é€”â€çš„æ˜¯ F1 ç«¯çš„ Ring_number å’Œ F4 ç«¯æ±‡æ€»çš„ Total_ring_number
  */
 #include "score_display.h"
 #include "../../../Common/energy_protocol.h"
@@ -10,10 +13,11 @@
 #include "rp_config.h"
 
 DisplayState display_state = {0};
-/* ÃëÊıËÄÉáÎåÈë²¢ÏŞÖÆµ½Á½Î»Ê®½øÖÆÏÔÊ¾·¶Î§¡£ */
+
+/* ç§’æ•°å››èˆäº”å…¥å¹¶é™åˆ¶åˆ°ä¸¤ä½åè¿›åˆ¶0-99æ˜¾ç¤ºèŒƒå›´ã€‚ */
 static uint8_t time_to_u8_0_99(float t_s)
 {
-    int32_t t = (int32_t)(t_s + 0.5f); //ËÄÉáÎåÈë
+    int32_t t = (int32_t)(t_s + 0.5f); //å››èˆäº”å…¥
     if (t < 0)
         t = 0;
     if (t > 99)
@@ -21,8 +25,7 @@ static uint8_t time_to_u8_0_99(float t_s)
     return (uint8_t)t;
 }
 
-//½«Ò»¸ö·Ç¸ºÊıÏŞÖÆµ½99ÒÔÄÚ£¬±ÜÃâ³¬³öÁ½Î»Êı×Ö·¶Î§¡£
-/* »·ÊıÏŞÖÆµ½ 0¡«99£¬±ÜÃâ³¬³öÏÔÊ¾·¶Î§¡£ */
+//é™åˆ¶åˆ°99ä»¥å†…
 static uint8_t u8_limit_0_99(uint16_t v)
 {
     if (v > 99)
@@ -43,16 +46,15 @@ static void ScoreDisplay_ClearRoundState(void)
     display_state.last_hit_ring = 0;
 }
 
-//ÇåÀí´óĞ¡·û¼ÆÊ±ºÍ²¿·ÖÏÔÊ¾×´Ì¬£¬²¢ÏÔÊ¾¡°0000¡±¡£
-/* Çå¼ÆÊ±ºÍÏÔÊ¾»º´æ£¬²¢Á¢¼´ÏÔÊ¾Áã£»²»Í¬ÓÚÀëÏß·ÖÖ§Ö»Çå×´Ì¬¡£ */
+//æ¸…ç†å¤§å°ç¬¦è®¡æ—¶å’Œéƒ¨åˆ†æ˜¾ç¤ºçŠ¶æ€ï¼Œå¹¶æ˜¾ç¤ºâ€œ0000â€ã€‚
 void ScoreDisplay_Reset(void)
 {
     ScoreDisplay_ClearRoundState();
     WS_ShowNum_TimeRing(0, 0, NUM_RED, NUM_GREEN, NUM_BLUE);
 }
 
-// ½ö´¦Àí³É¼¨ÓëÊ±¼äÏÔÊ¾£¬Ä¿±êÍÆ½øºÍµç»ú¿ØÖÆÓÉÆäËûÄ£¿é¸ºÔğ¡£
-/* dt_s ÎªÈÎÎñÊµ¼Ê¼ä¸ôÃëÊı£»Ê×´ÎÓĞĞ§»÷´òºó¼ÆÊ±£¬ÕûÂÖ½áÊøºóÍ£Ö¹²¢ÏÔÊ¾³É¼¨¡£ */
+// ä»…å¤„ç†æˆç»©ä¸æ—¶é—´æ˜¾ç¤ºï¼Œç›®æ ‡æ¨è¿›å’Œç”µæœºæ§åˆ¶ç”±å…¶ä»–æ¨¡å—è´Ÿè´£ã€‚
+/* dt_s ä¸ºä»»åŠ¡å®é™…é—´éš”ç§’æ•°ï¼›é¦–æ¬¡æœ‰æ•ˆå‡»æ‰“åè®¡æ—¶ï¼Œæ•´è½®ç»“æŸååœæ­¢å¹¶æ˜¾ç¤ºæˆç»©ã€‚ */
 void ScoreDisplay_Step(float dt_s)
 {
     const uint8_t single_score_mode =
@@ -61,19 +63,20 @@ void ScoreDisplay_Step(float dt_s)
     for (int i = 0; i <= 4; i++)
     {
         uint8_t ring_now = u8_limit_0_99((uint16_t)(Big_Fu_info[i].Ring_number));
-        // Ğ¡·ûµ¥µãÑµÁ·ÓÃ»·Êı±ä»¯Ê¶±ğÎ´ÖÃÃüÖĞ±êÖ¾µÄ»÷´ò¡£
+
+        // å°ç¬¦å•ç‚¹è®­ç»ƒç”¨ç¯æ•°å˜åŒ–è¯†åˆ«æœªç½®å‘½ä¸­æ ‡å¿—çš„å‡»æ‰“ã€‚
         if (Big_Fu_info[i].Hit_LED_state == ON ||
             (single_score_mode && ring_now > 0 && ring_now != display_state.last_hit_ring))
         {
             has_hit_now = 1;
-            //»÷´òÍê³ÉÇ°´¢´æ»÷´ò»·Êı
+            //å‡»æ‰“å®Œæˆå‰å‚¨å­˜å‡»æ‰“ç¯æ•°
             display_state.last_hit_ring = ring_now;
         }
     }
-    /* ¼ÆÊ±Âß¼­£º¿ªÊ¼->ÔËĞĞ->Íê³ÉÍ£Ö¹£»³¬Ê±/ÖØÖÃºóÖØĞÂ¿ªÊ¼ */
+    /* è®¡æ—¶é€»è¾‘ï¼šå¼€å§‹->è¿è¡Œ->å®Œæˆåœæ­¢ï¼›è¶…æ—¶/é‡ç½®åé‡æ–°å¼€å§‹ */
     if (game_state.is_big)
     {
-        // ´ó·û£ºÊ×´Î»÷´òºó²Å¿ªÊ¼¼ÆÊ±
+        // =============å¤§ç¬¦ï¼ˆå•ç›®åŒç›®ï¼šé¦–æ¬¡å‡»æ‰“åæ‰å¼€å§‹è®¡æ—¶ï¼Œæ¯”è¾ƒä¸¥è°¨çš„åˆ¤æ–­æ¡ä»¶
         if (!display_state.big_time_running && !display_state.big_time_done &&
             (game_state.hit_group_cnt > 0 || game_state.number0_time_reset ||
              game_state.number1_time_reset || game_state.number0_time_reset_ ||
@@ -82,12 +85,12 @@ void ScoreDisplay_Step(float dt_s)
             display_state.Time_big = 0.0f;
             display_state.big_time_running = 1;
         }
-        // ´ó·û¼ÆÊ±ÀÛ¼Ó
+        // å¤§ç¬¦è®¡æ—¶ç´¯åŠ 
         if (display_state.big_time_running && !display_state.big_time_done)
         {
             display_state.Time_big += dt_s;
         }
-        // ´ó·ûÍê³ÉºóÍ£Ö¹¼ÆÊ±
+        // å¤§ç¬¦å®Œæˆååœæ­¢è®¡æ—¶
         if (game_state.hit_group_cnt >= 5)
         {
             display_state.big_time_done = 1;
@@ -97,19 +100,19 @@ void ScoreDisplay_Step(float dt_s)
     }
     else if (game_state.is_small)
     {
-        // Ğ¡·û£ºÊ×´Î»÷´òºó²Å¿ªÊ¼¼ÆÊ±
+        // =================å°ç¬¦ï¼šé¦–æ¬¡å‡»æ‰“åæ‰å¼€å§‹è®¡æ—¶
         if (!display_state.small_time_running && !display_state.small_time_done &&
             (game_state.hit_cnt > 0))
         {
             display_state.Time_small = 0.0f;
             display_state.small_time_running = 1;
         }
-        // Ğ¡·û¼ÆÊ±ÀÛ¼Ó
+        // å°ç¬¦è®¡æ—¶ç´¯åŠ 
         if (display_state.small_time_running && !display_state.small_time_done)
         {
             display_state.Time_small += dt_s;
         }
-        // Ğ¡·ûÍê³ÉºóÍ£Ö¹¼ÆÊ±£¨°´ÓĞĞ§»÷´ò´ÎÊıÅĞ¶¨£¬±ÜÃâ¾ÉÃüÖĞµçÆ½²ĞÁô£©
+        // å°ç¬¦å®Œæˆååœæ­¢è®¡æ—¶ï¼ˆæŒ‰æœ‰æ•ˆå‡»æ‰“æ¬¡æ•°åˆ¤å®šï¼Œé¿å…æ—§å‘½ä¸­ç”µå¹³æ®‹ç•™ï¼‰
         if (game_state.hit_cnt >= 5)
         {
             display_state.small_time_done = 1;
@@ -121,15 +124,15 @@ void ScoreDisplay_Step(float dt_s)
     {
         display_state.Time = 0;
     }
-    // has_hit_now É¨ÃèÒÑÔÚ±¾¶Î¿ªÍ·Íê³É£¬ÕâÀï²»ÖØ¸´É¨Ãè
+    // has_hit_now æ‰«æå·²åœ¨æœ¬æ®µå¼€å¤´å®Œæˆï¼Œè¿™é‡Œä¸é‡å¤æ‰«æ
 
+    // åˆå¹¶æ˜¾ç¤ºé€»è¾‘ï¼šç»Ÿä¸€è®¡ç®—è¦æ˜¾ç¤ºçš„ display_state.Time/Ringï¼Œä»»ä¸€å˜åŒ–æ‰åˆ·æ–°
     uint8_t time_running_now =
         ((display_state.big_time_running && !display_state.big_time_done) ||
          (display_state.small_time_running && !display_state.small_time_done));
     uint8_t hit_done_now = (display_state.big_time_done || display_state.small_time_done);
     uint8_t ring_to_show = u8_limit_0_99(Board_Order_info[0].Total_ring_number);
 
-    // ºÏ²¢ÏÔÊ¾Âß¼­£ºÍ³Ò»¼ÆËãÒªÏÔÊ¾µÄ display_state.Time/Ring£¬ÈÎÒ»±ä»¯²ÅË¢ĞÂ
     uint8_t show_time = display_state.last_time;
     uint8_t show_ring = display_state.last_ring;
 
@@ -138,16 +141,17 @@ void ScoreDisplay_Step(float dt_s)
         show_time = display_state.Time;
         show_ring = display_state.last_hit_ring;
     }
-    else if (single_score_mode && has_hit_now) // µ¥·¢Ä£Ê½£ºÊÜ»÷Ê±ÏÔÊ¾µ±Ç°»·Êı
+    else if (single_score_mode && has_hit_now) // å•å‘æ¨¡å¼ï¼šå—å‡»æ—¶æ˜¾ç¤ºå½“å‰ç¯æ•°
     {
         show_time = 0;
         show_ring = display_state.last_hit_ring;
     }
-    else if (hit_done_now) // »÷´òÍê³Éºó£ºÏÔÊ¾»·Êı
+    else if (hit_done_now) // å‡»æ‰“å®Œæˆåï¼šæ˜¾ç¤ºç¯æ•°
     {
         show_ring = ring_to_show;
     }
 
+    //avoid refresh too much time
     if (show_time != display_state.last_time || show_ring != display_state.last_ring)
     {
         WS_ShowNum_TimeRing(show_ring, show_time, NUM_RED, NUM_GREEN, NUM_BLUE);

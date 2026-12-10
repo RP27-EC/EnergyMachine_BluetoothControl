@@ -1,9 +1,9 @@
-/**
+ï»¿/**
   ****************************(C) COPYRIGHT 2019 DJI****************************
   * @file       can_receive.c/h
   * @brief      there is CAN interrupt function  to receive motor data,
   *             and CAN send function to send motor current to control motor.
-  *             ÕâÀïÊÇCANÖĞ¶Ï½ÓÊÕº¯Êı£¬½ÓÊÕµç»úÊı¾İ,CAN·¢ËÍº¯Êı·¢ËÍµç»úµçÁ÷¿ØÖÆµç»ú.
+  *             è¿™é‡Œæ˜¯CANä¸­æ–­æ¥æ”¶å‡½æ•°ï¼Œæ¥æ”¶ç”µæœºæ•°æ®,CANå‘é€å‡½æ•°å‘é€ç”µæœºç”µæµæ§åˆ¶ç”µæœº.
   * @note       
   * @history
   *  Version    Date            Author          Modification
@@ -31,15 +31,14 @@ typedef enum
 {
     CAN_MOTOR_ALL_ID = 0x200,
     CAN_3508_ID = 0x201,
-    CAN_SHOOT = 0x207,
 } can_msg_id_e;
 
-// Ò¶Æ¬ÒµÎñ ID Í³Ò»¶¨ÒåÓÚ Common/energy_protocol.h£¬Ê¹ÓÃ ENERGY_*_ID_* Ãû³Æ¡£
+// å¶ç‰‡ä¸šåŠ¡ ID ç»Ÿä¸€å®šä¹‰äº Common/energy_protocol.hï¼Œä½¿ç”¨ ENERGY_*_ID_* åç§°ã€‚
 
-/*·¢ËÍ¸øF1µÄÊı¾İ*/
-//·¢ËÍ¸øF1
+/*å‘é€ç»™F1çš„æ•°æ®*/
+//å‘é€ç»™F1
 
-/*·¢ËÍ¸øF4µÄÊı¾İ*/
+/*å‘é€ç»™F4çš„æ•°æ®*/
 
 typedef struct
 {

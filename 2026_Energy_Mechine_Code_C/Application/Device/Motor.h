@@ -1,14 +1,14 @@
-#ifndef __MOTOR_H
+ï»¿#ifndef __MOTOR_H
 #define __MOTOR_H
 
 #include "main.h"
 #include "CAN_receive.h"
 
-/* ËÙ¶È¿ØÖÆÊ¹ÓÃµÄ±¾µØµç»ú×ªËÙ£¬CAN ·´À¡Ö»¸üĞÂÊµ¼Ê×ªËÙ¡£ */
+/* é€Ÿåº¦æ§åˆ¶ä½¿ç”¨çš„æœ¬åœ°ç”µæœºè½¬é€Ÿï¼ŒCAN åé¦ˆåªæ›´æ–°å®é™…è½¬é€Ÿã€‚ */
 typedef struct
 {
-    float target_rpm;     // ¿ØÖÆÈÎÎñ¼ÆËã£¬´«¸ø PID Ç°Ó¦ÓÃ×ªÏò
-    volatile int16_t measured_rpm; // CAN2 ·´À¡×ªËÙ£¬ÓÉ±¨ÎÄ×Ö½Ú 2¡¢3 ½âÎö
+    float target_rpm;     // æ§åˆ¶ä»»åŠ¡è®¡ç®—ï¼Œä¼ ç»™ PID å‰åº”ç”¨è½¬å‘
+    volatile int16_t measured_rpm; // CAN2 åé¦ˆè½¬é€Ÿï¼Œç”±æŠ¥æ–‡å­—èŠ‚ 2ã€3 è§£æ
 } motor_speed_t;
 
 typedef struct
@@ -16,14 +16,14 @@ typedef struct
     float kp;
     float ki;
     float kd;
-    uint32_t integral_limit; // »ı·ÖÏîÏŞ·ù
-    uint32_t output_limit;   // µçÁ÷Ö¸ÁîÏŞ·ù
+    uint32_t integral_limit; // ç§¯åˆ†é¡¹é™å¹…
+    uint32_t output_limit;   // ç”µæµæŒ‡ä»¤é™å¹…
 
-    float previous_error; // ÉÏÒ»ÂÖÎó²î£¬¹©Î¢·ÖÏîÊ¹ÓÃ
+    float previous_error; // ä¸Šä¸€è½®è¯¯å·®ï¼Œä¾›å¾®åˆ†é¡¹ä½¿ç”¨
     float pout;
     float iout;
     float dout;
-    float pos_out; // ±¾ÂÖµçÁ÷Ö¸Áî£¬ÏŞ·ùºóÓÉµ÷ÓÃ½Ó¿ÚÈ¡³ö
+    float pos_out; // æœ¬è½®ç”µæµæŒ‡ä»¤ï¼Œé™å¹…åç”±è°ƒç”¨æ¥å£å–å‡º
 } pid_t;
 
 uint8_t MotorFeedback_IsFresh(void);

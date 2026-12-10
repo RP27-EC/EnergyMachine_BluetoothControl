@@ -1,4 +1,4 @@
-#include "Communication_Task.h"
+ï»¿#include "Communication_Task.h"
 #include "hit_detection.h"
 
 void Communication(void const *argument)
@@ -9,7 +9,7 @@ void Communication(void const *argument)
     for (;;)
     {
         Board_Info_Tx();
-        //´«¸ÐÆ÷Ê¶±ð¼ì²â
+        //ä¼ æ„Ÿå™¨è¯†åˆ«æ£€æµ‹
 
         Target_Data_Handle();
         osDelay(2);

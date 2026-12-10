@@ -1,4 +1,4 @@
-/**
+ï»¿/**
  * @file        uart_driver.c
  * @author      Jackey_Shuo
  * @Version     V1.0
@@ -35,7 +35,7 @@ uint8_t usart2_rxbuf[USART2_RX_BUF_LEN];
   */
 void DRV_UART_IRQHandler(UART_HandleTypeDef *huart)
 {
-    // ÅĞ¶ÏÊÇ·ñÎª¿ÕÏĞÖĞ¶Ï
+    // åˆ¤æ–­æ˜¯å¦ä¸ºç©ºé—²ä¸­æ–­
     if (__HAL_UART_GET_FLAG(huart, UART_FLAG_IDLE) && __HAL_UART_GET_IT_SOURCE(huart, UART_IT_IDLE))
     {
         uart_rx_idle_callback(huart);
@@ -64,12 +64,12 @@ static void uart_rx_idle_callback(UART_HandleTypeDef *huart)
     if (huart == &huart1)
     {
         /* clear DMA transfer complete flag */
-        __HAL_DMA_DISABLE(huart->hdmarx); //ÔİÍ£ DMA
+        __HAL_DMA_DISABLE(huart->hdmarx); //æš‚åœ DMA
 
-        for (int i = 0; i < 18; i++) //ÔÚÊı×éµÄÇ° 18 ¸öÎ»ÖÃÑ°ÕÒ A5 5A
+        for (int i = 0; i < 18; i++) //åœ¨æ•°ç»„çš„å‰ 18 ä¸ªä½ç½®å¯»æ‰¾ A5 5A
         {
             if ((uint16_t)(usart1_rxbuf[i] << 8 | usart1_rxbuf[i + 1]) ==
-                VISION_SOF) //ÕÒµ½¾ÍÁ¢¼´µ÷ÓÃ½âÎöº¯Êı
+                VISION_SOF) //æ‰¾åˆ°å°±ç«‹å³è°ƒç”¨è§£æå‡½æ•°
             {
                 USART1_rxDataHandler(&usart1_rxbuf[i]);
             }
@@ -77,7 +77,7 @@ static void uart_rx_idle_callback(UART_HandleTypeDef *huart)
 
         /* handle dbus data dbus_buf from DMA */
 
-        memset(usart1_rxbuf, 0, USART1_RX_BUF_LEN); //Çå¿ÕÕû¸ö½ÓÊÕÊı×é£¬»Ö¸´ DMA
+        memset(usart1_rxbuf, 0, USART1_RX_BUF_LEN); //æ¸…ç©ºæ•´ä¸ªæ¥æ”¶æ•°ç»„ï¼Œæ¢å¤ DMA
         /* restart dma transmission */
         __HAL_DMA_ENABLE(huart->hdmarx);
     }
@@ -112,13 +112,13 @@ void USART2_Init(void)
 
 /* rxData Handler [Weak] functions -------------------------------------------*/
 /**
- *	@brief	[__WEAK] ĞèÒªÔÚPotocol LayerÖĞÊµÏÖ¾ßÌåµÄ USART2 ´¦ÀíĞ­Òé
+ *	@brief	[__WEAK] éœ€è¦åœ¨Potocol Layerä¸­å®ç°å…·ä½“çš„ USART2 å¤„ç†åè®®
  */
 __WEAK void USART2_rxDataHandler(uint8_t *rxBuf)
 {
 }
 /**
- *	@brief	[__WEAK] ĞèÒªÔÚPotocol LayerÖĞÊµÏÖ¾ßÌåµÄ USART1 ´¦ÀíĞ­Òé
+ *	@brief	[__WEAK] éœ€è¦åœ¨Potocol Layerä¸­å®ç°å…·ä½“çš„ USART1 å¤„ç†åè®®
  */
 __WEAK void USART1_rxDataHandler(uint8_t *rxBuf)
 {

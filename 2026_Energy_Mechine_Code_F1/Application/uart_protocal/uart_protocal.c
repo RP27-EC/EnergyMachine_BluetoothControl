@@ -1,4 +1,4 @@
-/**
+ï»¿/**
  * @file        uart_protocal.c
  * @author      Jackey_Shuo
  * @Version     V1.0
@@ -10,14 +10,14 @@
 
 RingReadings_t ring_readings;
 
-/* ¼ì²éÖ¡ÆğÊ¼±ê¼Ç£¬ÔÙ°´´®¿Ú±¨ÎÄÖĞµÄ×Ö½ÚË³Ğò¸üĞÂÊ®»·¶ÁÊı¡£ */
+/* æ£€æŸ¥å¸§èµ·å§‹æ ‡è®°ï¼Œå†æŒ‰ä¸²å£æŠ¥æ–‡ä¸­çš„å­—èŠ‚é¡ºåºæ›´æ–°åç¯è¯»æ•°ã€‚ */
 void Uart_Data_Update(const uint8_t *rxBuf)
 {
     uint16_t frame_start = (uint16_t)((rxBuf[0] << 8) | rxBuf[1]);
     if (frame_start != VISION_SOF)
         return;
 
-    // Ìø¹ı 6 ×Ö½ÚÖ¡Í·£¬Êı¾İÇøÏÈ·Å 6¡«10 »·£¬ÔÙ·Å 1¡«5 »·¡£
+    // è·³è¿‡ 6 å­—èŠ‚å¸§å¤´ï¼Œæ•°æ®åŒºå…ˆæ”¾ 6ï½10 ç¯ï¼Œå†æ”¾ 1ï½5 ç¯ã€‚
     const uint8_t *ring_bytes = rxBuf + LEN_FRAME_HEADER;
 
     ring_readings.ring6 = ring_bytes[0];
@@ -33,22 +33,18 @@ void Uart_Data_Update(const uint8_t *rxBuf)
 }
 
 /*
-*	@brief	ÔÚ´®¿Ú1ÖĞ½âÎöÊı¾İ
+*	@brief	åœ¨ä¸²å£1ä¸­è§£ææ•°æ®
 */
 void USART1_rxDataHandler(uint8_t *rxBuf)
 {
 
-    //UART_SendData(rxBuf,huart1);
     Uart_Data_Update(rxBuf);
 }
 
 /*
-*	@brief	ÔÚ´®¿Ú2ÖĞ½âÎöÊı¾İ
+*	@brief	åœ¨ä¸²å£2ä¸­è§£ææ•°æ®
 */
 void USART2_rxDataHandler(uint8_t *rxBuf)
 {
-
-    //UART_SendData(rxBuf,huart1);
-
     Uart_Data_Update(rxBuf);
 }

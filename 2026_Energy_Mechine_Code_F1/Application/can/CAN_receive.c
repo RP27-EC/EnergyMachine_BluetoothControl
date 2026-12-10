@@ -1,8 +1,7 @@
-/**
+ï»¿/**
  * @file        CAN_receive.c
- * @copyright   (C) COPYRIGHT 2022 DJI
- * @brief       F1°åCAN½ÓÊÕ³õÊ¼»¯¼°F4¿ØÖÆÖ¸Áî½âÎö¡£
- * @details     ÅäÖÃ¹ıÂËÆ÷¡¢¿ªÆôFIFO0½ÓÊÕÍ¨Öª²¢Æô¶¯CAN£»Í¨¹ı½ÓÊÕ»Øµ÷¶ÁÈ¡±¨ÎÄ£¬½«0x301~0x305¿ØÖÆÖ¸Áî´æÈë¶ÔÓ¦µÄBoard_Order_info£¬½«0x306Êı¾İ´æÈëring_mode¡£
+ * @brief       F1æ¿CANæ¥æ”¶åˆå§‹åŒ–åŠF4æ§åˆ¶æŒ‡ä»¤è§£æã€‚
+ * @details     é…ç½®è¿‡æ»¤å™¨ã€å¼€å¯FIFO0æ¥æ”¶é€šçŸ¥å¹¶å¯åŠ¨CANï¼›é€šè¿‡æ¥æ”¶å›è°ƒè¯»å–æŠ¥æ–‡ï¼Œå°†0x301~0x305æ§åˆ¶æŒ‡ä»¤å­˜å…¥å¯¹åº”çš„Board_Order_infoï¼Œå°†0x306æ•°æ®å­˜å…¥ring_modeã€‚
  */
 
 #include "CAN_receive.h"
@@ -13,62 +12,51 @@ extern CAN_HandleTypeDef hcan;
 
 uint8_t can1_rx_data[8];
 uint8_t ring_mode = 0;
-uint8_t can_online = 0; // ÊÕµ½¹ıÒ»´ÎF4µÄCANÖ¡¼´ÖÃ1
+uint8_t can_online = 0; // æ”¶åˆ°è¿‡ä¸€æ¬¡F4çš„CANå¸§å³ç½®1
 CAN_RxHeaderTypeDef hcan1RxFrame;
 
 Board_Order_info_t Board_Order_info[5];
 
-//ÉÏÊö½«.hÎÄ¼şÖĞ¶¨ÒåµÄ½á¹¹Ìå±äÁ¿ÊµÀı»¯£¬·½±ãÔÚ.cÎÄ¼şÖĞÊ¹ÓÃ
-
 /* Private functions ---------------------------------------------------------*/
 /**
- *	@brief	CAN ±êÊ¶·û¹ıÂËÆ÷¸´Î»³ÉÄ¬ÈÏÅäÖÃ
+ *	@brief	CAN æ ‡è¯†ç¬¦è¿‡æ»¤å™¨å¤ä½æˆé»˜è®¤é…ç½®
  */
 static void CAN_Filter_ParamsInit(CAN_FilterTypeDef *sFilterConfig)
 {
     sFilterConfig->FilterIdHigh = 0;
     sFilterConfig->FilterIdLow = 0;
-    sFilterConfig->FilterMaskIdHigh = 0;                    // ²»¹ıÂË
-    sFilterConfig->FilterMaskIdLow = 0;                     // ²»¹ıÂË
-    sFilterConfig->FilterFIFOAssignment = CAN_FILTER_FIFO0; // ¹ıÂËÆ÷¹ØÁªµ½FIFO0
-    sFilterConfig->FilterBank = 0;                          // ÉèÖÃ¹ıÂËÆ÷0
-    sFilterConfig->FilterMode = CAN_FILTERMODE_IDMASK;      // ±êÊ¶·ûÆÁ±ÎÄ£Ê½
-    sFilterConfig->FilterScale = CAN_FILTERSCALE_32BIT;     // 32Î»¿í
-    sFilterConfig->FilterActivation = ENABLE;               // ¼¤»îÂË²¨Æ÷
+    sFilterConfig->FilterMaskIdHigh = 0;                    // ä¸è¿‡æ»¤
+    sFilterConfig->FilterMaskIdLow = 0;                     // ä¸è¿‡æ»¤
+    sFilterConfig->FilterFIFOAssignment = CAN_FILTER_FIFO0; // è¿‡æ»¤å™¨å…³è”åˆ°FIFO0
+    sFilterConfig->FilterBank = 0;                          // è®¾ç½®è¿‡æ»¤å™¨0
+    sFilterConfig->FilterMode = CAN_FILTERMODE_IDMASK;      // æ ‡è¯†ç¬¦å±è”½æ¨¡å¼
+    sFilterConfig->FilterScale = CAN_FILTERSCALE_32BIT;     // 32ä½å®½
+    sFilterConfig->FilterActivation = ENABLE;               // æ¿€æ´»æ»¤æ³¢å™¨
     sFilterConfig->SlaveStartFilterBank = 0;
 }
 
 /* Exported functions --------------------------------------------------------*/
 /**
- *	@brief	CAN1 ³õÊ¼»¯
+ *	@brief	CAN1 åˆå§‹åŒ–
  */
 void CAN1_Init(void)
 {
     CAN_FilterTypeDef sFilterConfig;
 
-    // ÅäÖÃCAN±êÊ¶·ûÂË²¨Æ÷
+    // é…ç½®CANæ ‡è¯†ç¬¦æ»¤æ³¢å™¨
     CAN_Filter_ParamsInit(&sFilterConfig);
     HAL_CAN_ConfigFilter(&hcan, &sFilterConfig);
 
-    // Ê¹ÄÜ½ÓÊÕÖĞ¶Ï
+    // ä½¿èƒ½æ¥æ”¶ä¸­æ–­
     HAL_CAN_ActivateNotification(&hcan, CAN_IT_RX_FIFO0_MSG_PENDING);
 
-    // ¿ªÆôCAN1
+    // å¼€å¯CAN1
     HAL_CAN_Start(&hcan);
 }
 
 /**
- *	@brief	CAN ½ÓÊÕÖĞ¶Ï»Øµ÷º¯Êı
- */
-
-/**
-  * @brief          HAL CAN FIFO0 callback for F4 messages
-  * @param[in]      hcan, the point to CAN handle
-  * @retval         none
-  */
-/**
-  * @brief          HAL µÄ CAN FIFO0 »Øµ÷£¬½ÓÊÕ F4 ±¨ÎÄ¡£
-  * @param[in]      hcan:CAN¾ä±úÖ¸Õë
+  * @brief          HAL çš„ CAN FIFO0 å›è°ƒï¼Œæ¥æ”¶ F4 æŠ¥æ–‡ã€‚
+  * @param[in]      hcan:CANå¥æŸ„æŒ‡é’ˆ
   * @retval         none
   */
 void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)
@@ -81,19 +69,20 @@ void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)
     }
 }
 
-/*Ã¿ÆªÉÈÒ¶µÄĞÅÏ¢
-ÒòÎªÕâĞ©³ÉÔ±¶¼ÊÇ uint8_t£¬½ÓÊÕÊı×é can1_rx_data µÄÔªËØÒ²¶¼ÊÇ uint8_t*/
+/*æ¯ç¯‡æ‰‡å¶çš„ä¿¡æ¯
+å› ä¸ºè¿™äº›æˆå‘˜éƒ½æ˜¯ uint8_tï¼Œæ¥æ”¶æ•°ç»„ can1_rx_data çš„å…ƒç´ ä¹Ÿéƒ½æ˜¯ uint8_t*/
 void Board_RX(uint32_t ID, uint8_t *data)
 {
-    can_online = 1; // ÊÕµ½ CAN ±¨ÎÄºóÔÊĞí»µ»·Í³¼Æ¿ªÊ¼¡£
+    can_online = 1; // æ”¶åˆ° CAN æŠ¥æ–‡åå…è®¸åç¯ç»Ÿè®¡å¼€å§‹ã€‚
 
     switch (ID)
     {
 
     case ENERGY_ORDER_ID_1: //0x301
     {
-        // Ê¹ÓÃ±¾Ö¡´«ÈëµÄÊı¾İµØÖ·£»µ±Ç° HAL Â·¾¶ÈÔÖ¸ÏòÔ­È«¾ÖÊı×é£¬ÎŞ¶îÍâ¿½±´¡£
-        Energy_DecodeOrder(&Board_Order_info[0], data); //µÚÒ»ÆªÉÈÒ¶
+
+        //ç¬¬ä¸€ç¯‡æ‰‡å¶
+        Energy_DecodeOrder(&Board_Order_info[0], data);
         break;
     }
 
@@ -121,11 +110,10 @@ void Board_RX(uint32_t ID, uint8_t *data)
         break;
     }
 
+    //äº”å—æ¿åŒæ—¶ç”Ÿæ•ˆ
     case ENERGY_RING_MODE_ID:
     {
         ring_mode = data[ENERGY_RING_MODE_OFFSET];
-        //ÀïµÄ´«½øÈ¥µÄdataÊı×éÒ²ÊÇcan1_rx_data[0]£¬ÕâÊÇÓÉHAL¿âº¯ÊıºÍ×Ô¶¨Òåº¯ÊıÇ¶Ì×µ¼ÖÂµÄ½á¹û
-        //µ«ÕâÖÖĞ´·¨²»Í³Ò»£¬²»ÏñÉÏÃæµÄ·ÖÖ§Ò»Ñù½Ó¿Ú¸ü¼ÓÇåÎúÃ÷ÏÔ
         break;
     }
 

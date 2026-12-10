@@ -1,6 +1,6 @@
-/*@brief:
-°Ñ¡°ÄÄĞ©µÆÖéÏÔÊ¾Ê²Ã´ÑÕÉ«¡±×ª»»³ÉPWM²¨ĞÎ»º³å£¬
-ÔÙÍ¨¹ıDMAËÍ¸ø¶¨Ê±Æ÷£¬Êä³öµ½µÆ´ø£¬ĞÎ³ÉÔ²»·¡¢Ê®×Ö¡¢Á÷¶¯¼ıÍ·ºÍÊı×ÖµÈÍ¼°¸¡£
+ï»¿/*@brief:
+æŠŠâ€œå“ªäº›ç¯ç æ˜¾ç¤ºä»€ä¹ˆé¢œè‰²â€è½¬æ¢æˆPWMæ³¢å½¢ç¼“å†²ï¼Œ
+å†é€šè¿‡DMAé€ç»™å®šæ—¶å™¨ï¼Œè¾“å‡ºåˆ°ç¯å¸¦ï¼Œå½¢æˆåœ†ç¯ã€åå­—ã€æµåŠ¨ç®­å¤´å’Œæ•°å­—ç­‰å›¾æ¡ˆã€‚
 */
 
 #include "WS2812.h"
@@ -13,7 +13,7 @@ extern TIM_HandleTypeDef htim1;
 extern TIM_HandleTypeDef htim2;
 extern TIM_HandleTypeDef htim3;
 
-//ÄÄĞ©Î»ÖÃÁÁ£¬»­³öÀ´ÊÇÊ²Ã´ĞÎ×´
+//å“ªäº›ä½ç½®äº®ï¼Œç”»å‡ºæ¥æ˜¯ä»€ä¹ˆå½¢çŠ¶
 
 int16_t send_Buf_rectangle[NUM_REC];
 int16_t send_Buf_move_rectangle = 0;
@@ -37,7 +37,7 @@ int16_t Led_bite_cnt_frame = 0;
 
 /*
    DMA PWM 
-   ¿ªÆôº¯Êı
+   å¼€å¯å‡½æ•°
 */
 
 void WS_Load_rectangle(void) //PA8
@@ -60,75 +60,75 @@ void WS_Load_Frame(void) //PA9
     HAL_TIM_PWM_Start_DMA(&htim1, TIM_CHANNEL_2, (uint32_t *)send_Buf_frame, NUM_FRAME);
 }
 
-/********************	 LED¹Ø±Õº¯Êı   ***********************/
+/********************	 LEDå…³é—­å‡½æ•°   ***********************/
 
 /*
-	 ¹Ø±ÕPCBÉÏ±ß¿òº¯Êı
+	 å…³é—­PCBä¸Šè¾¹æ¡†å‡½æ•°
 */
 void WS_CloseAll_FRAME_UP(void)
 {
     uint16_t i;
     for (i = 0; i < PIXEL_NUM_FRAME_UP * 24; i++)
-        send_Buf_frame_up[i] = WS0; // Ğ´ÈëÂß¼­0µÄÕ¼¿Õ±È
+        send_Buf_frame_up[i] = WS0; // å†™å…¥é€»è¾‘0çš„å ç©ºæ¯”
     for (i = PIXEL_NUM_FRAME_UP * 24; i < NUM_FRAME_UP; i++)
-        send_Buf_frame_up[i] = 0; // Õ¼¿Õ±È±ÈÎª0£¬È«ÎªµÍµçÆ½
+        send_Buf_frame_up[i] = 0; // å ç©ºæ¯”æ¯”ä¸º0ï¼Œå…¨ä¸ºä½ç”µå¹³
                                   //WS_Load_frame_up();
 }
 
 /*
-	 ¹Ø±Õ¼ıÍ·µÆÌõº¯Êı
+	 å…³é—­ç®­å¤´ç¯æ¡å‡½æ•°
 */
 void WS_CloseAll_RECTANGLE(void)
 {
     uint16_t i;
     for (i = 0; i < (PIXEL_NUM_REC) * 24; i++)
-        send_Buf_rectangle[i] = WS0; // Ğ´ÈëÂß¼­0µÄÕ¼¿Õ±È
+        send_Buf_rectangle[i] = WS0; // å†™å…¥é€»è¾‘0çš„å ç©ºæ¯”
     for (i = PIXEL_NUM_REC * 24; i < NUM_REC; i++)
-        send_Buf_rectangle[i] = 0; // Õ¼¿Õ±È±ÈÎª0£¬È«ÎªµÍµçÆ½
+        send_Buf_rectangle[i] = 0; // å ç©ºæ¯”æ¯”ä¸º0ï¼Œå…¨ä¸ºä½ç”µå¹³
 
     //WS_Load_rectangle();
 }
 /*
-	 ¹Ø±Õ±ß¿òµÆÌõº¯Êı
+	 å…³é—­è¾¹æ¡†ç¯æ¡å‡½æ•°
 */
 void WS_CloseAll_FRAME(void)
 {
     uint16_t i;
     for (i = 0; i < (PIXEL_NUM_FRAME) * 24; i++)
-        send_Buf_frame[i] = WS0; // Ğ´ÈëÂß¼­0µÄÕ¼¿Õ±È
+        send_Buf_frame[i] = WS0; // å†™å…¥é€»è¾‘0çš„å ç©ºæ¯”
     for (i = PIXEL_NUM_FRAME * 24; i < NUM_FRAME; i++)
-        send_Buf_frame[i] = 0; // Õ¼¿Õ±È±ÈÎª0£¬È«ÎªµÍµçÆ½
+        send_Buf_frame[i] = 0; // å ç©ºæ¯”æ¯”ä¸º0ï¼Œå…¨ä¸ºä½ç”µå¹³
 
     //WS_Load_Frame();
 }
 /*
-	 ¹Ø±ÕPCB°Ğ»·º¯Êı
+	 å…³é—­PCBé¶ç¯å‡½æ•°
 */
 void WS_CloseAll_Circle(void)
 {
     uint16_t i;
     for (i = 0; i < (PIXEL_NUM_CIRCLE) * 24; i++)
-        send_Buf_Circle[i] = WS0; // Ğ´ÈëÂß¼­0µÄÕ¼¿Õ±È
+        send_Buf_Circle[i] = WS0; // å†™å…¥é€»è¾‘0çš„å ç©ºæ¯”
     for (i = PIXEL_NUM_CIRCLE * 24; i < NUM_CIRCLE; i++)
-        send_Buf_Circle[i] = 0; // Õ¼¿Õ±È±ÈÎª0£¬È«ÎªµÍµçÆ½
+        send_Buf_Circle[i] = 0; // å ç©ºæ¯”æ¯”ä¸º0ï¼Œå…¨ä¸ºä½ç”µå¹³
 }
 
 ///*
-//	 ¹Ø±ÕPCB°Ğ»·º¯Êı
+//	 å…³é—­PCBé¶ç¯å‡½æ•°
 //*/
 //void WS_CloseAll_Frame(void)
 //{
 //	uint16_t i;
 //	for (i = 0; i < (PIXEL_NUM_FRAME) * 24; i++)
-//		send_Buf_frame[i] = WS0; // Ğ´ÈëÂß¼­0µÄÕ¼¿Õ±È
+//		send_Buf_frame[i] = WS0; // å†™å…¥é€»è¾‘0çš„å ç©ºæ¯”
 //	for (i = PIXEL_NUM_FRAME * 24; i < NUM_FRAME; i++)
-//		send_Buf_frame[i] = 0; // Õ¼¿Õ±È±ÈÎª0£¬È«ÎªµÍµçÆ½
+//		send_Buf_frame[i] = 0; // å ç©ºæ¯”æ¯”ä¸º0ï¼Œå…¨ä¸ºä½ç”µå¹³
 //
 //	//WS_Load_Frame();
 //}
 
 /*
-	 Ï¨Ãğ¾ØĞÎµÆÕóÁĞµÄÁ½ÁĞ(8ÁĞ±ä6ÁĞ)
+	 ç†„ç­çŸ©å½¢ç¯é˜µåˆ—çš„ä¸¤åˆ—(8åˆ—å˜6åˆ—)
 */
 void shutdown_Rect_2_colume(void)
 {
@@ -172,7 +172,7 @@ static inline void WS_ResetTail_Circle(void)
 }
 
 /*
-	 µãÁÁ±ß¿òµÆÌõº¯Êı
+	 ç‚¹äº®è¾¹æ¡†ç¯æ¡å‡½æ•°
 */
 void WS_WriteAll_RGB_Frame(uint8_t n_R, uint8_t n_G, uint8_t n_B)
 {
@@ -187,7 +187,7 @@ void WS_WriteAll_RGB_Frame(uint8_t n_R, uint8_t n_G, uint8_t n_B)
 }
 
 /*
-	 µãÁÁ²¿·ÖPCB±ß¿òº¯Êı(´ı¼¤»îĞİÃß×´Ì¬)
+	 ç‚¹äº®éƒ¨åˆ†PCBè¾¹æ¡†å‡½æ•°(å¾…æ¿€æ´»ä¼‘çœ çŠ¶æ€)
 */
 void WS_Write_RGB_Frame_Sleep(uint16_t pixel_num_start, uint16_t pixel_num_end, uint8_t n_R,
                               uint8_t n_G, uint8_t n_B)
@@ -202,7 +202,7 @@ void WS_Write_RGB_Frame_Sleep(uint16_t pixel_num_start, uint16_t pixel_num_end, 
     //WS_Load_frame();
 }
 /*
-	 µãÁÁPCBÉÏ±ß¿òº¯Êı
+	 ç‚¹äº®PCBä¸Šè¾¹æ¡†å‡½æ•°
 */
 
 void WS_WriteAll_RGB_Frame_up(uint8_t n_R, uint8_t n_G, uint8_t n_B)
@@ -218,7 +218,7 @@ void WS_WriteAll_RGB_Frame_up(uint8_t n_R, uint8_t n_G, uint8_t n_B)
 }
 
 /*
-	 µãÁÁÖĞ¼äµÆ´ø
+	 ç‚¹äº®ä¸­é—´ç¯å¸¦
 */
 void WS_WriteAll_RGB_Rect(uint8_t n_R, uint8_t n_G, uint8_t n_B)
 {
@@ -233,7 +233,7 @@ void WS_WriteAll_RGB_Rect(uint8_t n_R, uint8_t n_G, uint8_t n_B)
 }
 
 /*
-	 µãÁÁÖĞ¼äµÆ´ø(´ı¼¤»îĞİÃß×´Ì¬)
+	 ç‚¹äº®ä¸­é—´ç¯å¸¦(å¾…æ¿€æ´»ä¼‘çœ çŠ¶æ€)
 */
 void WS_Write_RGB_Rect_Sleep(uint8_t rate, uint8_t n_R, uint8_t n_G, uint8_t n_B)
 {
@@ -272,13 +272,13 @@ void WS_Write_RGB_Rect_Sleep(uint8_t rate, uint8_t n_R, uint8_t n_G, uint8_t n_B
 }
 
 /*
-	 µãÁÁ¼ıÍ·µÆ´øº¯Êı
+	 ç‚¹äº®ç®­å¤´ç¯å¸¦å‡½æ•°
 */
 void WS_WriteAll_RGB_REC(uint8_t n_R, uint8_t n_G, uint8_t n_B)
 {
     uint16_t bit_24_low, bit_24_mid, bit_24_hig, i, j;
     uint8_t dat[24];
-    // ½«RGBÊı¾İ½øĞĞ×ª»»
+    // å°†RGBæ•°æ®è¿›è¡Œè½¬æ¢
     for (bit_24_low = 0; bit_24_low < 8; bit_24_low++)
     {
         dat[bit_24_low] = ((n_G & 0x80) ? WS1 : WS0);
@@ -304,11 +304,11 @@ void WS_WriteAll_RGB_REC(uint8_t n_R, uint8_t n_G, uint8_t n_B)
     }
 
     for (i = PIXEL_NUM_REC * 24; i < NUM_REC; i++)
-        send_Buf_rectangle[i] = 0; // Õ¼¿Õ±È±ÈÎª0£¬È«ÎªµÍµçÆ½
+        send_Buf_rectangle[i] = 0; // å ç©ºæ¯”æ¯”ä¸º0ï¼Œå…¨ä¸ºä½ç”µå¹³
                                    //WS_Load_rectangle();
 }
 /*
-	 µãÁÁPCB°Ğ»·Ê®×Öº¯Êı
+	 ç‚¹äº®PCBé¶ç¯åå­—å‡½æ•°
 */
 void WS_Write_Cross(uint8_t n_R, uint8_t n_G, uint8_t n_B)
 {
@@ -362,10 +362,10 @@ void WS_Write_Cross(uint8_t n_R, uint8_t n_G, uint8_t n_B)
     //WS_Load_Circle();
 }
 
-/*********************°Ğ»·µãÁÁ²¿·Ö***************************/
+/*********************é¶ç¯ç‚¹äº®éƒ¨åˆ†***************************/
 
 /*
-	 È«²¿µãÁÁ
+	 å…¨éƒ¨ç‚¹äº®
 */
 void WS_Write_RGB_ALL_RING(uint8_t n_R, uint8_t n_G, uint8_t n_B)
 {
@@ -378,7 +378,7 @@ void WS_Write_RGB_ALL_RING(uint8_t n_R, uint8_t n_G, uint8_t n_B)
     //WS_Load_Circle();
 }
 /*
-	 Ê®»·
+	 åç¯
 */
 void WS_Write_RGB_TEN_RING(uint8_t n_R, uint8_t n_G, uint8_t n_B)
 {
@@ -392,7 +392,7 @@ void WS_Write_RGB_TEN_RING(uint8_t n_R, uint8_t n_G, uint8_t n_B)
     //WS_Load_Circle();
 }
 /*
-	 ¾Å»·
+	 ä¹ç¯
 */
 void WS_Write_RGB_NINE_RING(uint8_t n_R, uint8_t n_G, uint8_t n_B)
 {
@@ -406,7 +406,7 @@ void WS_Write_RGB_NINE_RING(uint8_t n_R, uint8_t n_G, uint8_t n_B)
     //WS_Load_Circle();
 }
 /*
-	 °Ë»·
+	 å…«ç¯
 */
 void WS_Write_RGB_EIGHT_RING(uint8_t n_R, uint8_t n_G, uint8_t n_B)
 {
@@ -420,7 +420,7 @@ void WS_Write_RGB_EIGHT_RING(uint8_t n_R, uint8_t n_G, uint8_t n_B)
     //	WS_Load_Circle();
 }
 /*
-	 Æß»·
+	 ä¸ƒç¯
 */
 void WS_Write_RGB_SEVEN_RING(uint8_t n_R, uint8_t n_G, uint8_t n_B)
 {
@@ -434,7 +434,7 @@ void WS_Write_RGB_SEVEN_RING(uint8_t n_R, uint8_t n_G, uint8_t n_B)
     //WS_Load_Circle();
 }
 /*
-	 Áù»·
+	 å…­ç¯
 */
 void WS_Write_RGB_SIX_RING(uint8_t n_R, uint8_t n_G, uint8_t n_B)
 {
@@ -448,7 +448,7 @@ void WS_Write_RGB_SIX_RING(uint8_t n_R, uint8_t n_G, uint8_t n_B)
     //WS_Load_Circle();
 }
 /*
-	 Îå»·
+	 äº”ç¯
 */
 void WS_Write_RGB_FIVE_RING(uint8_t n_R, uint8_t n_G, uint8_t n_B)
 {
@@ -462,7 +462,7 @@ void WS_Write_RGB_FIVE_RING(uint8_t n_R, uint8_t n_G, uint8_t n_B)
     //WS_Load_Circle();
 }
 /*
-	 ËÄ»·
+	 å››ç¯
 */
 void WS_Write_RGB_FOUR_RING(uint8_t n_R, uint8_t n_G, uint8_t n_B)
 {
@@ -476,7 +476,7 @@ void WS_Write_RGB_FOUR_RING(uint8_t n_R, uint8_t n_G, uint8_t n_B)
     //WS_Load_Circle();
 }
 /*
-	 Èı»·
+	 ä¸‰ç¯
 */
 void WS_Write_RGB_THREE_RING(uint8_t n_R, uint8_t n_G, uint8_t n_B)
 {
@@ -490,7 +490,7 @@ void WS_Write_RGB_THREE_RING(uint8_t n_R, uint8_t n_G, uint8_t n_B)
     //WS_Load_Circle();
 }
 /*
-	 ¶ş»·
+	 äºŒç¯
 */
 void WS_Write_RGB_TWO_RING(uint8_t n_R, uint8_t n_G, uint8_t n_B)
 {
@@ -504,7 +504,7 @@ void WS_Write_RGB_TWO_RING(uint8_t n_R, uint8_t n_G, uint8_t n_B)
     //WS_Load_Circle();
 }
 /*
-	 Ò»»·
+	 ä¸€ç¯
 */
 void WS_Write_RGB_ONE_RING(uint8_t n_R, uint8_t n_G, uint8_t n_B)
 {
@@ -519,9 +519,9 @@ void WS_Write_RGB_ONE_RING(uint8_t n_R, uint8_t n_G, uint8_t n_B)
 }
 
 /*
-*   Êı×Ö1
-*   figure:Êı×Ö
-*   position:Ê®Î»0/¸öÎ»1
+*   æ•°å­—1
+*   figure:æ•°å­—
+*   position:åä½0/ä¸ªä½1
 */
 uint8_t figure = 0;
 
@@ -530,8 +530,8 @@ void WS_Write_RGB_Figure(uint8_t n_R, uint8_t n_G, uint8_t n_B, uint8_t figure)
     uint16_t n = 0;
     uint16_t offset = 64;
 
-    uint8_t tens = figure / 10; // Ê®Î»Êı
-    uint8_t ones = figure % 10; // ¸öÎ»Êı
+    uint8_t tens = figure / 10; // åä½æ•°
+    uint8_t ones = figure % 10; // ä¸ªä½æ•°
 
     for (n = 64; n < 128 + 64; n++)
     {
@@ -858,10 +858,10 @@ void WS_Write_RGB_Figure(uint8_t n_R, uint8_t n_G, uint8_t n_B, uint8_t figure)
 
     WS_Load_rectangle();
 }
-/*********************°Ğ»·µãÁÁ²¿·Ö***************************/
+/*********************é¶ç¯ç‚¹äº®éƒ¨åˆ†***************************/
 /* 
-	<< ÒÆÎ»ÔËËã·û£º·µ»ØÂÌºìÀ¶Ë³ĞòµÄ32bitÊı¾İ,»òÔËËã·û
-	ÂÌºìÀ¶µÄÊı¾İË³ĞòÊÇWS2812Í¨ĞÅĞ­Òé¹æ¶¨µÄ£¬²»ÊÇÂÒÉèµÄ£¡
+	<< ç§»ä½è¿ç®—ç¬¦ï¼šè¿”å›ç»¿çº¢è“é¡ºåºçš„32bitæ•°æ®,æˆ–è¿ç®—ç¬¦
+	ç»¿çº¢è“çš„æ•°æ®é¡ºåºæ˜¯WS2812é€šä¿¡åè®®è§„å®šçš„ï¼Œä¸æ˜¯ä¹±è®¾çš„ï¼
 */
 uint32_t WS281x_Color(uint8_t red, uint8_t green, uint8_t blue)
 {
@@ -869,16 +869,16 @@ uint32_t WS281x_Color(uint8_t red, uint8_t green, uint8_t blue)
 }
 
 /**
- * @brief ÉèÖÃÖ¸¶¨µÆÖéµÄÑÕÉ«
+ * @brief è®¾ç½®æŒ‡å®šç¯ç çš„é¢œè‰²
  * 
- *  n£ºµÚ¼¸¿ÅµÆÖé
- *  i£ºÕâ¿ÅµÆÖé24Î»ÑÕÉ«ÖĞµÄµÚ¼¸Î»
+ *  nï¼šç¬¬å‡ é¢—ç¯ç 
+ *  iï¼šè¿™é¢—ç¯ç 24ä½é¢œè‰²ä¸­çš„ç¬¬å‡ ä½
  *
- *  ÕâÒ»Î»Îª1 ¡ú »º³åÌîWS1
- *  ÕâÒ»Î»Îª0 ¡ú »º³åÌîWS0  (ËüÃÇÊÇ¶¨Ê±Æ÷µÄ±È½ÏÖµ£¬ÓÃÀ´ĞÎ³É²»Í¬³¤¶ÈµÄ¸ßµçÆ½
+ *  è¿™ä¸€ä½ä¸º1 â†’ ç¼“å†²å¡«WS1
+ *  è¿™ä¸€ä½ä¸º0 â†’ ç¼“å†²å¡«WS0  (å®ƒä»¬æ˜¯å®šæ—¶å™¨çš„æ¯”è¾ƒå€¼ï¼Œç”¨æ¥å½¢æˆä¸åŒé•¿åº¦çš„é«˜ç”µå¹³
  * 
- * @param n µÆÖé±àºÅ
- * @param GRBColor ÑÕÉ«Öµ
+ * @param n ç¯ç ç¼–å·
+ * @param GRBColor é¢œè‰²å€¼
  */
 void WS281x_SetPixelColor(uint16_t n, uint32_t GRBColor)
 {
@@ -901,7 +901,7 @@ void WS281x_SetPixelColor_RECT(uint16_t n, uint8_t red, uint8_t green, uint8_t b
 }
 
 /*
-	 µãÁÁPCBÉÏ±ß¿òbaseº¯Êı
+	 ç‚¹äº®PCBä¸Šè¾¹æ¡†baseå‡½æ•°
 */
 void WS281x_SetPixelRGB_FRAME_UP(uint16_t n, uint8_t red, uint8_t green, uint8_t blue)
 {
@@ -914,7 +914,7 @@ void WS281x_SetPixelRGB_FRAME_UP(uint16_t n, uint8_t red, uint8_t green, uint8_t
     }
 }
 /*
-	 µãÁÁµÆÌõ±ß¿òbaseº¯Êı
+	 ç‚¹äº®ç¯æ¡è¾¹æ¡†baseå‡½æ•°
 */
 void WS281x_SetPixelRGB_FRAME(uint16_t n, uint8_t red, uint8_t green, uint8_t blue)
 {
@@ -927,7 +927,7 @@ void WS281x_SetPixelRGB_FRAME(uint16_t n, uint8_t red, uint8_t green, uint8_t bl
     }
 }
 /*
-	 µãÁÁPCB°Ğ»·baseº¯Êı
+	 ç‚¹äº®PCBé¶ç¯baseå‡½æ•°
 */
 void WS281x_SetPixelRGB_CIR(uint16_t n, uint8_t red, uint8_t green, uint8_t blue)
 {
@@ -1170,7 +1170,7 @@ void REC_shape5(uint8_t red, uint8_t green, uint8_t blue)
     }
 }
 /*
-	 µãÁÁ¼ıÍ·º¯Êı
+	 ç‚¹äº®ç®­å¤´å‡½æ•°
 */
 uint8_t rec_i;
 void LED_rectangle_current(uint8_t red, uint8_t green, uint8_t blue)
@@ -1204,7 +1204,7 @@ void LED_rectangle_current(uint8_t red, uint8_t green, uint8_t blue)
 }
 
 /*
-	 ´ó·û×´Ì¬²»¿É¼¤»îµÆ±ÛµÄµÆĞ§£¨1-5×é£©
+	 å¤§ç¬¦çŠ¶æ€ä¸å¯æ¿€æ´»ç¯è‡‚çš„ç¯æ•ˆï¼ˆ1-5ç»„ï¼‰
 */
 void Big_Group_number_Display(uint8_t number, uint8_t n_R, uint8_t n_G, uint8_t n_B)
 {

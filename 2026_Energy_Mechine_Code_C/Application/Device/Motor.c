@@ -44,15 +44,16 @@ void MotorSpeedControl_Reset(void)
 
 void MotorSpeedControl_Init(void)
 {
-    speed_pid.kp = 18.0f;
-    speed_pid.ki = 0.2f;
+    speed_pid.kp = 12.0f;
+    speed_pid.ki = 0.03f;
     speed_pid.kd = 0.0f;
+    //before in the old version,kd=0.015f,but not used in the calculation,so set it to 0.0f
     speed_pid.integral_limit = 5000u;
     speed_pid.output_limit = 12000u;
 
     MotorSpeedControl_Reset();
 }
-/* µ±Ç°Ö»Ê¹ÓÃ×ªËÙ·´À¡£»Î´Ïû·ÑµÄ½Ç¶ÈÁ´¡¢µçÁ÷ºÍ¸½¼Ó×´Ì¬²»ÔÙ±£´æ»ò¼ÆËã¡£ */
+/* å½“å‰åªä½¿ç”¨è½¬é€Ÿåé¦ˆï¼›æœªæ¶ˆè´¹çš„è§’åº¦é“¾ã€ç”µæµå’Œé™„åŠ çŠ¶æ€ä¸å†ä¿å­˜æˆ–è®¡ç®—ã€‚ */
 void get_motor_measure(motor_speed_t *ptr)
 {
     ptr->measured_rpm = (int16_t)(can2_rx_data[2] << 8 | can2_rx_data[3]);
@@ -87,9 +88,6 @@ void CAN_cmd_motor(int16_t motor1, int16_t motor2, int16_t motor3, int16_t motor
     HAL_CAN_AddTxMessage(&MOTOR_CAN, &motor_tx_message, motor_can_send_data, &send_mail_box);
 }
 
-/*
-	µ×ÅÌPID£¨ËÙ¶È»·£©
-*/
 static void pid_calc(pid_t *pid, float measure, float target)
 {
     const float error = target - measure;
@@ -108,8 +106,8 @@ static void pid_calc(pid_t *pid, float measure, float target)
 
 int16_t MotorSpeedControl_CalcCurrent(float target_rpm, int16_t measured_rpm)
 {
-    // ÑØÓÃµ±Ç°µç»úµÄ¿ØÖÆĞĞÎª£¬Ã¿ÂÖÖ»¼ÆÈë±¾ÂÖ»ı·ÖÔöÁ¿¡£
-    speed_pid.iout = 0.0f;
+    // æ²¿ç”¨å½“å‰ç”µæœºçš„æ§åˆ¶è¡Œä¸ºï¼Œæ¯è½®åªè®¡å…¥æœ¬è½®ç§¯åˆ†å¢é‡ã€‚
+    //speed_pid.iout = 0.0f;
     pid_calc(&speed_pid, measured_rpm, target_rpm);
 
     return (int16_t)speed_pid.pos_out;

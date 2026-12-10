@@ -1,7 +1,7 @@
-/**
+ï»¿/**
  * @file        CAN_send.h
- * @brief       F1°åCAN·¢ËÍÊı¾İÀàĞÍ¼°·¢ËÍ½Ó¿ÚÉùÃ÷¡£
- * @details     ¶¨ÒåCAN·¢ËÍÖ¡ÀàĞÍºÍF1ÉÏ±¨F4µÄ7×Ö½ÚÉÈÒ¶×´Ì¬·´À¡½á¹¹ÌåBig_Fu_info_t£¬ÉùÃ÷·´À¡Êı×é¼°Board_Tx·¢ËÍ½Ó¿Ú¡£
+ * @brief       F1æ¿CANå‘é€æ•°æ®ç±»å‹åŠå‘é€æ¥å£å£°æ˜ã€‚
+ * @details     å®šä¹‰CANå‘é€å¸§ç±»å‹å’ŒF1ä¸ŠæŠ¥F4çš„7å­—èŠ‚æ‰‡å¶çŠ¶æ€åé¦ˆç»“æ„ä½“Big_Fu_info_tï¼Œå£°æ˜åé¦ˆæ•°ç»„åŠBoard_Txå‘é€æ¥å£ã€‚
  */
 
 #ifndef _CAN_SEND_H
@@ -15,11 +15,11 @@ typedef struct
 {
     CAN_TxHeaderTypeDef header;
     uint8_t data[8];
-} CAN_TxFrameTypeDef;
+} CAN_TxFrameTypeDef; //æŠŠä¸€å¸§ CAN æŠ¥æ–‡çš„å‘é€å¤´å’Œæ•°æ®æ”¾åœ¨ä¸€èµ·ï¼Œæ–¹ä¾¿ç”¨ä¸€ä¸ªå˜é‡CAN_TxFrameTypeDef frame ç»„ç»‡
 
-/*·¢ËÍ¸øF4µÄÊı¾İ*/
+/*å‘é€ç»™F4çš„æ•°æ®*/
 
-extern Big_Fu_info_t Big_Fu_info[5];
+extern Big_Fu_info_t Big_Fu_info[5]; //åœ¨å…±åŒåè®®é‡Œé¢çš„ç»“æ„ä½“
 
 HAL_StatusTypeDef Board_Tx(CAN_HandleTypeDef *can_handle, uint32_t std_id, const uint8_t *data,
                            uint32_t length);

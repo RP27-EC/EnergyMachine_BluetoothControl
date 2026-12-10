@@ -1,4 +1,4 @@
-#ifndef __RP_MATH_H
+ï»¿#ifndef __RP_MATH_H
 #define __RP_MATH_H
 
 #include "stm32f4xx_hal.h"
@@ -6,7 +6,7 @@
 #include <time.h>
 #include <stdlib.h>
 
-/* ÊýÖµº¯Êý */
+/* æ•°å€¼å‡½æ•° */
 #define constrain(x, min, max) ((x > max) ? max : (x < min ? min : x))
 #define anti_constrain(x, min, max) (((x < max) && (x > min)) ? (0) : x)
 

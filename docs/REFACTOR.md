@@ -88,7 +88,7 @@ round_cnt、total_angle 及相应计算。这改变了调试器可观察到的�
 
 ## 自动验证
 
-Windows PowerShell，在仓库根目录执行：
+以下命令使用维护者工作区中的测试脚本，记录当时在 Windows PowerShell 中的复测方法。
 
 ```powershell
 .\tools\verify-refactor.ps1

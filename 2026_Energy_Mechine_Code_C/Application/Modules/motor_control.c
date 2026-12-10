@@ -1,6 +1,8 @@
-/**
+ï»¿/**
  * @file motor_control.c
- * @brief µç»úÆôÍ£¡¢·½Ïò¡¢ÕıÏÒÄ¿±êËÙ¶ÈÓë PID Êä³ö¡£
+ * @brief ç”µæœºå¯åœã€æ–¹å‘ã€æ­£å¼¦ç›®æ ‡é€Ÿåº¦ä¸ PID è¾“å‡ºã€‚
+ * @detailsMotorControl_Step() ç®—ç›®æ ‡è½¬é€Ÿã€‚
+ *  å°ç¬¦ç»™å›ºå®šçš„ 950 rpmã€‚å¤§ç¬¦æŒ‰æ­£å¼¦æ›²çº¿ç®—æ¯è½®çš„ç›®æ ‡è½¬é€Ÿ
  */
 #include "motor_control.h"
 #include "CAN_receive.h"
@@ -41,15 +43,15 @@ void MotorControl_Step(void)
 
     float target_rpm = 0.0f;
 
-    //===================´ó·ûËÙ¶È¼ÆËã========================
+    //===================å¤§ç¬¦é€Ÿåº¦è®¡ç®—========================
     if (game_state.is_big)
     {
-        /* ÇĞÈë´ó·ûÊ±£¬ÓÃ´ËÇ°±£´æµÄÄ¿±ê×ªËÙ·´Ëã³õÊ¼ÏàÎ»£¬ÈÃÕıÏÒÇúÏß¾¡Á¿ÏÎ½Ó¡£ */
+        /* åˆ‡å…¥å¤§ç¬¦æ—¶ï¼Œç”¨æ­¤å‰ä¿å­˜çš„ç›®æ ‡è½¬é€Ÿåç®—åˆå§‹ç›¸ä½ï¼Œè®©æ­£å¼¦æ›²çº¿å°½é‡è¡”æ¥ã€‚ */
         if (!motor_state.prev_big_speed)
         {
             if (fabsf(motor_state.a_x_1) < 1e-6f)
             {
-                motor_state.sin_phase = 0.0f; //³õÊ¼·ù¶È½Ó½ü0£¬ÏàÎ»Æ«ÒÆÖ±½ÓÎª0
+                motor_state.sin_phase = 0.0f; //åˆå§‹å¹…åº¦æ¥è¿‘0ï¼Œç›¸ä½åç§»ç›´æ¥ä¸º0
             }
             else
             {
@@ -60,14 +62,14 @@ void MotorControl_Step(void)
                 else if (tmp < -1.0f)
                     tmp = -1.0f;
 
-                motor_state.sin_phase = asinf(tmp) - motor_state.w_x_1 * usTms / 1000.0f; //·´½âÏàÎ»
+                motor_state.sin_phase = asinf(tmp) - motor_state.w_x_1 * usTms / 1000.0f; //åè§£ç›¸ä½
             }
-            motor_state.prev_big_speed = 1; //±ÜÃâÃ¿ÂÖÖØ¸´¼ÆËãÏàÎ»
+            motor_state.prev_big_speed = 1; //é¿å…æ¯è½®é‡å¤è®¡ç®—ç›¸ä½
         }
 
         motor_state.sin_value = sin(motor_state.w_x_1 * usTms / 1000.0f + motor_state.sin_phase);
-        // ÇúÏßÖµ»»ËãÎª PID Ê¹ÓÃµÄÄ¿±ê×ªËÙ£¬µ¥Î» rpm¡£
-        motor_speed[0].target_rpm =
+        // æ›²çº¿å€¼æ¢ç®—ä¸º PID ä½¿ç”¨çš„ç›®æ ‡è½¬é€Ÿï¼Œå•ä½ rpmã€‚
+        target_rpm =
             (motor_state.a_x_1 * motor_state.sin_value + motor_state.b) * 907;
 
         for (int i = 0; i <= 4; i++)
@@ -76,18 +78,19 @@ void MotorControl_Step(void)
         }
     }
 
+    //===================å°ç¬¦é€Ÿåº¦è®¡ç®—========================
     else if (game_state.is_small)
     {
-        /* Àë¿ª´ó·ûÄ£Ê½£¬ÔÊĞíÏÂÒ»´Î½øÈëÊ±ÖØĞÂ¼ÆËãÏàÎ» */
+        /* ç¦»å¼€å¤§ç¬¦æ¨¡å¼ï¼Œå…è®¸ä¸‹ä¸€æ¬¡è¿›å…¥æ—¶é‡æ–°è®¡ç®—ç›¸ä½ */
         motor_state.prev_big_speed = 0;
-        motor_speed[0].target_rpm = 950.0f; //Ä¿±êËÙ¶Èrpm
+        target_rpm = 950.0f; //ç›®æ ‡é€Ÿåº¦rpm
         for (int i = 0; i <= 4; i++)
         {
             Board_Order_info[i].Small_or_Big = SMALL;
         }
     }
 
-    //===================µç»ú PID ¼ÆËãÓëÊä³ö========================
+    //===================ç”µæœº PID è®¡ç®—ä¸è¾“å‡º========================
     if (motor_state.change_direction)
         target_rpm = -target_rpm;
 

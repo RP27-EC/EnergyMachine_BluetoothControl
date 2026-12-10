@@ -1,9 +1,9 @@
-/**
+ï»¿/**
   ****************************(C) COPYRIGHT 2022 DJI****************************
   * @file       can_receive.c/h
   * @brief      there is CAN interrupt function  to receive motor data,
   *             and CAN send function to send motor current to control motor.
-  *             ÕâÀïÊÇCANÖĞ¶Ï½ÓÊÕº¯Êı£¬½ÓÊÕµç»úÊı¾İ,CAN·¢ËÍº¯Êı·¢ËÍµç»úµçÁ÷¿ØÖÆµç»ú.
+  *             è¿™é‡Œæ˜¯CANä¸­æ–­æ¥æ”¶å‡½æ•°ï¼Œæ¥æ”¶ç”µæœºæ•°æ®,CANå‘é€å‡½æ•°å‘é€ç”µæœºç”µæµæ§åˆ¶ç”µæœº.
   * @note       
   * @history
   *  Version    Date            Author          Modification
@@ -41,7 +41,7 @@ void BOARD_CAN1_RX(uint32_t canId, uint8_t *rxBuf)
     {
     case ENERGY_FEEDBACK_ID_1:
     {
-        // Ê¹ÓÃ±¾Ö¡´«ÈëµÄÊı¾İµØÖ·£»µ±Ç° HAL Â·¾¶ÈÔÖ¸ÏòÔ­È«¾ÖÊı×é£¬ÎŞ¶îÍâ¿½±´¡£
+        // ä½¿ç”¨æœ¬å¸§ä¼ å…¥çš„æ•°æ®åœ°å€ï¼›å½“å‰ HAL è·¯å¾„ä»æŒ‡å‘åŸå…¨å±€æ•°ç»„ï¼Œæ— é¢å¤–æ‹·è´ã€‚
         Energy_DecodeFeedback(&Big_Fu_info[0], rxBuf);
         break;
     }
@@ -74,7 +74,7 @@ void BOARD_CAN1_RX(uint32_t canId, uint8_t *rxBuf)
     }
 }
 
-/* FIFO0 ÊÕµ½±¨ÎÄºó°´×ÜÏß·Ö·¢¡£CAN1 ½ÓÊÕÒ¶Æ¬·´À¡£¬CAN2 ½ÓÊÕµç»ú·´À¡¡£ */
+/* FIFO0 æ”¶åˆ°æŠ¥æ–‡åæŒ‰æ€»çº¿åˆ†å‘ã€‚CAN1 æ¥æ”¶å¶ç‰‡åé¦ˆï¼ŒCAN2 æ¥æ”¶ç”µæœºåé¦ˆã€‚ */
 void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)
 {
     if (hcan->Instance == CAN1)
@@ -96,54 +96,54 @@ void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)
 enum { CAN2_FILTER_START_BANK = 14 };
 
 /**
- *	@brief	CAN ±êÊ¶·û¹ıÂËÆ÷¸´Î»³ÉÄ¬ÈÏÅäÖÃ
+ *	@brief	CAN æ ‡è¯†ç¬¦è¿‡æ»¤å™¨å¤ä½æˆé»˜è®¤é…ç½®
  */
 static void CAN_Filter_ParamsInit(CAN_FilterTypeDef *sFilterConfig, uint32_t bank)
 {
     sFilterConfig->FilterIdHigh = 0;
     sFilterConfig->FilterIdLow = 0;
-    sFilterConfig->FilterMaskIdHigh = 0;                    // ²»¹ıÂË
-    sFilterConfig->FilterMaskIdLow = 0;                     // ²»¹ıÂË
-    sFilterConfig->FilterFIFOAssignment = CAN_FILTER_FIFO0; // ¹ıÂËÆ÷¹ØÁªµ½FIFO0
+    sFilterConfig->FilterMaskIdHigh = 0;                    // ä¸è¿‡æ»¤
+    sFilterConfig->FilterMaskIdLow = 0;                     // ä¸è¿‡æ»¤
+    sFilterConfig->FilterFIFOAssignment = CAN_FILTER_FIFO0; // è¿‡æ»¤å™¨å…³è”åˆ°FIFO0
     sFilterConfig->FilterBank = bank;
-    sFilterConfig->FilterMode = CAN_FILTERMODE_IDMASK;      // ±êÊ¶·ûÆÁ±ÎÄ£Ê½
-    sFilterConfig->FilterScale = CAN_FILTERSCALE_32BIT;     // 32Î»¿í
-    sFilterConfig->FilterActivation = ENABLE;               // ¼¤»îÂË²¨Æ÷
+    sFilterConfig->FilterMode = CAN_FILTERMODE_IDMASK;      // æ ‡è¯†ç¬¦å±è”½æ¨¡å¼
+    sFilterConfig->FilterScale = CAN_FILTERSCALE_32BIT;     // 32ä½å®½
+    sFilterConfig->FilterActivation = ENABLE;               // æ¿€æ´»æ»¤æ³¢å™¨
     sFilterConfig->SlaveStartFilterBank = CAN2_FILTER_START_BANK;
 }
 
 /* Exported functions --------------------------------------------------------*/
 /**
- *	@brief	CAN1 ³õÊ¼»¯
+ *	@brief	CAN1 åˆå§‹åŒ–
  */
 void CAN1_Init(void)
 {
     CAN_FilterTypeDef sFilterConfig;
 
-    // ÅäÖÃCAN±êÊ¶·ûÂË²¨Æ÷
+    // é…ç½®CANæ ‡è¯†ç¬¦æ»¤æ³¢å™¨
     CAN_Filter_ParamsInit(&sFilterConfig, 0);
     HAL_CAN_ConfigFilter(&hcan1, &sFilterConfig);
-    // Ê¹ÄÜ½ÓÊÕÖĞ¶Ï
+    // ä½¿èƒ½æ¥æ”¶ä¸­æ–­
     HAL_CAN_ActivateNotification(&hcan1, CAN_IT_RX_FIFO0_MSG_PENDING);
 
-    // ¿ªÆôCAN1
+    // å¼€å¯CAN1
     HAL_CAN_Start(&hcan1);
 }
 
 /**
- *	@brief	CAN2 ³õÊ¼»¯
+ *	@brief	CAN2 åˆå§‹åŒ–
  */
 void CAN2_Init(void)
 {
     CAN_FilterTypeDef sFilterConfig;
 
-    // ÅäÖÃCAN±êÊ¶·ûÂË²¨Æ÷
+    // é…ç½®CANæ ‡è¯†ç¬¦æ»¤æ³¢å™¨
     CAN_Filter_ParamsInit(&sFilterConfig, CAN2_FILTER_START_BANK);
     HAL_CAN_ConfigFilter(&hcan2, &sFilterConfig);
 
-    // Ê¹ÄÜ½ÓÊÕÖĞ¶Ï
+    // ä½¿èƒ½æ¥æ”¶ä¸­æ–­
     HAL_CAN_ActivateNotification(&hcan2, CAN_IT_RX_FIFO0_MSG_PENDING);
 
-    // ¿ªÆôCAN2
+    // å¼€å¯CAN2
     HAL_CAN_Start(&hcan2);
 }

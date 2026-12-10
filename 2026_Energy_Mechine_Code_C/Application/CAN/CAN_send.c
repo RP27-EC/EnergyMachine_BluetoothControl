@@ -1,8 +1,8 @@
-#include "CAN_send.h"
+ï»¿#include "CAN_send.h"
 #include <string.h>
 
 /*
-   Ö÷¿ØCan·¢ËÍº¯Êı
+   ä¸»æ§Canå‘é€å‡½æ•°
 */
 
 HAL_StatusTypeDef Board_Tx(CAN_HandleTypeDef *can_handle, uint32_t std_id, const uint8_t *data,

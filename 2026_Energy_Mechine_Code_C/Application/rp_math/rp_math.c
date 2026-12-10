@@ -1,12 +1,14 @@
-#include "rp_math.h"
+ï»¿#include "rp_math.h"
 
 int numbers[] = {0, 1, 2, 3, 4};
 
-// ×Ô¶¨ÒåÎ±Ëæ»úÊıÉú³ÉÆ÷£¨±È rand() ¸ü¸ßĞ§£©
-static uint32_t prng_seed = 12345; // ³õÊ¼ÖÖ×Ó¿ÉĞŞ¸Ä
+// è‡ªå®šä¹‰ä¼ªéšæœºæ•°ç”Ÿæˆå™¨ï¼ˆæ¯” rand() æ›´é«˜æ•ˆï¼‰
+static uint32_t prng_seed = 12345; // åˆå§‹ç§å­å¯ä¿®æ”¹
 
+//çº¿æ€§åŒä½™ç”Ÿæˆå™¨ï¼ˆLCGï¼‰
 uint32_t custom_rand()
 {
+    //æ–°ç§å­ = (æ—§ç§å­ Ã— A + C) mod 2Â³Â¹
     prng_seed = (prng_seed * 1103515245 + 12345) & 0x7FFFFFFF;
     return prng_seed;
 }
@@ -14,17 +16,17 @@ uint32_t custom_rand()
 void Random_Number_Generate()
 {
 
-    int n = 5; // Êı×é³¤¶È
+    int n = 5; // æ•°ç»„é•¿åº¦
 
-    // ÓÃÏµÍ³µÎ´ğ¼ÆÊ±Æ÷³õÊ¼»¯ÖÖ×Ó£¨Ìá¸ßËæ»úĞÔ£©
-    prng_seed = HAL_GetTick(); // Èç¹ûÃ»ÓĞ HAL£¬ÓÃÆäËû¼ÆÊ±Æ÷»ò¹Ì¶¨Öµ
+    // ç”¨ç³»ç»Ÿæ»´ç­”è®¡æ—¶å™¨åˆå§‹åŒ–ç§å­ï¼ˆæé«˜éšæœºæ€§ï¼‰ï¼Œç”¨äºç¬¬ä¸€æ¬¡è¿›å»LCGçš„æ—§å€¼å¯ä»¥è¿›è¡Œæ–°è®¡ç®—ï¼ˆè®¡ç®—èµ·ç‚¹ï¼‰
+    prng_seed = HAL_GetTick(); // å¦‚æœæ²¡æœ‰ HALï¼Œç”¨å…¶ä»–è®¡æ—¶å™¨æˆ–å›ºå®šå€¼
 
-    // Fisher-Yates Ï´ÅÆËã·¨
+    // Fisher-Yates æ´—ç‰Œç®—æ³•
     for (int i = n - 1; i > 0; i--)
     {
         uint32_t rand_num = custom_rand();
-        int j = rand_num % (i + 1); // Éú³É 0~i µÄËæ»úË÷Òı
-        // ½»»» numbers[i] ºÍ numbers[j]
+        int j = rand_num % (i + 1); // ç”Ÿæˆ 0~i çš„éšæœºç´¢å¼•
+        // äº¤æ¢ numbers[i] å’Œ numbers[j]
         int temp = numbers[i];
         numbers[i] = numbers[j];
         numbers[j] = temp;
@@ -77,7 +79,7 @@ float RampFloat(float final, float now, float ramp)
     return now;
 }
 /*
-    ËÀÇø
+    æ­»åŒº
 */
 float DeathZoom(float input, float center, float death)
 {

@@ -1,8 +1,9 @@
-/**
+ï»¿/**
  * @file energy_game.c
- * @brief ´óĞ¡·ûÁ÷³Ì¡¢Ä¿±êÇĞ»»¡¢³É¼¨ÀÛ¼ÆÓë¸´Î»¡£
- * @details °´Ëæ»úË³ĞòÑ¡°Ğ£¬´¦ÀíÃüÖĞ»»°Ğ¡¢³¬Ê±ºÍÎó»÷¸´Î»£¬ÕûÂÖ½áÊøºó»ã×Ü³É¼¨¡£
+ * @brief å¤§å°ç¬¦æµç¨‹ã€ç›®æ ‡åˆ‡æ¢ã€æˆç»©ç´¯è®¡ä¸å¤ä½ã€‚
+ * @details æŒ‰éšæœºé¡ºåºé€‰é¶ï¼Œå¤„ç†å‘½ä¸­æ¢é¶ã€è¶…æ—¶å’Œè¯¯å‡»å¤ä½ï¼Œæ•´è½®ç»“æŸåæ±‡æ€»æˆç»©ã€‚
  */
+
 #include "energy_game.h"
 #include "../../../Common/energy_protocol.h"
 #include "CAN_receive.h"
@@ -15,7 +16,7 @@
 GameState game_state = {
     .timeout_enabled = 1, .advance_on_hit = 1, .dual_target_enabled = 1};
 
-/* Í¬²½ÑÕÉ«²¢Çå×¼±¸±êÖ¾£¬ÔÙÍÆ½øÓÎÏ·ºÍ¸´Î»£»±£Áô¶ÀÁ¢ if µÄÖ´ĞĞË³Ğò¡£ */
+/* åŒæ­¥é¢œè‰²å¹¶æ¸…å‡†å¤‡æ ‡å¿—ï¼Œå†æ¨è¿›æ¸¸æˆå’Œå¤ä½ï¼›ä¿ç•™ç‹¬ç«‹ if çš„æ‰§è¡Œé¡ºåºã€‚ */
 void EnergyGame_Step(void)
 {
     for (int i = 0; i <= 4; i++)
@@ -24,21 +25,21 @@ void EnergyGame_Step(void)
         Board_Order_info[numbers[i]].enable_ready = OFF;
     }
 
-    //===================´ó·û×´Ì¬£¬ÇÒÑ¡Ôñµ¥Ä¿±ê´¦Àí=================
+    //===================å¤§ç¬¦çŠ¶æ€ï¼Œä¸”é€‰æ‹©å•ç›®æ ‡å¤„ç†=================
     if (game_state.is_big && game_state.dual_target_enabled == 0)
     {
-        //Ä¿±êÉĞÎ´´¦Àí£¬ÇÒ»¹Ã»Íê³ÉÎå×é£¬¾Í´ò¿ªµ±Ç°Ëæ»úÄ¿±ê¡£
+        //ç›®æ ‡å°šæœªå¤„ç†ï¼Œä¸”è¿˜æ²¡å®Œæˆäº”ç»„ï¼Œå°±æ‰“å¼€å½“å‰éšæœºç›®æ ‡ã€‚
         if (!game_state.number0_time_reset && !game_state.number0_time_reset_ &&
             game_state.hit_group_cnt < 5)
         {
             Board_Order_info[numbers[0]].Board_Work = ON;
         }
 
-        if (!game_state.fix_flag) //·Çµ¯µÀ²âÊÔÄ£Ê½ÏÂ,¼¤»î³¬Ê±´¦Àí
+        if (!game_state.fix_flag) //éç¯å…‰æµ‹è¯•
         {
-            if (game_state.hit_group_cnt < 5) //Î´Íê³ÉÎå×é
+            if (game_state.hit_group_cnt < 5) //æœªå®Œæˆäº”ç»„
             {
-                //´ı¼¤»îµÆ±ÛÃ»ÓĞÈÎºÎÒ»Æ¬ÔÚ2.5s±»»÷´ò£¬ÄÇÃ´ÖØÖÃ
+                //å¾…æ¿€æ´»ç¯è‡‚æ²¡æœ‰ä»»ä½•ä¸€ç‰‡åœ¨2.5sè¢«å‡»æ‰“ï¼Œé‚£ä¹ˆé‡ç½®
                 if (cnt_ms >= 2400 && Board_Order_info[numbers[0]].Board_Work)
                 {
                     game_state.reflash_cnt++;
@@ -61,9 +62,10 @@ void EnergyGame_Step(void)
             for (int i = 0; i <= 4; i++)
             {
                 Board_Order_info[i].Big_group_number =
-                    game_state.hit_group_cnt + 1; //Íê³É0×éÏÔÊ¾½×¶Î1£¬Íê³É5×éÏÔÊ¾½×¶Î6
+                    game_state.hit_group_cnt + 1; //å®Œæˆ0ç»„æ˜¾ç¤ºé˜¶æ®µ1ï¼Œå®Œæˆ5ç»„æ˜¾ç¤ºé˜¶æ®µ6
             }
-            //Èç¹û0ºÅ×°¼×µÚÒ»´Î¼¤»î,Á¢¿Ì±ä³É²»¿É¼¤»î×´Ì¬,¼ÆÊ±Ë¢ĞÂ£¬²¢ÇÒ²»ÔÙ½øÈë¸Ãº¯Êı
+
+            //å¦‚æœ0å·ç¬¬ä¸€æ¬¡æ¿€æ´»,ç«‹åˆ»å˜æˆä¸å¯æ¿€æ´»çŠ¶æ€,è®¡æ—¶åˆ·æ–°ï¼Œå¹¶ä¸”ä¸å†è¿›å…¥è¯¥å‡½æ•°
             if (Big_Fu_info[numbers[0]].Hit_LED_state && !game_state.one_group_finished)
             {
                 if (game_state.number0_time_reset == 0)
@@ -76,10 +78,11 @@ void EnergyGame_Step(void)
                 }
             }
 
-            if (game_state.number0_time_reset)
+            if (game_state.number0_time_reset) //0å·ç›®æ ‡å·²æ¿€æ´»
             {
-                game_state
-                    .reflash_cnt++; //ÀÛ¼ÆµÈ´ı¼ÆÊı£¬´ïµ½60(300ms)ÇÒÄ¿±êÒÑ¹Ø±ÕÊ± ±£´æ±¾×é³É¼¨¡¢Ñ¡ÔñÏÂÒ»Ä¿±ê¡¢Íê³É×éÊı¼Ó1¡¢³É¹¦Ä¿±êÊı¼Ó1
+                //ç´¯è®¡ç­‰å¾…è®¡æ•°ï¼Œè¾¾åˆ°60(300ms)ä¸”ç›®æ ‡å·²å…³é—­æ—¶ ä¿å­˜æœ¬ç»„æˆç»©ã€é€‰æ‹©ä¸‹ä¸€ç›®æ ‡ã€å®Œæˆç»„æ•°åŠ 1ã€æˆåŠŸç›®æ ‡æ•°åŠ 1
+                game_state.reflash_cnt++;
+
                 game_state.one_group_finished = 0;
                 if (game_state.reflash_cnt >= 60 && !Board_Order_info[numbers[0]].Board_Work)
                 {
@@ -94,17 +97,17 @@ void EnergyGame_Step(void)
                 }
             }
 
-            //·¢ÏÖ¸ÕÍê³ÉĞÂ×éÊ±
+            //å‘ç°åˆšå®Œæˆæ–°ç»„æ—¶
             if (game_state.hit_group_cnt != game_state.last_hit_group_cnt)
             {
                 game_state.Total_ring_number +=
                     (game_state.First_Ring_number + game_state.Second_Ring_number);
-                game_state.First_Ring_number = 0; //Ö»ÀÛ¼ÓÒ»´ÎÕâ×é³É¼¨
+                game_state.First_Ring_number = 0; //åªç´¯åŠ ä¸€æ¬¡è¿™ç»„æˆç»©
                 game_state.Second_Ring_number = 0;
             }
             game_state.last_hit_group_cnt = game_state.hit_group_cnt;
         }
-        //¼ÆËã´ó·ûÆ½¾ù»·Êı
+        //è®¡ç®—å¤§ç¬¦å¹³å‡ç¯æ•°
         if (game_state.hit_group_cnt == 5)
         {
             for (int i = 0; i <= 4; i++)
@@ -115,10 +118,10 @@ void EnergyGame_Step(void)
         }
     }
 
-    //===================´ó·ûÄ£Ê½ ´ó·ûË«Ä¿±ê·ÖÖ§===================
+    //===================å¤§ç¬¦æ¨¡å¼ å¤§ç¬¦åŒç›®æ ‡åˆ†æ”¯===================
     if (game_state.is_big && game_state.dual_target_enabled == 1)
     {
-        //´ò¿ªÁ½¸öÄ¿±ê
+        //æ‰“å¼€ä¸¤ä¸ªç›®æ ‡
         if (!game_state.number0_time_reset && !game_state.number0_time_reset_ &&
             game_state.hit_group_cnt < 5)
         {
@@ -130,11 +133,11 @@ void EnergyGame_Step(void)
             Board_Order_info[numbers[1]].Board_Work = ON;
         }
 
-        if (!game_state.fix_flag) //·Çµ¯µÀ²âÊÔÄ£Ê½ÏÂ,¼¤»î³¬Ê±´¦Àí
+        if (!game_state.fix_flag) //éç¯å…‰æµ‹è¯•
         {
             if (game_state.hit_group_cnt < 5)
             {
-                //2Æ¬´ı¼¤»îµÆ±ÛÃ»ÓĞÈÎºÎÒ»Æ¬ÔÚ2.5s±»»÷´ò£¬ÄÇÃ´ÖØÖÃ
+                //2ç‰‡å¾…æ¿€æ´»ç¯è‡‚æ²¡æœ‰ä»»ä½•ä¸€ç‰‡åœ¨2.5sè¢«å‡»æ‰“ï¼Œé‚£ä¹ˆé‡ç½®
                 if (cnt_ms >= 2500 && Board_Order_info[numbers[0]].Board_Work &&
                     Board_Order_info[numbers[1]].Board_Work)
                 {
@@ -151,8 +154,8 @@ void EnergyGame_Step(void)
                         game_state.successed_time = 0;
                     }
                 }
-                //2Æ¬´ı¼¤»îµÆ±ÛÓĞÈÎºÎÒ»Æ¬ÔÚ2.5s±»»÷´ò£¬±»»÷ÖĞµÄµÆ±ÛÁ¢¿Ì±ä³É²»¿É¼¤»î×´Ì¬£¬
-                //Í¬Ê±£¬¼ÆÊ±Ë¢ĞÂ£¬ÔÚ1sÄÚÃ»ÓĞ³É¹¦¼¤»îµÚ¶şÆ¬µÆ±Û£¬ÄÇÃ´Ö±½Ó½øÈëÏÂÒ»×é¼¤»î×´Ì¬,¼ÆÊ±Ë¢ĞÂ£¬»÷´ò×é¼ÆÊı+1,Î´¼¤»îµÚ¶şÆ¬¼ÆÊı+1
+                //2ç‰‡å¾…æ¿€æ´»ç¯è‡‚æœ‰ä»»ä½•ä¸€ç‰‡åœ¨2.5sè¢«å‡»æ‰“ï¼Œè¢«å‡»ä¸­çš„ç¯è‡‚ç«‹åˆ»å˜æˆä¸å¯æ¿€æ´»çŠ¶æ€ï¼Œ
+                //åŒæ—¶ï¼Œè®¡æ—¶åˆ·æ–°ï¼Œåœ¨1så†…æ²¡æœ‰æˆåŠŸæ¿€æ´»ç¬¬äºŒç‰‡ç¯è‡‚ï¼Œé‚£ä¹ˆç›´æ¥è¿›å…¥ä¸‹ä¸€ç»„æ¿€æ´»çŠ¶æ€,è®¡æ—¶åˆ·æ–°ï¼Œå‡»æ‰“ç»„è®¡æ•°+1,æœªæ¿€æ´»ç¬¬äºŒç‰‡è®¡æ•°+1
                 if ((!Board_Order_info[numbers[0]].Board_Work &&
                      Board_Order_info[numbers[1]].Board_Work) ||
                     (Board_Order_info[numbers[0]].Board_Work &&
@@ -194,7 +197,7 @@ void EnergyGame_Step(void)
             {
                 Board_Order_info[i].Big_group_number = game_state.hit_group_cnt + 1;
             }
-            //Èç¹û0ºÅ×°¼×µÚÒ»´Î¼¤»î,Á¢¿Ì±ä³É²»¿É¼¤»î×´Ì¬,¼ÆÊ±Ë¢ĞÂ£¬²¢ÇÒ²»ÔÙ½øÈë¸Ãº¯Êı
+            //å¦‚æœ0å·è£…ç”²ç¬¬ä¸€æ¬¡æ¿€æ´»,ç«‹åˆ»å˜æˆä¸å¯æ¿€æ´»çŠ¶æ€,è®¡æ—¶åˆ·æ–°ï¼Œå¹¶ä¸”ä¸å†è¿›å…¥è¯¥å‡½æ•°
             if (Big_Fu_info[numbers[0]].Hit_LED_state && !Big_Fu_info[numbers[1]].Hit_LED_state &&
                 !game_state.one_group_finished)
             {
@@ -205,7 +208,7 @@ void EnergyGame_Step(void)
                     game_state.number0_time_reset = 1;
                 }
             }
-            //Èç¹û1ºÅ×°¼×µÚÒ»´Î¼¤»î£¬Á¢¿Ì±ä³É²»¿É¼¤»î×´Ì¬,¼ÆÊ±Ë¢ĞÂ£¬²¢ÇÒ²»ÔÙ½øÈë¸Ãº¯Êı
+            //å¦‚æœ1å·è£…ç”²ç¬¬ä¸€æ¬¡æ¿€æ´»ï¼Œç«‹åˆ»å˜æˆä¸å¯æ¿€æ´»çŠ¶æ€,è®¡æ—¶åˆ·æ–°ï¼Œå¹¶ä¸”ä¸å†è¿›å…¥è¯¥å‡½æ•°
             else if (!Big_Fu_info[numbers[0]].Hit_LED_state &&
                      Big_Fu_info[numbers[1]].Hit_LED_state && !game_state.one_group_finished)
             {
@@ -217,7 +220,7 @@ void EnergyGame_Step(void)
                 }
             }
 
-            //Èç¹û0ºÅ×°¼×µÚÒ»´Î¼¤»îÖ®ºó£¬1ºÅ×°¼×Ò²±»¼¤»î£¬»÷´ò×é¼ÆÊı+1£¬¼ÆÊ±Ë¢ĞÂ,ÖØĞÂËæ»ú·ÖÅä0£¬1ºÅ×°¼×
+            //å¦‚æœ0å·è£…ç”²ç¬¬ä¸€æ¬¡æ¿€æ´»ä¹‹åï¼Œ1å·è£…ç”²ä¹Ÿè¢«æ¿€æ´»ï¼Œå‡»æ‰“ç»„è®¡æ•°+1ï¼Œè®¡æ—¶åˆ·æ–°,é‡æ–°éšæœºåˆ†é…0ï¼Œ1å·è£…ç”²
             if (Big_Fu_info[numbers[1]].Hit_LED_state && !Board_Order_info[numbers[0]].Board_Work)
             {
                 if (game_state.number1_time_reset_ == 0)
@@ -229,7 +232,7 @@ void EnergyGame_Step(void)
                     game_state.number1_time_reset_ = 1;
                 }
             }
-            //Èç¹û1ºÅ×°¼×µÚÒ»´Î¼¤»îÖ®ºó£¬0ºÅ×°¼×Ò²±»¼¤»î£¬»÷´ò×é¼ÆÊı+1£¬¼ÆÊ±Ë¢ĞÂ,ÖØĞÂËæ»ú·ÖÅä0£¬1ºÅ×°¼×
+            //å¦‚æœ1å·è£…ç”²ç¬¬ä¸€æ¬¡æ¿€æ´»ä¹‹åï¼Œ0å·è£…ç”²ä¹Ÿè¢«æ¿€æ´»ï¼Œå‡»æ‰“ç»„è®¡æ•°+1ï¼Œè®¡æ—¶åˆ·æ–°,é‡æ–°éšæœºåˆ†é…0ï¼Œ1å·è£…ç”²
             else if (Big_Fu_info[numbers[0]].Hit_LED_state &&
                      !Board_Order_info[numbers[1]].Board_Work)
             {
@@ -243,6 +246,7 @@ void EnergyGame_Step(void)
                 }
             }
 
+            //å¦‚æœ0å·è£…ç”²ç¬¬ä¸€æ¬¡æ¿€æ´»ä¹‹åï¼Œ1å·è£…ç”²ä¹Ÿè¢«æ¿€æ´»ï¼Œå‡»æ‰“ç»„è®¡æ•°+1ï¼Œè®¡æ—¶åˆ·æ–°,é‡æ–°éšæœºåˆ†é…0ï¼Œ1å·è£…ç”²
             if (game_state.number0_time_reset && game_state.number1_time_reset_)
             {
                 game_state.number1_time_reset = 0;
@@ -262,7 +266,7 @@ void EnergyGame_Step(void)
                 }
             }
             else if (game_state.number1_time_reset && game_state.number0_time_reset_)
-            {
+            { //å¦‚æœ1å·è£…ç”²ç¬¬ä¸€æ¬¡æ¿€æ´»ä¹‹åï¼Œ0å·è£…ç”²ä¹Ÿè¢«æ¿€æ´»ï¼Œå‡»æ‰“ç»„è®¡æ•°+1ï¼Œè®¡æ—¶åˆ·æ–°,é‡æ–°éšæœºåˆ†é…0ï¼Œ1å·è£…ç”²
                 game_state.number0_time_reset = 0;
                 game_state.one_group_finished = 0;
                 game_state.reflash_cnt++;
@@ -288,6 +292,8 @@ void EnergyGame_Step(void)
             }
             game_state.last_hit_group_cnt = game_state.hit_group_cnt;
         }
+
+        //è®¡ç®—å¤§ç¬¦å¹³å‡ç¯æ•°
         if (game_state.hit_group_cnt == 5)
         {
             for (int i = 0; i <= 4; i++)
@@ -298,10 +304,10 @@ void EnergyGame_Step(void)
         }
     }
 
-    //========================Ğ¡·ûÄ£Ê½===============================
+    //========================å°ç¬¦æ¨¡å¼===============================
     else if (game_state.is_small)
     {
-        if (Board_Order_info[1].mode == ENERGY_MODE_SINGLE_SCORE) //Èç¹ûÖ¸ÁîÊı×éÖĞµÄÄ£Ê½Îª4
+        if (Board_Order_info[1].mode == ENERGY_MODE_SINGLE_SCORE) //å¦‚æœæŒ‡ä»¤æ•°ç»„ä¸­çš„æ¨¡å¼ä¸º4
         {
             for (int i = 0; i <= 4; i++)
                 Board_Order_info[i].Board_Work = OFF;
@@ -312,7 +318,7 @@ void EnergyGame_Step(void)
         {
             if (game_state.timeout_enabled == 1 && game_state.advance_on_hit == 1)
             {
-                //Èç¹û0ºÅ×°¼×ÔÚ2.5sÄÚÃ»ÓĞ±»¼¤»î£¬²¢ÇÒ0ºÅ×°¼×µÄ×´Ì¬ÎªON£¬ÔòÖØÖÃ¼ÆÊ±£¬ÖØĞÂ¼ÆÊ±
+                //å¦‚æœ0å·è£…ç”²åœ¨2.5så†…æ²¡æœ‰è¢«æ¿€æ´»ï¼Œå¹¶ä¸”0å·è£…ç”²çš„çŠ¶æ€ä¸ºONï¼Œåˆ™é‡ç½®è®¡æ—¶ï¼Œé‡æ–°è®¡æ—¶
                 if (cnt_ms >= 2400 && Big_Fu_info[numbers[0]].Hit_LED_state == OFF &&
                     Board_Order_info[numbers[0]].Board_Work == ON)
                 {
@@ -346,11 +352,11 @@ void EnergyGame_Step(void)
             }
         }
 
-        //Èç¹û0ºÅ×°¼×ÔÚ2.5sÄÚ±»¼¤»î£¬²¢ÇÒ0ºÅ×°¼×µÄ×´Ì¬ÎªON£¬ÔòÖØÖÃ¼ÆÊ±£¬0ºÅ×°¼×µÄ×´Ì¬±äÎªOFF£¬¼ÆÊ±ÖØÖÃÎª0£¬»÷´ò×é¼ÆÊı+1
-        //Èç¹û1ºÅ×°¼×ÔÚ2.5sÄÚ±»¼¤»î£¬²¢ÇÒ1ºÅ×°¼×µÄ×´Ì¬ÎªON£¬ÔòÖØÖÃ¼ÆÊ±£¬1ºÅ×°¼×µÄ×´Ì¬±äÎªOFF£¬¼ÆÊ±ÖØÖÃÎª0£¬»÷´ò×é¼ÆÊı+1
-        //Èç¹û2ºÅ×°¼×ÔÚ2.5sÄÚ±»¼¤»î£¬²¢ÇÒ2ºÅ×°¼×µÄ×´Ì¬ÎªON£¬ÔòÖØÖÃ¼ÆÊ±£¬2ºÅ×°¼×µÄ×´Ì¬±äÎªOFF£¬¼ÆÊ±ÖØÖÃÎª0£¬»÷´ò×é¼ÆÊı+1
-        //Èç¹û3ºÅ×°¼×ÔÚ2.5sÄÚ±»¼¤»î£¬²¢ÇÒ3ºÅ×°¼×µÄ×´Ì¬ÎªON£¬ÔòÖØÖÃ¼ÆÊ±£¬3ºÅ×°¼×µÄ×´Ì¬±äÎªOFF£¬¼ÆÊ±ÖØÖÃÎª0£¬»÷´ò×é¼ÆÊı+1
-        //Èç¹û4ºÅ×°¼×ÔÚ2.5sÄÚ±»¼¤»î£¬²¢ÇÒ4ºÅ×°¼×µÄ×´Ì¬ÎªON£¬ÔòÖØÖÃ¼ÆÊ±£¬4ºÅ×°¼×µÄ×´Ì¬±äÎªOFF£¬¼ÆÊ±ÖØÖÃÎª0£¬»÷´ò×é¼ÆÊı+1
+        //å¦‚æœ0å·è£…ç”²åœ¨2.5så†…è¢«æ¿€æ´»ï¼Œå¹¶ä¸”0å·è£…ç”²çš„çŠ¶æ€ä¸ºONï¼Œåˆ™é‡ç½®è®¡æ—¶ï¼Œ0å·è£…ç”²çš„çŠ¶æ€å˜ä¸ºOFFï¼Œè®¡æ—¶é‡ç½®ä¸º0ï¼Œå‡»æ‰“ç»„è®¡æ•°+1
+        //å¦‚æœ1å·è£…ç”²åœ¨2.5så†…è¢«æ¿€æ´»ï¼Œå¹¶ä¸”1å·è£…ç”²çš„çŠ¶æ€ä¸ºONï¼Œåˆ™é‡ç½®è®¡æ—¶ï¼Œ1å·è£…ç”²çš„çŠ¶æ€å˜ä¸ºOFFï¼Œè®¡æ—¶é‡ç½®ä¸º0ï¼Œå‡»æ‰“ç»„è®¡æ•°+1
+        //å¦‚æœ2å·è£…ç”²åœ¨2.5så†…è¢«æ¿€æ´»ï¼Œå¹¶ä¸”2å·è£…ç”²çš„çŠ¶æ€ä¸ºONï¼Œåˆ™é‡ç½®è®¡æ—¶ï¼Œ2å·è£…ç”²çš„çŠ¶æ€å˜ä¸ºOFFï¼Œè®¡æ—¶é‡ç½®ä¸º0ï¼Œå‡»æ‰“ç»„è®¡æ•°+1
+        //å¦‚æœ3å·è£…ç”²åœ¨2.5så†…è¢«æ¿€æ´»ï¼Œå¹¶ä¸”3å·è£…ç”²çš„çŠ¶æ€ä¸ºONï¼Œåˆ™é‡ç½®è®¡æ—¶ï¼Œ3å·è£…ç”²çš„çŠ¶æ€å˜ä¸ºOFFï¼Œè®¡æ—¶é‡ç½®ä¸º0ï¼Œå‡»æ‰“ç»„è®¡æ•°+1
+        //å¦‚æœ4å·è£…ç”²åœ¨2.5så†…è¢«æ¿€æ´»ï¼Œå¹¶ä¸”4å·è£…ç”²çš„çŠ¶æ€ä¸ºONï¼Œåˆ™é‡ç½®è®¡æ—¶ï¼Œ4å·è£…ç”²çš„çŠ¶æ€å˜ä¸ºOFFï¼Œè®¡æ—¶é‡ç½®ä¸º0ï¼Œå‡»æ‰“ç»„è®¡æ•°+1
         if (game_state.advance_on_hit == 1 && Big_Fu_info[numbers[0]].Hit_LED_state == ON &&
             game_state.number0_time_reset == 0)
         {
@@ -399,7 +405,7 @@ void EnergyGame_Step(void)
         }
     }
 
-    // ÈÎÒ»Ò¶Æ¬ÉÏ±¨Îó»÷£¬¾ÍÇëÇó¸´Î»¡£
+    // ========è¯¯å‡»å¤„ç†===========ä»»ä¸€å¶ç‰‡ä¸ŠæŠ¥è¯¯å‡»ï¼Œå°±è¯·æ±‚å¤ä½ã€‚
     for (unsigned i = 0; i < ENERGY_BOARD_COUNT; ++i)
     {
         if (Big_Fu_info[i].hit_wrong)
@@ -409,13 +415,13 @@ void EnergyGame_Step(void)
         }
     }
 
-    //×éÊıºÍ»÷´òÊı´ïµ½5Ê±£¬ÇÒReset±êÖ¾Îª1£¬Ö´ĞĞ¸´Î»²Ù×÷
+    //ç»„æ•°å’Œå‡»æ‰“æ•°è¾¾åˆ°5æ—¶ï¼Œä¸”Resetæ ‡å¿—ä¸º1ï¼Œæ‰§è¡Œå¤ä½æ“ä½œ
     if ((game_state.hit_group_cnt >= 5 || game_state.hit_cnt >= 5) && game_state.Reset == 1)
     {
         ScoreDisplay_Reset();
     }
 
-    if (game_state.Reset) //ÖØÖÃ
+    if (game_state.Reset) //é‡ç½®
     {
         for (int i = 0; i <= 4; i++)
         {
@@ -438,7 +444,7 @@ void EnergyGame_Step(void)
         game_state.last_hit_group_cnt = 0;
         game_state.successed_time = 0;
         display_state.last_ring = 0;
-        game_state.reflash_cntt++; //here ×ÔÔö¼ÆÊı
+        game_state.reflash_cntt++; //here è‡ªå¢è®¡æ•°
 
         //WS_ShowNum_TimeRing(0,0,NUM_RED,NUM_GREEN,NUM_BLUE);
         for (int i = 0; i <= 4; i++)
@@ -455,6 +461,4 @@ void EnergyGame_Step(void)
             }
         }
     }
-
-    //=======================Ò£¿ØÆ÷¿ØÖÆÆôÍ£ºÍ´óĞ¡·ûÇĞ»»=========================
 }

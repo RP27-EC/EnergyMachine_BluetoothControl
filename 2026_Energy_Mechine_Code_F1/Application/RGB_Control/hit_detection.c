@@ -1,6 +1,6 @@
-/**
+ï»¿/**
  * @file hit_detection.c
- * @brief »÷´òÓëÎó»÷ÅĞ¶¨£¬Î¬»¤ÊÍ·ÅºóÖØĞÂÔÊĞí»÷´òµÄË½ÓĞ×´Ì¬¡£
+ * @brief å‡»æ‰“ä¸è¯¯å‡»åˆ¤å®šï¼Œç»´æŠ¤é‡Šæ”¾åé‡æ–°å…è®¸å‡»æ‰“çš„ç§æœ‰çŠ¶æ€ã€‚
  */
 #include "hit_detection.h"
 #include "RGB_Control.h"
@@ -8,81 +8,98 @@
 
 static HitDetectionState hit_state;
 Rings_Key_record_t Rings_Key_record;
-/* ÓÉÍ¨ĞÅÈÎÎñµ÷ÓÃ£ºÊÍ·Å¼ì²é ¡ú ¸üĞÂ²ÉÑù ¡ú ÅĞ¶¨»÷´ò/Îó»÷£¬¸üĞÂ·´À¡ºÍ»·¼ÇÂ¼¡£ */
+
+/* ç”±é€šä¿¡ä»»åŠ¡è°ƒç”¨ï¼šé‡Šæ”¾æ£€æŸ¥ â†’ æ›´æ–°é‡‡æ · â†’ åˆ¤å®šå‡»æ‰“/è¯¯å‡»ï¼Œæ›´æ–°åé¦ˆå’Œç¯è®°å½•ã€‚ */
 void Target_Data_Handle(void)
 {
-    //===================µ¯ÍèÏÈËÉ¿ªsensorÒ»»á£¬ÔÙËãÏÂÒ»´Î»÷´ò==========================
+    //===================é‡Šæ”¾æ£€æŸ¥ç¡®å®šæ˜¯å¦å…è®¸å‡»æ‰“armed=1==========================
     uint8_t now_work = Board_Order_info[BOARD_NUMBER].Board_Work;
+
+    //æ£€æµ‹çš„æ˜¯ F4 åˆšæŠŠå¶ç‰‡ä»åœç”¨åˆ‡åˆ°å·¥ä½œï¼Œå³ Board_Work ä» 0 å˜ 1ï¼Œè®¾ armed = 0ï¼Œæš‚æ—¶ä¸æ¥æ”¶æ–°å‡»æ‰“
     if (now_work && !hit_state.last_work)
     {
         hit_state.armed = 0;
         hit_state.release_cnt = 0;
     }
+
+    //æ­¤å¤„é‡‡æ ·ç”¨äºé‡Šæ”¾æ£€æŸ¥ï¼Œåç»­è¿˜ä¼šé‡æ–°é‡‡æ ·ç”¨äºå‡»æ‰“åˆ¤å®š
     uint8_t hit_level = (Rings_Key.one_ring >= pressure) || (Rings_Key.two_ring >= pressure) ||
                         (Rings_Key.three_ring >= pressure) || (Rings_Key.four_ring >= pressure) ||
                         (Rings_Key.five_ring >= pressure) || (Rings_Key.six_ring >= pressure) ||
                         (Rings_Key.seven_ring >= pressure) || (Rings_Key.eight_ring >= pressure) ||
                         (Rings_Key.nine_ring >= pressure) || (Rings_Key.ten_ring >= pressure);
 
+    //æœ‰å·¥ä½œä½†ä¸å…è®¸å‡»æ‰“
     if (now_work && !hit_state.armed)
     {
-        if (!hit_level)
+        if (!hit_level) // =0 æœŸé—´æ²¡æœ‰å‹åŠ›è§¦å‘
         {
-            if (++hit_state.release_cnt >= 40)
-            { // Á¬Ğø 40 ´Î¼ì²éÎ´´¥·¢Ñ¹Á¦ºóÔÊĞíĞÂ»÷´ò£»°´´¦ÀíÂÖÊı¼Æ£¬²»µÈÍ¬¹Ì¶¨Ê±³¤
-                hit_state.armed = 1; //ÔÊĞí½ÓÊÜĞÂ»÷´ò
+            if (++hit_state.release_cnt >= 40) //è®¡æ•°ç”¨å¤„åœ¨è¿™
+            {                                  // è¿ç»­ 40 æ¬¡æ£€æŸ¥æœªè§¦å‘å‹åŠ›åå…è®¸æ–°å‡»æ‰“
+                hit_state.armed = 1;           //å…è®¸æ¥å—æ–°å‡»æ‰“
             }
         }
-        else
-        {                              // ÆÚ¼äÓÖ³öÏÖÑ¹Á¦´¥·¢
-            hit_state.release_cnt = 0; // ÈÔÔÚÕğ¶¯/°´Ñ¹£¬¼ÌĞøµÈ´ıÊÍ·Å
+        else // æœŸé—´åˆå‡ºç°å‹åŠ›è§¦å‘
+        {
+            hit_state.release_cnt = 0; // ä»åœ¨éœ‡åŠ¨/æŒ‰å‹ï¼Œç»§ç»­ç­‰å¾…é‡Šæ”¾ï¼Œè®¡æ•°æ¡ä»¶é‡æ–°è¿›å…¥åˆ¤æ–­
         }
     }
 
-    //===================¶ÁÈ¡Ã¿»·Êı¾İ==========================
+    //===================è¯»å–æ¯ç¯æ•°æ®==========================
 
-    // ÊÍ·Å¼ì²éÑØÓÃÉÏÒ»ÂÖ²ÉÑù£»´Ë´¦²Å¶ÁÈ¡±¾ÂÖÊı¾İ£¬±£³ÖÔ­´¦ÀíË³Ğò¡£
+    // æ›´æ–°åç¯è¯»æ•°
     TargetSensor_Update();
 
+    //é‡‡æ ·ï¼Œç”¨äºå‡»æ‰“åˆ¤å®š
     hit_level = (Rings_Key.one_ring >= pressure) || (Rings_Key.two_ring >= pressure) ||
                 (Rings_Key.three_ring >= pressure) || (Rings_Key.four_ring >= pressure) ||
                 (Rings_Key.five_ring >= pressure) || (Rings_Key.six_ring >= pressure) ||
                 (Rings_Key.seven_ring >= pressure) || (Rings_Key.eight_ring >= pressure) ||
                 (Rings_Key.nine_ring >= pressure) || (Rings_Key.ten_ring >= pressure);
 
-    //=======================Ä£Ê½Ñ¡Ôñ=========================
+    //=====================åˆ†æ”¯åˆ¤å®šå‡»æ‰“/è¯¯å‡»===========================
+    //=====================ä¸»æ”¯æ›´æ–°åé¦ˆå’Œç¯è®°å½•
 
-    //¼ÇÂ¼ÓĞĞ§»÷´òµÄ»·Êı£¬´¦ÀíÏàÁÚ»·¼ÇÂ¼³åÍ»£¬»òÕß½«±¾´Î´¥·¢±ê¼ÇÎªÎó»÷
+    //è®°å½•æœ‰æ•ˆå‡»æ‰“çš„ç¯æ•°ï¼Œå¤„ç†ç›¸é‚»ç¯è®°å½•å†²çªï¼Œæˆ–è€…å°†æœ¬æ¬¡è§¦å‘æ ‡è®°ä¸ºè¯¯å‡»
 
+    //å‰ä¸¤è€…ï¼šBOARD_NUMBERå¯¹åº”å¶ç‰‡å·²å¯ç”¨now_work=1ï¼Œä¸”`armed = 1`
     if ((now_work && hit_state.armed && Big_Fu_info[BOARD_NUMBER].Hit_LED_state == NO) ||
         Device_mode == MODE_TARGET_TEST)
-    { //ÔÊĞíÕı³£¼ÇÂ¼»÷´ò£¬»òÕß´¦ÓÚ´«¸ĞÆ÷²âÊÔÄ£Ê½
+    { //å…è®¸æ­£å¸¸è®°å½•å‡»æ‰“ï¼Œæˆ–è€…å¤„äºä¼ æ„Ÿå™¨æµ‹è¯•æ¨¡å¼
+        //åœ¨å·¥ä½œ + armed + è¿˜æ²¡å‘½ä¸­è¿‡ + æœ‰è¯»æ•°
+
         if (hit_level)
         {
 
             hit_state.Target_hit_cnt = 1;
-            if (Device_mode == MODE_NORMAL) //µ±Ç°ÎªÕı³£Ä£Ê½3
+
+            //=================å½“å‰ä¸ºæ­£å¸¸æ¨¡å¼3==================
+            if (Device_mode == MODE_NORMAL)
             {
-                Big_Fu_info[BOARD_NUMBER].Hit_LED_state =
-                    YES; //±ê¼Ç±¾°åÒÑ¾­ÃüÖĞ£¬¹©µÆĞ§ºÍF4·´À¡Ê¹ÓÃ
+                //æ ‡è®°æœ¬æ¿å·²ç»å‘½ä¸­ï¼Œä¾›ç¯æ•ˆå’ŒF4åé¦ˆä½¿ç”¨
+                Big_Fu_info[BOARD_NUMBER].Hit_LED_state = YES;
                 WS_CloseAll_Circle();
                 hit_state.armed = 0;
                 hit_state.release_cnt = 0;
             }
             else if (Device_mode == 4)
             {
-                // µ¥µãÑµÁ·£º²»ËøËÀµÆĞ§£¨Ô²»·ÓÉĞÂº¯Êı¿ØÖÆ£©£¬µ«Òª¡°ÖØĞÂÉÏ±£ÏÕ¡±
-                // ÕâÑù±ØĞëËÉÊÖ/Ñ¹Á¦»ØÂäºó²ÅÄÜÔÙ´Î´¥·¢ÏÂÒ»´ÎÃüÖĞ
+                //=================å•ç‚¹è®­ç»ƒæ¨¡å¼4==================
+                //ã€Œå°ç¬¦ï¼‹å·¦æ‹¨æ†ä¸‹æ¡£ã€ï¼šå›ºå®šåŒä¸€å—å¶ç‰‡åå¤æ‰“ï¼ŒF4 æ•°ç ç¯æ˜¾ç¤ºæœ€è¿‘ä¸€æ¬¡å—å‡»ç¯æ•°
+
+                //å•ç‚¹è®­ç»ƒæ‰“ä¸­åï¼Œå¶ç‰‡ç»§ç»­æ˜¾ç¤ºç„å‡†å›¾æ¡ˆï¼Œåªæš‚åœæ¥å—ä¸‹ä¸€æ¬¡å‡»æ‰“ï¼Œç­‰ä¼ æ„Ÿå™¨æ¾å¼€åå†ç»§ç»­
                 hit_state.armed = 0;
                 hit_state.release_cnt = 0;
 
-                /*µ«ÕâÀïÃ»ÓĞ£º
-Hit_LED_state = YES;
-WS_CloseAll_Circle();
-Òò´ËËü²»»áÔÚÕâÀï½øÈëÕı³£Ä£Ê½ÄÇÖÖ¹Ì¶¨ÃüÖĞ×´Ì¬¡£*/
+                /*åŒºåˆ«è¿™ä¸ªæ¨¡å¼4è¿™é‡Œæ²¡æœ‰ï¼š
+                Hit_LED_state = YES;     //æŠŠå¶ç‰‡æ ‡è®°ä¸ºå·²å‘½ä¸­ã€‚åé¢çš„å‡»æ‰“é€»è¾‘çœ‹åˆ°è¿™ä¸ªæ ‡å¿—ï¼Œå°±ä¸ä¼šå†èµ°é¦–æ¬¡å‘½ä¸­çš„åˆ†æ”¯
+                WS_CloseAll_Circle();    //æ¸…ç©ºåœ†ç¯çš„ç¯å…‰ç¼“å†²ï¼Œéšåç”±ç¯æ•ˆé€»è¾‘æ˜¾ç¤ºå‘½ä¸­æ•ˆæœ
+                å› æ­¤å®ƒä¸ä¼šåœ¨è¿™é‡Œè¿›å…¥æ­£å¸¸æ¨¡å¼é‚£ç§å›ºå®šå‘½ä¸­çŠ¶æ€*/
             }
         }
 
+        //=================è®°å½•å‡»æ‰“ç¯æ•°==================
+        //æŒ‰ç¯å·é¡ºåºåˆ¤æ–­ï¼Œå…ˆè§¦å‘çš„ç¯å·å°ï¼Œä¼˜å…ˆè®°å½•ã€‚æ¯è½®åªè®°å½•ä¸€æ¬¡å‡»æ‰“ç¯æ•°
         if (Rings_Key.one_ring >= pressure)
         {
             Rings_Key_record.one_ring_record = 1;
@@ -134,14 +151,15 @@ WS_CloseAll_Circle();
             Big_Fu_info[BOARD_NUMBER].Ring_number = 10;
         }
 
+        //==============æ­£å¸¸æ¨¡å¼ä¸‹=============çš„ç›¸é‚»ç¯è®°å½•å†²çªæ¶ˆé™¤==================
         if (Device_mode == MODE_NORMAL)
-        { //½öÕı³£Ä£Ê½Ö´ĞĞ ÏàÁÚ»·¼ÇÂ¼ £¨1ºÍ2  2ºÍ3.¡£¡££©Ïû³ı
+        { //ä»…æ­£å¸¸æ¨¡å¼æ‰§è¡Œ ç›¸é‚»ç¯è®°å½• ï¼ˆ1å’Œ2  2å’Œ3.ã€‚ã€‚ï¼‰æ¶ˆé™¤
 
             if (Rings_Key_record.one_ring_record && Rings_Key_record.two_ring_record)
-            { //µÚ1»·ÓëµÚ2»·µÄ¼ÇÂ¼ÊÇ·ñÍ¬Ê±Îª1
+            { //ç¬¬1ç¯ä¸ç¬¬2ç¯çš„è®°å½•æ˜¯å¦åŒæ—¶ä¸º1
 
                 if (Rings_Key.one_ring >= Rings_Key.two_ring)
-                { //Ö»¿´½ÏĞ¡»·
+                { //åªçœ‹è¾ƒå°ç¯
                     Rings_Key_record.two_ring_record = 0;
                 }
                 else
@@ -241,7 +259,9 @@ WS_CloseAll_Circle();
     }
     else if (now_work && hit_state.armed && Big_Fu_info[BOARD_NUMBER].Hit_LED_state == YES &&
              hit_level)
-    { //=============ÒÑ¾­ÃüÖĞ£¬ÓÖÔÙ´Î»÷´ò Îó»÷===============
+    { //åœ¨å·¥ä½œ + armed + å·²ç»å‘½ä¸­è¿‡(YES) + æœ‰è¯»æ•°
+        //==========å·²ç»å‘½ä¸­Hit_LED_state==YESï¼Œåˆå†æ¬¡å‡»æ‰“hit_level==1 -----è®¾ç½®ä½hit_wrong-è¯¯å‡»===============
+        //BOARD_NUMBERå°±æ˜¯é…ç½®é‚£è¾¹ä½ ä¼šä¿®æ”¹çš„æ•°ç»„ç¼–å·ï¼Œå¯¹åº”å“ªä¸€ä¸ªç¬¦å¶
         Big_Fu_info[BOARD_NUMBER].hit_wrong = 1;
         Big_Fu_info[BOARD_NUMBER].Hit_LED_state = 0;
         Big_Fu_info[BOARD_NUMBER].Single_Hit_State = 0;
@@ -251,23 +271,25 @@ WS_CloseAll_Circle();
         hit_state.release_cnt = 0;
     }
     else if (Big_Fu_info[BOARD_NUMBER].Hit_LED_state == NO)
-    { //Î´ÃüÖĞÇÒÃ»ÓĞ½øÈëÇ°Ãæ·ÖÖ§£¬¼ì²é¼ÆÊıÓëÑ¹Á¦ ¡ú ¿ÉÄÜÎó»÷
+    { //BOARD_NUMBERå¯¹åº”å¶ç‰‡å¶ç‰‡ä¸åœ¨å·¥ä½œ / æœªå‘½ä¸­çŠ¶æ€ + æœ‰è¯»æ•°ï¼Œ    æ£€æŸ¥è®¡æ•°ä¸å‹åŠ› â†’ å¯èƒ½è¯¯å‡»
 
-        //ÖØ¸´»÷´ò¼ì²â¼ä¸ô
+        //å¯¹åº”å®é™…æƒ…å†µï¼šå°ç¬¦ç‚¹äº® Bï¼Œä½ æ‰“åˆ°äº†è¿™ä¸€è½®æ²¡è¢«é€‰ä¸­çš„ A
+
+        //é‡å¤å‡»æ‰“æ£€æµ‹é—´éš”ï¼Œè°ƒç”¨è¯¥å‡½æ•°Target_Data_Handleå¤„çº¦ 400msï¼ˆ200 è½® Ã— 2ms/è½®ï¼‰
         if (hit_state.Target_hit_cnt >= 200)
         {
-
             if (Rings_Key.one_ring >= pressure || Rings_Key.two_ring >= pressure ||
                 Rings_Key.three_ring >= pressure || Rings_Key.four_ring >= pressure ||
                 Rings_Key.five_ring >= pressure || Rings_Key.six_ring >= pressure ||
                 Rings_Key.seven_ring >= pressure || Rings_Key.eight_ring >= pressure ||
                 Rings_Key.nine_ring >= pressure || Rings_Key.ten_ring >= pressure)
             {
+                //F4 æ”¶åˆ°åé‡ç½®è¿™ä¸€è½®å°ç¬¦æµç¨‹ï¼Œå†æ‰“ä¹±é¡ºåºé‡æ–°é€‰é¶
                 Big_Fu_info[BOARD_NUMBER].hit_wrong = 1;
                 hit_state.Target_hit_cnt = 0;
             }
         }
     }
     hit_state.last_work = now_work;
-    hit_state.Target_hit_cnt++; //±£´æ±¾ÂÖ×´Ì¬£¬¼ÆÊı¼Ó1
+    hit_state.Target_hit_cnt++; //ä¿å­˜æœ¬è½®çŠ¶æ€ï¼Œè®¡æ•°åŠ 1
 }

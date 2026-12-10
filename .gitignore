@@ -34,3 +34,12 @@ Thumbs.db
 # Python verification cache
 __pycache__/
 *.pyc
+
+# 本机构建备份、调试日志和 MemRW3 设置
+/.ble-local/
+JLinkLog.txt
+/2026_Energy_Mechine_Code_C/MemRW3_F4_Motor_PID.json
+
+# 本地验证脚本和测试
+/tests/
+/tools/

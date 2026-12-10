@@ -1,4 +1,4 @@
-/**
+ï»¿/**
  * @file        can_potocal.c
  * @author      RobotPilots@2022
  * @Version     V1.0
@@ -13,9 +13,9 @@
 uint8_t Can_Board_Order_data[8];
 extern Board_Order_info_t Board_Order_info[5];
 static uint8_t last_ring_mode = 0xFF;
-/*************** ĞÅÏ¢½ÓÊÕ´¦Àí ***************/
+/*************** ä¿¡æ¯æ¥æ”¶å¤„ç† ***************/
 /**
- *	@brief	CAN1 ½ÓÊÕÊı¾İ Êı¾İ´¦Àí
+ *	@brief	CAN1 æ¥æ”¶æ•°æ® æ•°æ®å¤„ç†
  */
 
 void CAN1_rxDataHandler(uint32_t canId, uint8_t *rxBuf)
@@ -23,23 +23,23 @@ void CAN1_rxDataHandler(uint32_t canId, uint8_t *rxBuf)
     BOARD_CAN1_RX(canId, rxBuf);
 }
 /**
- *	@brief	CAN2 ½ÓÊÕÊı¾İ
+ *	@brief	CAN2 æ¥æ”¶æ•°æ®
  */
 void CAN2_rxDataHandler(uint32_t canId, uint8_t *rxBuf)
 {
 
     MOTOR_CAN2_RX(canId, rxBuf);
 }
-/************** ĞÅÏ¢·¢ËÍ´¦Àí ***************/
+/************** ä¿¡æ¯å‘é€å¤„ç† ***************/
 /**
- *	@brief	CAN1 ·¢ËÍÊı¾İ Êı¾İ´¦Àí
+ *	@brief	CAN1 å‘é€æ•°æ® æ•°æ®å¤„ç†
  */
 uint16_t i = 0;
 void Board_Info_Tx(void)
 {
 
     i++;
-    // ±£ÁôÏÈ×ÔÔöÔÙÈ¡Ä££ºÊ×´Î·¢Ë÷Òı 1£¬´ïµ½ 30000 ºóÔÙ°´Ô­¹æÔòÇåÁã¡£
+    // ä¿ç•™å…ˆè‡ªå¢å†å–æ¨¡ï¼šé¦–æ¬¡å‘ç´¢å¼• 1ï¼Œè¾¾åˆ° 30000 åå†æŒ‰åŸè§„åˆ™æ¸…é›¶ã€‚
     unsigned index = i % ENERGY_BOARD_COUNT;
     Energy_EncodeOrder(Can_Board_Order_data, &Board_Order_info[index]);
     Board_Tx(&hcan1, Energy_OrderId(index), Can_Board_Order_data, ENERGY_ORDER_SIZE);
@@ -50,6 +50,7 @@ void Board_Info_Tx(void)
     }
 }
 
+//F4å‘é€ç¯æ¨¡å¼ï¼Œå­˜åœ¨data[0]ï¼Œå…¶ä»–ä½ä¸º0ï¼Œå‘é€é•¿åº¦ä¸º8å­—èŠ‚ï¼Œæ³¨æ„æ­¤å¤„å•ç‹¬ä¸€æ¡æŠ¥æ–‡é‡Œé¢åªæœ‰data0æœ‰å€¼æ˜¯ç¯æ¨¡å¼
 void Ring_mode_Tx(uint8_t ring_mode)
 {
     if (ring_mode == last_ring_mode)

@@ -1,4 +1,4 @@
-/**
+ï»¿/**
  * @file        drv_haltick.c
  * @author      RobotPilots@2020
  * @Version     V1.0
@@ -6,16 +6,16 @@
  * @brief       Haltick driver
  * @update
  *              v1.1(10-October-2021)
- *                  1.Í¨¹ýÖØÐ´HAL_IncTick()£¬½«ÐèÒªÖ÷¶¯µ÷ÓÃmicros()²Å¸üÐÂ
- *                    HalTickÊýÖµÐÞ¸Ä³ÉÔÚÖÐ¶ÏÀïÃæ×Ô¶¯¸üÐÂ(´Î/1ms)£¬¶ømicros()
- *                    ÔòÄÜÔÚµ÷ÓÃÊ±¾«È·¼ÆËãµ±Ç°Ê±¼ä(us)¡£
+ *                  1.é€šè¿‡é‡å†™HAL_IncTick()ï¼Œå°†éœ€è¦ä¸»åŠ¨è°ƒç”¨micros()æ‰æ›´æ–°
+ *                    HalTickæ•°å€¼ä¿®æ”¹æˆåœ¨ä¸­æ–­é‡Œé¢è‡ªåŠ¨æ›´æ–°(æ¬¡/1ms)ï¼Œè€Œmicros()
+ *                    åˆ™èƒ½åœ¨è°ƒç”¨æ—¶ç²¾ç¡®è®¡ç®—å½“å‰æ—¶é—´(us)ã€‚
  */
 
 /**
  * @HalTick TimeBase(TIM2)
- *      Ñ¡ÓÃTIM2×÷ÎªHalÊ±»ùµÄÔ´
- *      ÆµÂÊ:1MHz => 1Tick = 1us
- *      ÖÜÆÚ:1ms
+ *      é€‰ç”¨TIM2ä½œä¸ºHalæ—¶åŸºçš„æº
+ *      é¢‘çŽ‡:1MHz => 1Tick = 1us
+ *      å‘¨æœŸ:1ms
  */
 /* Includes ------------------------------------------------------------------*/
 #include "haltick_drv.h"
@@ -25,34 +25,34 @@
 /* Private typedef -----------------------------------------------------------*/
 /* Private variables ---------------------------------------------------------*/
 /* Exported variables --------------------------------------------------------*/
-// HalÊ±¼ä»ù×¼(us)
+// Halæ—¶é—´åŸºå‡†(us)
 volatile uint32_t HalTick = 0;
-// Hal¿âÈ«¾ÖÊ±¼ä±äÁ¿(Ä¬ÈÏ1ms¸üÐÂÒ»´Î)
+// Halåº“å…¨å±€æ—¶é—´å˜é‡(é»˜è®¤1msæ›´æ–°ä¸€æ¬¡)
 extern __IO uint32_t uwTick;
 extern HAL_TickFreqTypeDef uwTickFreq;
 /* Private functions ---------------------------------------------------------*/
 /* Exported functions --------------------------------------------------------*/
 /**
  *  @brief 
- *      ÖØÐ´stm32f4xx_hal.cÖÐµÄHAL_IncTickº¯Êý
+ *      é‡å†™stm32f4xx_hal.cä¸­çš„HAL_IncTickå‡½æ•°
  *  @note  
- *      Ê¹ÓÃcubemxÉú³ÉFREERTOSºó»á½¨Òé½«SYSµÄÊ±»ùÇÐ»»³É³ýSysTickÖ®ÍâµÄ¶¨Ê±Æ÷
- *	    ´Ó¶øÏµÍ³»á´æÔÚÁ½Ì×Ê±»ù£¬¢ÙÓÃÓÚRTOSµÄSysTick ¢ÚÓÃÓÚHALµÄHalTick
- *	    SysTick Ê¹ÓÃcortex-m4ÄÚºËµÄSysTick (SysTick->VAL»áÔÚÆô¶¯ÈÎÎñµ÷¶ÈÆ÷Ö®ºó²Å¸üÐÂ)
- *	    HalTick ÔÚ±¾¹¤³ÌÀïÃæÊ¹ÓÃTIM2 (TIM2->CNT¿ÉÌá¹©Î¢Ãî¼¶ÑÓÊ±)
- *	    # delay_us ºÍ delay_ms ²»»áÒýÆðÈÎÎñµ÷¶È(×èÈûÐÍ)
+ *      ä½¿ç”¨cubemxç”ŸæˆFREERTOSåŽä¼šå»ºè®®å°†SYSçš„æ—¶åŸºåˆ‡æ¢æˆé™¤SysTickä¹‹å¤–çš„å®šæ—¶å™¨
+ *	    ä»Žè€Œç³»ç»Ÿä¼šå­˜åœ¨ä¸¤å¥—æ—¶åŸºï¼Œâ‘ ç”¨äºŽRTOSçš„SysTick â‘¡ç”¨äºŽHALçš„HalTick
+ *	    SysTick ä½¿ç”¨cortex-m4å†…æ ¸çš„SysTick (SysTick->VALä¼šåœ¨å¯åŠ¨ä»»åŠ¡è°ƒåº¦å™¨ä¹‹åŽæ‰æ›´æ–°)
+ *	    HalTick åœ¨æœ¬å·¥ç¨‹é‡Œé¢ä½¿ç”¨TIM2 (TIM2->CNTå¯æä¾›å¾®å¦™çº§å»¶æ—¶)
+ *	    # delay_us å’Œ delay_ms ä¸ä¼šå¼•èµ·ä»»åŠ¡è°ƒåº¦(é˜»å¡žåž‹)
  */
 void HAL_IncTick(void)
 {
-    // ¸üÐÂHal¿âÈ«¾ÖÊ±¼ä±äÁ¿(ms)
+    // æ›´æ–°Halåº“å…¨å±€æ—¶é—´å˜é‡(ms)
     uwTick += uwTickFreq;
-    // ¸üÐÂµ±Ç°µÄHalÊ±¼ä»ù×¼(us)
+    // æ›´æ–°å½“å‰çš„Halæ—¶é—´åŸºå‡†(us)
     HalTick = uwTick * 1000 + TIM2->CNT;
 }
 
 uint32_t micros(void)
 {
-    // ¸üÐÂµ±Ç°µÄHalÊ±¼ä»ù×¼(us)
+    // æ›´æ–°å½“å‰çš„Halæ—¶é—´åŸºå‡†(us)
     HalTick = uwTick * 1000 + TIM2->CNT;
     return HalTick;
 }

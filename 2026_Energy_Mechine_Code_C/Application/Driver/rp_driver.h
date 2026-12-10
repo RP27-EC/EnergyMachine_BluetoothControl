@@ -1,11 +1,11 @@
-#ifndef __RP_DRIVER_H
+ï»¿#ifndef __RP_DRIVER_H
 #define __RP_DRIVER_H
 
 #include "stm32f4xx_hal.h"
 
-/* Çý¶¯²ã --------------------------------------------------------------------*/
+/* é©±åŠ¨å±‚ --------------------------------------------------------------------*/
 /**
- *	@brief	Çý¶¯ÀàÐÍ
+ *	@brief	é©±åŠ¨ç±»åž‹
  *	@class	driver
  */
 typedef enum drv_type
@@ -22,7 +22,7 @@ typedef enum drv_type
 } drv_type_t;
 
 /**
- *	@brief	iicÇý¶¯
+ *	@brief	iicé©±åŠ¨
  *	@class	driver
  */
 typedef struct drv_iic
@@ -31,7 +31,7 @@ typedef struct drv_iic
 } drv_iic_t;
 
 /**
- *	@brief	canÇý¶¯
+ *	@brief	cané©±åŠ¨
  *	@class	driver
  */
 typedef struct drv_can
@@ -44,7 +44,7 @@ typedef struct drv_can
 } drv_can_t;
 
 /**
- *	@brief	pwmÇý¶¯
+ *	@brief	pwmé©±åŠ¨
  *	@class	driver
  */
 typedef struct drv_pwm
@@ -54,7 +54,7 @@ typedef struct drv_pwm
 } drv_pwm_t;
 
 /**
- *	@brief	uartÇý¶¯
+ *	@brief	uarté©±åŠ¨
  *	@class	driver
  */
 typedef struct drv_uart

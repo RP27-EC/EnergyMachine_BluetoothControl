@@ -1,22 +1,22 @@
-/**
+ï»¿/**
  * @file RGB_Control.c
- * @brief Õı³£±ÈÈüµÆĞ§ÓëÄ£Ê½·Ö·¢£¬·Ö·¢ºóÍ³Ò»×°ÔØµÆÇøÊı¾İ¡£
+ * @brief æ­£å¸¸æ¯”èµ›ç¯æ•ˆä¸æ¨¡å¼åˆ†å‘ï¼Œåˆ†å‘åç»Ÿä¸€è£…è½½ç¯åŒºæ•°æ®ã€‚
  */
 #include "RGB_Control.h"
 #include "hit_detection.h"
 #include "rgb_modes.h"
 #include "Config.h"
 
-//ÉÕÂ¼°æ±¾
+//çƒ§å½•ç‰ˆæœ¬
 uint8_t board_number = BOARD_NUMBER;
 uint8_t reflash_cnt;
 Dafu_color_set_t Dafu_color_set;
 
 uint8_t Device_mode;
 uint8_t Finish_flag;
-//´«¸ĞÆ÷»÷´ò¼ì²âÑ¹Á¦ãĞÖµ
+//ä¼ æ„Ÿå™¨å‡»æ‰“æ£€æµ‹å‹åŠ›é˜ˆå€¼
 
-//==================¹Ø±Õ¸÷µÆÇø²¢Çå³ıÃüÖĞ¼ÇÂ¼¡¢»·ÊıºÍÎó»÷µÈ×´Ì¬¡£================
+//==================å…³é—­å„ç¯åŒºå¹¶æ¸…é™¤å‘½ä¸­è®°å½•ã€ç¯æ•°å’Œè¯¯å‡»ç­‰çŠ¶æ€ã€‚================
 void RGB_Disable(void)
 {
     WS_CloseAll_FRAME_UP();
@@ -41,19 +41,19 @@ void RGB_Disable(void)
     Finish_flag = 0;
 }
 
-// Õı³£µÆĞ§»º´æ£»²ÉÑù¡¢»÷´òºÍÑµÁ·×´Ì¬ÒÑËæ´úÂëÇ¨Èë¸÷×ÔÄ£¿é¡£
-uint8_t all_rgb_clear = 0;         //Ä³Ğ©×´Ì¬ÏÂÊÇ·ñÒÑ¾­Çå¹ı¾ÉÍ¼°¸
-uint8_t last_big_group_number = 0; //ÉÏÒ»´Î¼ÇÂ¼µÄ×é½×¶Î
+// æ­£å¸¸ç¯æ•ˆç¼“å­˜ï¼›é‡‡æ ·ã€å‡»æ‰“å’Œè®­ç»ƒçŠ¶æ€å·²éšä»£ç è¿å…¥å„è‡ªæ¨¡å—ã€‚
+uint8_t all_rgb_clear = 0;         //æŸäº›çŠ¶æ€ä¸‹æ˜¯å¦å·²ç»æ¸…è¿‡æ—§å›¾æ¡ˆ
+uint8_t last_big_group_number = 0; //ä¸Šä¸€æ¬¡è®°å½•çš„ç»„é˜¶æ®µ
 
-//=======================ÊµÏÖÕı³£´óĞ¡·ûµÄ´ı»÷´ò¡¢ÃüÖĞ¡¢×é½ø¶È¡¢³É¼¨¼°Îó»÷ÇåµÆĞ§¹û========================
+//=======================å®ç°æ­£å¸¸å¤§å°ç¬¦çš„å¾…å‡»æ‰“ã€å‘½ä¸­ã€ç»„è¿›åº¦ã€æˆç»©åŠè¯¯å‡»æ¸…ç¯æ•ˆæœ========================
 
 void DAFU_RGB_Control(void)
 {
-    /* ÑÕÉ«ÊµÊ±¸üĞÂ*/
+    /* é¢œè‰²å®æ—¶æ›´æ–°*/
     Big_Fu_info[BOARD_NUMBER].Color = Board_Order_info[BOARD_NUMBER].Set_Color;
 
-    //============Îó»÷´¦Àí==========================
-    if (Big_Fu_info[BOARD_NUMBER].hit_wrong) //´òµ½ÁËÃ»ÁÁµÄµØ·½
+    //============è¯¯å‡»å¤„ç†==========================
+    if (Big_Fu_info[BOARD_NUMBER].hit_wrong) //æ‰“åˆ°äº†æ²¡äº®çš„åœ°æ–¹
     {
         WS_WriteAll_RGB_Frame(0, 0, 0);
         WS_WriteAll_RGB_Rect(0, 0, 0);
@@ -62,10 +62,10 @@ void DAFU_RGB_Control(void)
         Big_Fu_info[BOARD_NUMBER].Hit_LED_state = 0;
         Big_Fu_info[BOARD_NUMBER].Single_Hit_State = 0;
         Big_Fu_info[BOARD_NUMBER].Ring_number = 0;
-        return; //Ö±½Ó·µ»Ø£¬±ÜÃâºóĞøµÄ»÷´òÏÔÊ¾
+        return; //ç›´æ¥è¿”å›ï¼Œé¿å…åç»­çš„å‡»æ‰“æ˜¾ç¤º
     }
 
-    if (Board_Order_info[BOARD_NUMBER].Board_Work == 0) //±¾°å²»¹¤×÷Ê±
+    if (Board_Order_info[BOARD_NUMBER].Board_Work == 0) //æœ¬æ¿ä¸å·¥ä½œæ—¶
     {
         if (Board_Order_info[BOARD_NUMBER].Big_group_number != last_big_group_number)
         {
@@ -128,8 +128,7 @@ void DAFU_RGB_Control(void)
         Big_Fu_info[BOARD_NUMBER].Ring_number = 0;
     }
 
-    /*Ä£Ê½*/
-    //Ñ¡ÔñRGBÖµ
+    //é€‰æ‹©RGBå€¼
     if (Big_Fu_info[BOARD_NUMBER].Color == BLUE)
     {
         Dafu_color_set.red = 0;
@@ -148,16 +147,14 @@ void DAFU_RGB_Control(void)
         Dafu_color_set.circle_blue = 0;
     }
 
-    /*Ä£Ê½*/
-
-    /*´ı»÷´òÏÔÊ¾*/
+    /*å¾…å‡»æ‰“æ˜¾ç¤º*/
     if (Big_Fu_info[BOARD_NUMBER].Hit_LED_state == NO &&
         Big_Fu_info[BOARD_NUMBER].Single_Hit_State == 0 &&
         Board_Order_info[BOARD_NUMBER].Board_Work == 1)
     {
         all_rgb_clear = 0;
 
-        //Éú³ÉÊ®×ÖÒÔ¼°2¡¢6¡¢9»·Í¼°¸
+        //ç”Ÿæˆåå­—ä»¥åŠ2ã€6ã€9ç¯å›¾æ¡ˆ
         WS_Write_Cross(Dafu_color_set.circle_red, Dafu_color_set.circle_green,
                        Dafu_color_set.circle_blue);
         WS_Write_RGB_TWO_RING(Dafu_color_set.circle_red, Dafu_color_set.circle_green,
@@ -167,27 +164,27 @@ void DAFU_RGB_Control(void)
         WS_Write_RGB_NINE_RING(Dafu_color_set.circle_red, Dafu_color_set.circle_green,
                                Dafu_color_set.circle_blue);
 
-        //Éú³É¾ØĞÎÍ¼°¸
+        //ç”ŸæˆçŸ©å½¢å›¾æ¡ˆ
         LED_rectangle_current(Dafu_color_set.red, Dafu_color_set.green, Dafu_color_set.blue);
-        WS_WriteAll_RGB_Frame(0, 0, 0); //±ß¿òÉèÎªºÚÉ«
+        WS_WriteAll_RGB_Frame(0, 0, 0); //è¾¹æ¡†è®¾ä¸ºé»‘è‰²
     }
 
-    /*»÷ÖĞÏÔÊ¾*/
+    /*å‡»ä¸­æ˜¾ç¤º*/
     if (Big_Fu_info[BOARD_NUMBER].Hit_LED_state == YES &&
         Board_Order_info[BOARD_NUMBER].Board_Work == 1)
     {
-        Big_Fu_info[BOARD_NUMBER].Single_Hit_State = YES; //»÷ÖĞ×´Ì¬
-        all_rgb_clear = 0;                                //ÎªÒÔºóÀë¿ª¹¤×÷×´Ì¬Ê±ÇåÍ¼°¸×ö×¼±¸
+        Big_Fu_info[BOARD_NUMBER].Single_Hit_State = YES; //å‡»ä¸­çŠ¶æ€
+        all_rgb_clear = 0;                                //ä¸ºä»¥åç¦»å¼€å·¥ä½œçŠ¶æ€æ—¶æ¸…å›¾æ¡ˆåšå‡†å¤‡
     }
 
-    //Ğ¡·û±»´òÖĞÁÁµÚÒ»»·
+    //å°ç¬¦è¢«æ‰“ä¸­äº®ç¬¬ä¸€ç¯
     if (Big_Fu_info[BOARD_NUMBER].Single_Hit_State == YES &&
         Board_Order_info[BOARD_NUMBER].Board_Work &&
         !Board_Order_info[BOARD_NUMBER].Total_ring_number)
     {
         if (Board_Order_info[BOARD_NUMBER].Small_or_Big == BIG)
         {
-            WS_CloseAll_RECTANGLE(); //´ó·ûÇå³ı¾ØĞÎÇøÓò
+            WS_CloseAll_RECTANGLE(); //å¤§ç¬¦æ¸…é™¤çŸ©å½¢åŒºåŸŸ
         }
         //WS_CloseAll_RECTANGLE();
         if (Board_Order_info[BOARD_NUMBER].Small_or_Big == SMALL)
@@ -197,10 +194,10 @@ void DAFU_RGB_Control(void)
             WS_WriteAll_RGB_Frame(Dafu_color_set.red, Dafu_color_set.green, Dafu_color_set.blue);
             //shutdown_Rect_2_colume();
         }
-//===================ÒÀ´ÎĞ´ÈëÊ®¸ö»·µÄÑÕÉ«=========================
+//===================ä¾æ¬¡å†™å…¥åä¸ªç¯çš„é¢œè‰²=========================
 #if RING_TRUE == 1
         if (Rings_Key_record.one_ring_record == 1)
-        { //²»¼ÓÀ¨ºÅ£¬if Ö»¹ÜÒ»ÌõÓï¾ä£¨ºÜ´ó±ã£©
+        { //ä¸åŠ æ‹¬å·ï¼Œif åªç®¡ä¸€æ¡è¯­å¥ï¼ˆå¾ˆå¤§ä¾¿ï¼‰
             if (Board_Order_info[BOARD_NUMBER].Small_or_Big == SMALL)
                 WS_Write_RGB_ONE_RING(Dafu_color_set.circle_red, Dafu_color_set.circle_green,
                                       Dafu_color_set.circle_blue);
@@ -354,17 +351,18 @@ void DAFU_RGB_Control(void)
 #endif
     }
 
-    //ÏÔÊ¾Ğ¡·û»·Êı£¿£¿£¿   Ö´ĞĞÒ»´Î³É¼¨ÏÔÊ¾
+    //æ˜¾ç¤ºå°ç¬¦ç¯æ•°ï¼Ÿï¼Ÿï¼Ÿ   æ‰§è¡Œä¸€æ¬¡æˆç»©æ˜¾ç¤º
     if (Board_Order_info[BOARD_NUMBER].Total_ring_number &&
         Board_Order_info[BOARD_NUMBER].Board_Work && Big_Fu_info[BOARD_NUMBER].Single_Hit_State &&
-        !Finish_flag) //ÓĞ¸öÍê³É±êÖ¾Î»ÏŞÖÆ
+        !Finish_flag) //æœ‰ä¸ªå®Œæˆæ ‡å¿—ä½é™åˆ¶
     {
         WS_CloseAll_Circle();
 
+        //ç‰¹æ•ˆ
         WS_Write_RGB_EIGHT_RING(Dafu_color_set.circle_red, Dafu_color_set.circle_green,
                                 Dafu_color_set.circle_blue);
 
-        //ÉèÖÃ¾ØĞÎÇøÓòºÍÉÏ±ß¿òÑÕÉ«£¬×÷Îª³É¼¨ÏÔÊ¾µÄ±³¾°£¯ÅäÌ×µÆĞ§
+        //è®¾ç½®çŸ©å½¢åŒºåŸŸå’Œä¸Šè¾¹æ¡†é¢œè‰²ï¼Œä½œä¸ºæˆç»©æ˜¾ç¤ºçš„èƒŒæ™¯ï¼é…å¥—ç¯æ•ˆ
         WS_WriteAll_RGB_Rect(Dafu_color_set.circle_red, Dafu_color_set.circle_green,
                              Dafu_color_set.circle_blue);
         //shutdown_Rect_2_colume();
@@ -372,7 +370,7 @@ void DAFU_RGB_Control(void)
         WS_WriteAll_RGB_Frame_up(Dafu_color_set.circle_red, Dafu_color_set.circle_green,
                                  Dafu_color_set.circle_blue);
 
-        //¿ªÆôÊı×ÖÏÔÊ¾Ê±£¬ÔÚ¾ØĞÎµÆÖéÇøÓò»æÖÆ³É¼¨Êı×Ö
+        //å¼€å¯æ•°å­—æ˜¾ç¤ºæ—¶ï¼Œåœ¨çŸ©å½¢ç¯ç åŒºåŸŸç»˜åˆ¶æˆç»©æ•°å­—
         if (DATA_DISPLAY == 1)
         {
             WS_Write_RGB_Figure(Dafu_color_set.red, Dafu_color_set.green, Dafu_color_set.blue,
@@ -381,7 +379,7 @@ void DAFU_RGB_Control(void)
         Finish_flag = 1;
     }
 
-    //ÏÔÊ¾´ó·û»·Êı  ×é½×¶ÎÎª6Ê±£¬ÏÔÊ¾½áÊøÍ¼°¸ºÍ³É¼¨
+    //æ˜¾ç¤ºå¤§ç¬¦ç¯æ•°  ç»„é˜¶æ®µä¸º6æ—¶ï¼Œæ˜¾ç¤ºç»“æŸå›¾æ¡ˆå’Œæˆç»©
     if (Board_Order_info[BOARD_NUMBER].Big_group_number == 6)
     {
         WS_CloseAll_Circle();
@@ -413,12 +411,6 @@ void DAFU_RGB_Control(void)
         }
     }
 }
-
-/*=======Ä£Ê½4µÄµÆĞ§¿ØÖÆ£º¹¤×÷Ê±±£³Ö´ı»÷´òÍ¼°¸£¬¶ÁÈ¡²¢±£´æ×î½üÒ»´Îµ¥»·µÃ·Ö£»µ«µ±Ç°ÕæÕıÏÔÊ¾µÃ·ÖÊı×ÖµÄ´úÂë±»×¢ÊÍÁË*/
-
-// ¼Ç×¡ÉÏÒ»´ÎµÃ·Ö£¨1~10£©
-
-//================±£³Öµ¥µãÑµÁ·µÄ´ı»÷´òÍ¼°¸²¢±£´æ×î½üµÃ·Ö£¬ÅäºÏÊÍ·ÅÅĞ¶ÏÖ§³Ö·´¸´»÷´ò£¬µ«µ±Ç°Êı×ÖÏÔÊ¾±»×¢ÊÍ¡£=========================
 
 void Total_Control(void)
 {

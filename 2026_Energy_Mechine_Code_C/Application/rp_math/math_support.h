@@ -1,9 +1,9 @@
-/**
+ï»¿/**
   ******************************************************************************
   * @file           : math_support.c\h
   * @brief          : 
   * @note           : 2022-3-3 15:29:25
-	*                   Ôö¼Óstr_to_numº¯Êý
+	*                   å¢žåŠ str_to_numå‡½æ•°
   ******************************************************************************
   */
 
@@ -16,10 +16,10 @@
 #define sgn(x) (((x) > 0) ? 1 : ((x) < 0 ? -1 : 0))
 #define constrain(x, min, max) ((x > max) ? max : (x < min ? min : x))
 
-float lowpass(float X_last, float X_new, float K); //µÍÍ¨ÂË²¨
+float lowpass(float X_last, float X_new, float K); //ä½Žé€šæ»¤æ³¢
 
-int16_t str_to_num(uint8_t *str, uint16_t len);               //×Ö·û´®×ªÊýÖµ
-uint8_t num_to_str(int16_t num, uint8_t *str, uint16_t *len); //×Ö·û´®×ªÊýÖµ
+int16_t str_to_num(uint8_t *str, uint16_t len);               //å­—ç¬¦ä¸²è½¬æ•°å€¼
+uint8_t num_to_str(int16_t num, uint8_t *str, uint16_t *len); //å­—ç¬¦ä¸²è½¬æ•°å€¼
 void num_to_str_2(uint16_t num, uint8_t *str, uint16_t len);
 void num_to_str_3(int16_t num, uint8_t *str, uint16_t len);
 

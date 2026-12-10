@@ -1,4 +1,4 @@
-/* USER CODE BEGIN Header */
+ï»¿/* USER CODE BEGIN Header */
 /**
   ******************************************************************************
   * @file           : main.c
@@ -7,8 +7,8 @@
   * @attention
   *  2023 RobotPiolts  
   *  2024 RobotPiolts 
-  *  ÄÜÁ¿»ú¹ØĞ¡Ö÷¿Ø´úÂë
-  *  ×÷Õß£ºÕÅË¶
+  *  èƒ½é‡æœºå…³å°ä¸»æ§ä»£ç 
+  *  ä½œè€…ï¼šå¼ ç¡•
   *
   * 
   * 
@@ -122,7 +122,7 @@ int main(void)
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
 	
-	/* ±êÖ¾Î»³õÊ¼»¯ */	
+	/* æ ‡å¿—ä½åˆå§‹åŒ– */
 	
 
   while (1)

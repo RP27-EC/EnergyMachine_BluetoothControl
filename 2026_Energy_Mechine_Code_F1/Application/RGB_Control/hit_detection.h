@@ -21,11 +21,18 @@ typedef struct
 /* 击打判定私有状态，保存于通信任务两次调用之间，不发送给 F4。 */
 typedef struct
 {
-    uint16_t
-        Target_hit_cnt; // 处理轮数；命中进入判定时置 1，部分误击分支清零，每轮末尾加 1；阈值 200 不是毫秒
-    uint8_t last_work; // 上一轮 Board_Work；当前从 0 变 1 时清 armed 和 release_cnt，每轮末尾更新
-    uint8_t armed;     // 0 等待释放、1 允许新击打；连续无压力达 40 轮置 1，激活或有效击打后清零
-    uint16_t release_cnt; // 连续无压力轮数；仍有压力、叶片激活或有效击打时清零，达到 40 后允许击打
+    uint16_t Target_hit_cnt;
+    // 处理轮数--------------------------------------------命中进入判定时置 1，部分误击分支清零，每轮末尾加 1；阈值 200 不是毫秒
+
+    uint8_t last_work;
+    // 上一轮 Board_Work----------------当前从 0 变 1 时清 armed 和 release_cnt，每轮末尾更新
+
+    uint8_t armed;
+    //现在允不允许接收下一次击打 0 等待释放、1 允许新击打---------连续无压力达 40 轮80ms置 1，激活或有效击打后清零
+
+    uint16_t release_cnt;
+    // 连续无压力轮数----------------仍有压力、叶片激活或有效击打时清零，达到 40 后允许击打
+
 } HitDetectionState;
 
 extern Rings_Key_record_t Rings_Key_record;

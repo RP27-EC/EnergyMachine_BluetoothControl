@@ -12,7 +12,10 @@ typedef struct
 } SingleScoreState;
 
 void RGB_Test_Control(void);
+
+//This Function Is No Use
 void Target_Test_Control(void);
+
 void DAFU_SingleScore_Control(void);
 
 #endif

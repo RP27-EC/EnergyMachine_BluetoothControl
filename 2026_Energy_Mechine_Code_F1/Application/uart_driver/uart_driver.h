@@ -1,4 +1,4 @@
-/**
+ï»¿/**
  * @file        uart_driver.h
  * @author      Jackey_Shuo
  * @Version     V1.0
@@ -16,7 +16,7 @@
 #define USART1_RX_BUF_LEN 54
 #define USART2_RX_BUF_LEN 350
 /*
-*	 ¿ÕÏÐÖÐ¶Ïº¯Êý
+*	 ç©ºé—²ä¸­æ–­å‡½æ•°
 */
 void DRV_UART_IRQHandler(UART_HandleTypeDef *huart);
 void UART_SendData(uint8_t *Data, UART_HandleTypeDef huart);

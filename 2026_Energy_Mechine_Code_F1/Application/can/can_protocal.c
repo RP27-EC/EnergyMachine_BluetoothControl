@@ -1,10 +1,10 @@
-/**
+ï»¿/**
  * @file        can_protocal.c
  * @author      RobotPilots@2020
  * @Version     V1.0
  * @date        9-September-2020
- * @brief       F1ÓëF4Ö®¼äµÄCANÒµÎñĞ­Òé´¦Àí¡£
- * @details     ½ÓÊÕÊ±½« F4 ±¨ÎÄ×ª½» Board_RX ½âÎö£»·¢ËÍÊ±°´±¾°å±àºÅ£¬½«Big_Fu_infoÖĞµÄ7×Ö½Ú×´Ì¬·´À¡´ò°ü£¬Í¨¹ı0x101~0x105ÉÏ±¨F4¡£
+ * @brief       F1ä¸F4ä¹‹é—´çš„CANä¸šåŠ¡åè®®å¤„ç†ã€‚
+ * @details     æ¥æ”¶æ—¶å°† F4 æŠ¥æ–‡è½¬äº¤ Board_RX è§£æï¼›å‘é€æ—¶æŒ‰æœ¬æ¿ç¼–å·ï¼Œå°†Big_Fu_infoä¸­çš„7å­—èŠ‚çŠ¶æ€åé¦ˆæ‰“åŒ…ï¼Œé€šè¿‡0x101~0x105ä¸ŠæŠ¥F4ã€‚
  */
 
 /* Includes ------------------------------------------------------------------*/
@@ -15,7 +15,7 @@
 Big_Fu_info_t Big_Fu_info[5];
 uint8_t can_Dafu_data[8];
 
-/* ³õÊ¼»¯Îå°åÖ¸Áî£¬Ö»ÓĞË÷Òı 0 Ä¬ÈÏ¹¤×÷£»°´Ô­ÓïÒå²»¸²¸Ç Big_group_number¡£ */
+/* åˆå§‹åŒ–äº”æ¿æŒ‡ä»¤ï¼Œåªæœ‰ç´¢å¼• 0 é»˜è®¤å·¥ä½œï¼›æŒ‰åŸè¯­ä¹‰ä¸è¦†ç›– Big_group_numberã€‚ */
 void Board_Order_info_Init(Board_Order_info_t *Order)
 {
     unsigned index;
@@ -24,7 +24,7 @@ void Board_Order_info_Init(Board_Order_info_t *Order)
 
         Order[index].hitted_so_shutdown = 0;
         Order[index].enable_ready = 0;
-        Order[index].Board_Work = (index == 0);
+        Order[index].Board_Work = (index == 0); //æŠŠç¬¬ 1 ç‰‡å¶ç‰‡çš„é»˜è®¤å·¥ä½œæ ‡å¿—è®¾ä¸º 1
         Order[index].Total_ring_number = 0;
         Order[index].Set_Color = 0;
         Order[index].Small_or_Big = 0;
@@ -32,7 +32,7 @@ void Board_Order_info_Init(Board_Order_info_t *Order)
     }
 }
 
-/* Öğ°åÇå³ıÆß¸ö·´À¡×Ö¶Î£¬²»ºÏ²¢ÆäËûÄ£¿éµÄÔËĞĞ¸´Î»¡£ */
+/* é€æ¿æ¸…é™¤ä¸ƒä¸ªåé¦ˆå­—æ®µ */
 void Big_Fu_info_Init(Big_Fu_info_t *Big_Fu)
 {
     unsigned index;
@@ -49,26 +49,23 @@ void Big_Fu_info_Init(Big_Fu_info_t *Big_Fu)
     }
 }
 
-/************** CAN1 ĞÅÏ¢½ÓÊÕ´¦Àí ***************/
+/************** CAN1 ä¿¡æ¯æ¥æ”¶å¤„ç† ***************/
 
 void CAN1_rxDataHandler(uint32_t canId, uint8_t *rxBuf)
 {
-    // ×ª½»´«ÈëµÄ»º³åÇøµØÖ·£¬²»ÔÚÕâÀïÌæ»»³É¹Ì¶¨È«¾ÖÊı×é¡£
+    // è½¬äº¤ä¼ å…¥çš„ç¼“å†²åŒºåœ°å€ï¼Œä¸åœ¨è¿™é‡Œæ›¿æ¢æˆå›ºå®šå…¨å±€æ•°ç»„ã€‚
     Board_RX(canId, rxBuf);
 }
 
-/************** ĞÅÏ¢·¢ËÍ´¦Àí ***************/
-/**
- *	@brief	CAN1 ·¢ËÍÊı¾İ Êı¾İ´¦Àí
- */
-
+/************** CAN1 ä¿¡æ¯å‘é€å¤„ç† ***************/
+//main.hé‡Œé¢æœ‰å£°æ˜extern uint8_t board_numberè¿™ä¸ªåœ¨config.hçš„æ¿å·ç¼–ç æ•°ç»„ä¸‹æ ‡
 void Board_Info_Tx()
 {
-    // ±¾»úÖ»ÉÏ±¨×ÔÉí°åºÅ£»·Ç·¨°åºÅÓë¾É switch µÄ default Ò»Ñù²»·¢ËÍ¡£
+    // æœ¬æœºåªä¸ŠæŠ¥è‡ªèº«æ¿å·
     if (board_number < ENERGY_BOARD_COUNT)
     {
         Energy_EncodeFeedback(can_Dafu_data, &Big_Fu_info[board_number]);
-        // F1 µÄ hcan ¾ä±ú°ó¶¨ CAN1¡£
+        // F1 çš„ hcan å¥æŸ„ç»‘å®š CAN1
         Board_Tx(&hcan, Energy_FeedbackId(board_number), can_Dafu_data, ENERGY_FEEDBACK_SIZE);
     }
 }

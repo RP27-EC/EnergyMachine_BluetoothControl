@@ -1,11 +1,11 @@
-#ifndef __RP_DEVICE_H
+ï»¿#ifndef __RP_DEVICE_H
 #define __RP_DEVICE_H
 
 #include "stm32f4xx_hal.h"
 
-/* Éè±¸²ã --------------------------------------------------------------------*/
+/* è®¾å¤‡å±‚ --------------------------------------------------------------------*/
 /**
- *	@brief	Éè±¸idÁĞ±í drv_id
+ *	@brief	è®¾å¤‡idåˆ—è¡¨ drv_id
  *	@class	device
  */
 typedef enum
@@ -38,7 +38,7 @@ typedef enum
 } dev_id_t;
 
 /**
- *	@brief	Éè±¸¹¤×÷×´Ì¬
+ *	@brief	è®¾å¤‡å·¥ä½œçŠ¶æ€
  *	@class	device
  */
 typedef enum
@@ -48,34 +48,34 @@ typedef enum
 } dev_work_state_t;
 
 /**
- *	@brief	´íÎó´úÂë
+ *	@brief	é”™è¯¯ä»£ç 
  *	@class	device
  */
 typedef enum
 {
-    NONE_ERR, // Õı³£(ÎŞ´íÎó)
+    NONE_ERR, // æ­£å¸¸(æ— é”™è¯¯)
     DEV_TYPE_ERR,
-    DEV_ID_ERR,   // Éè±¸ID´íÎó
-    DEV_INIT_ERR, // Éè±¸³õÊ¼»¯´íÎó
-    DEV_DATA_ERR, // Éè±¸Êı¾İ´íÎó
+    DEV_ID_ERR,   // è®¾å¤‡IDé”™è¯¯
+    DEV_INIT_ERR, // è®¾å¤‡åˆå§‹åŒ–é”™è¯¯
+    DEV_DATA_ERR, // è®¾å¤‡æ•°æ®é”™è¯¯
 } dev_errno_t;
 
 /**
- *	@brief	Éè±¸½á¹¹Ìå¶¨ÒåÄ£°å
+ *	@brief	è®¾å¤‡ç»“æ„ä½“å®šä¹‰æ¨¡æ¿
  *	@class	device
  */
 
 typedef struct device
 {
-    void *info;                                          // ×Ô¶¨Òå¾ßÌåÉè±¸ĞÅÏ¢½á¹¹Ìå
-    void *driver;                                        // ×Ô¶¨Òå¾ßÌåÉè±¸Çı¶¯½á¹¹Ìå
-    void (*init)(struct device *self);                   // Éè±¸³õÊ¼»¯º¯Êı
-    void (*update)(struct device *self, uint8_t *rxBuf); // Éè±¸Êı¾İ¸üĞÂº¯Êı
-    void (*check)(struct device *self);                  // Éè±¸Êı¾İ¼ì²éº¯Êı
-    void (*heart_beat)(struct device *self);             // Éè±¸ĞÄÌø°ü
-    dev_work_state_t work_state;                         // Éè±¸¹¤×÷×´Ì¬
-    dev_errno_t errno;                                   // ¿É×Ô¶¨Òå¾ßÌåÉè±¸´íÎó´úÂë
-    dev_id_t id;                                         // Éè±¸id
+    void *info;                                          // è‡ªå®šä¹‰å…·ä½“è®¾å¤‡ä¿¡æ¯ç»“æ„ä½“
+    void *driver;                                        // è‡ªå®šä¹‰å…·ä½“è®¾å¤‡é©±åŠ¨ç»“æ„ä½“
+    void (*init)(struct device *self);                   // è®¾å¤‡åˆå§‹åŒ–å‡½æ•°
+    void (*update)(struct device *self, uint8_t *rxBuf); // è®¾å¤‡æ•°æ®æ›´æ–°å‡½æ•°
+    void (*check)(struct device *self);                  // è®¾å¤‡æ•°æ®æ£€æŸ¥å‡½æ•°
+    void (*heart_beat)(struct device *self);             // è®¾å¤‡å¿ƒè·³åŒ…
+    dev_work_state_t work_state;                         // è®¾å¤‡å·¥ä½œçŠ¶æ€
+    dev_errno_t errno;                                   // å¯è‡ªå®šä¹‰å…·ä½“è®¾å¤‡é”™è¯¯ä»£ç 
+    dev_id_t id;                                         // è®¾å¤‡id
 } device_t;
 
 #endif

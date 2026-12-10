@@ -1,14 +1,14 @@
-#ifndef _WS2812_H
+ï»¿#ifndef _WS2812_H
 #define _WS2812_H
 
 #include "main.h"
 
-/*Ò»Â·Êä³ö¸²¸Ç¶àÉÙ¿ÅµÆÖé¡¢·¢ËÍ¶àÉÙ²¨ĞÎÊı¾İ PWMÊ±Ğò
-24 ¡Á µÆÖéÊı£ºÃ¿¿ÅµÆÖéµÄ24Î»ÑÕÉ«²¨ĞÎ
-224£ºÄ©Î²µÍµçÆ½¸´Î»£¯Ëø´æ¼ä¸ô
+/*ä¸€è·¯è¾“å‡ºè¦†ç›–å¤šå°‘é¢—ç¯ç ã€å‘é€å¤šå°‘æ³¢å½¢æ•°æ® PWMæ—¶åº
+24 Ã— ç¯ç æ•°ï¼šæ¯é¢—ç¯ç çš„24ä½é¢œè‰²æ³¢å½¢
+224ï¼šæœ«å°¾ä½ç”µå¹³å¤ä½ï¼é”å­˜é—´éš”
 */
 
-//ËÄÂ·µÆÖé×ÜÊı
+//å››è·¯ç¯ç æ€»æ•°
 #define PIXEL_NUM_FRAME 87
 #define NUM_FRAME (24 * PIXEL_NUM_FRAME + 224) // Reset 280us / 1.25us = 224
 
@@ -21,10 +21,10 @@
 #define PIXEL_NUM_CIRCLE 275
 #define NUM_CIRCLE (24 * PIXEL_NUM_CIRCLE + 224) // Reset 280us / 1.25us = 224
 
-//±àºÅ·¶Î§ÊÇÖ±½ÓĞ´ËÀÔÚ»æÍ¼º¯ÊıÀïµÄ£¬Ã»ÓĞÊ¹ÓÃÍ·ÎÄ¼şÖĞµÄ¸÷»·ÊıÁ¿ºê¡£
+//ç¼–å·èŒƒå›´æ˜¯ç›´æ¥å†™æ­»åœ¨ç»˜å›¾å‡½æ•°é‡Œçš„ï¼Œæ²¡æœ‰ä½¿ç”¨å¤´æ–‡ä»¶ä¸­çš„å„ç¯æ•°é‡å®ã€‚
 
-#define PIXEL_TEN_RING_NUM 4                         //¸÷»·ÊıÁ¿ ÏÂÃæÍ¬ µ«µ±Ç°»æÍ¼Ã»ÓĞÊ¹ÓÃÕâĞ©ºê
-#define TEN_RING_NUM (24 * PIXEL_TEN_RING_NUM + 224) //·¢ËÍ»º³å³¤¶È
+#define PIXEL_TEN_RING_NUM 4                         //å„ç¯æ•°é‡ ä¸‹é¢åŒ ä½†å½“å‰ç»˜å›¾æ²¡æœ‰ä½¿ç”¨è¿™äº›å®
+#define TEN_RING_NUM (24 * PIXEL_TEN_RING_NUM + 224) //å‘é€ç¼“å†²é•¿åº¦
 
 #define PIXEL_NINE_RING_NUM 8
 #define NINE_RING_NUM (24 * PIXEL_NINE_RING_NUM + 224)
@@ -53,7 +53,7 @@
 #define PIXEL_ONE_RING_NUM 50
 #define ONE_RING_NUM (24 * PIXEL_ONE_RING_NUM + 224)
 
-#define WS1 30 //Ëæ×Å×Ô¶¯ÖØ×°ÔØÖµ¶ø±ä»¯ 2:1
+#define WS1 30 //éšç€è‡ªåŠ¨é‡è£…è½½å€¼è€Œå˜åŒ– 2:1
 #define WS0 15
 
 void WS_Load_rectangle(void);
@@ -86,7 +86,7 @@ void WS281x_SetPixelColor_RECT(uint16_t n, uint8_t red, uint8_t green, uint8_t b
 void LED_rectangle_current(uint8_t red, uint8_t green, uint8_t blue);
 void WS_WriteAll_RGB_Rect(uint8_t n_R, uint8_t n_G, uint8_t n_B);
 
-/*********************°Ğ»·µãÁÁ²¿·Ö***************************/
+/*********************é¶ç¯ç‚¹äº®éƒ¨åˆ†***************************/
 void WS_Write_RGB_TEN_RING(uint8_t n_R, uint8_t n_G, uint8_t n_B);
 void WS_Write_RGB_NINE_RING(uint8_t n_R, uint8_t n_G, uint8_t n_B);
 void WS_Write_RGB_EIGHT_RING(uint8_t n_R, uint8_t n_G, uint8_t n_B);
@@ -97,7 +97,8 @@ void WS_Write_RGB_FOUR_RING(uint8_t n_R, uint8_t n_G, uint8_t n_B);
 void WS_Write_RGB_THREE_RING(uint8_t n_R, uint8_t n_G, uint8_t n_B);
 void WS_Write_RGB_TWO_RING(uint8_t n_R, uint8_t n_G, uint8_t n_B);
 void WS_Write_RGB_ONE_RING(uint8_t n_R, uint8_t n_G, uint8_t n_B);
-/*********************°Ğ»·µãÁÁ²¿·Ö***************************/
+
+/*********************é¶ç¯ç‚¹äº®éƒ¨åˆ†***************************/
 
 void WS_WriteAll_RGB_FRAME_Delay(uint8_t n_R, uint8_t n_G, uint8_t n_B);
 void WS_WriteAll_RGB_FRAME_UP_Delay(uint8_t n_R, uint8_t n_G, uint8_t n_B);

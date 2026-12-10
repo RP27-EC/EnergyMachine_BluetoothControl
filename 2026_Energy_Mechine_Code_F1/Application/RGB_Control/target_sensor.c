@@ -1,16 +1,19 @@
-/**
+ï»¿/**
  * @file target_sensor.c
- * @brief Ê®»·²ÉÑù¡¢ËúÏİÆÁ±Î¡¢¹ÊÕÏÍ³¼ÆÓë»µ»·ÆÁ±Î¡£
+ * @brief åç¯é‡‡æ ·ã€å¡Œé™·å±è”½ã€æ•…éšœç»Ÿè®¡ä¸åç¯å±è”½ã€‚
  */
 #include "target_sensor.h"
 #include "RGB_Control.h"
 
-#define NOT_WORKING_WINDOW 2500 // 5Ãë / 2ms = 2500´Î²ÉÑù
-#define NOT_WORKING_RATIO 50    // ´°¿ÚÄÚÖÁÉÙ 50% µÄ²ÉÑù³¬ãĞÖµÊ±ÅĞÒì³£
+#define NOT_WORKING_WINDOW 2500 // 5ç§’ / 2ms = 2500æ¬¡é‡‡æ ·
+#define NOT_WORKING_RATIO 50    // çª—å£å†…è‡³å°‘ 50% çš„é‡‡æ ·è¶…é˜ˆå€¼æ—¶åˆ¤å¼‚å¸¸
+
 static SensorHealthState sensor_health;
+
 Rings_Key_t Rings_Key;
 uint8_t pressure = PRESSURE;
-/* ¶ÁÈ¡´®¿ÚÊ®»·²ÉÑù£¬ÏÈÓ¦ÓÃËúÏİÅäÖÃ£¬ÔÙÍ³¼Æ¹ÊÕÏºÍÆÁ±Î»µ»·£»½á¹ûĞ´Èë Rings_Key¡£ */
+
+/* è¯»å–ä¸²å£åç¯é‡‡æ ·ï¼Œå…ˆåº”ç”¨å¡Œé™·é…ç½®ï¼Œå†ç»Ÿè®¡æ•…éšœå’Œå±è”½åç¯ï¼›ç»“æœå†™å…¥ Rings_Keyã€‚ */
 void TargetSensor_Update(void)
 {
     Rings_Key.one_ring = ring_readings.ring1;
@@ -25,13 +28,13 @@ void TargetSensor_Update(void)
     Rings_Key.ten_ring = ring_readings.ring10;
 
     if (ring_mode == 1)
-    { //ÆÁ±Î1-3»·
+    { //å±è”½1-3ç¯
         Rings_Key.one_ring = 0;
         Rings_Key.two_ring = 0;
         Rings_Key.three_ring = 0;
     }
     else if (ring_mode == 2)
-    { //ÆÁ±Î1-6»·
+    { //å±è”½1-6ç¯
         Rings_Key.one_ring = 0;
         Rings_Key.two_ring = 0;
         Rings_Key.three_ring = 0;
@@ -40,7 +43,7 @@ void TargetSensor_Update(void)
         Rings_Key.six_ring = 0;
     }
 
-    // Ö÷¿ØÔÚÏßºóÀÛ¼Æ 2500 ÂÖ£»ÈÎÎñÔ¼ 2ms Ò»ÂÖ£¬´°¿ÚÔ¼ 5 Ãë£¬Êµ¼ÊÊÜµ÷¶ÈÓ°Ïì¡£
+    // ä¸»æ§åœ¨çº¿åç´¯è®¡ 2500 è½®ï¼›ä»»åŠ¡çº¦ 2ms ä¸€è½®ï¼Œçª—å£çº¦ 5 ç§’ï¼Œå®é™…å—è°ƒåº¦å½±å“ã€‚
     if (!sensor_health.not_working_detect_done && can_online)
     {
         uint8_t *rings[10] = {
@@ -50,16 +53,18 @@ void TargetSensor_Update(void)
             (uint8_t *)&Rings_Key.seven_ring, (uint8_t *)&Rings_Key.eight_ring,
             (uint8_t *)&Rings_Key.nine_ring,  (uint8_t *)&Rings_Key.ten_ring,
         };
+
         for (uint8_t i = 0; i < 10; i++)
         {
             if (*rings[i] >= pressure)
                 sensor_health.not_working[i]++;
         }
-        sensor_health.not_working_cycle_cnt++; //²»ÂÛÓĞÃ»ÓĞ³¬±ê£¬±¾´Î¼ì²é´ÎÊı¶¼¼Ó1¡£
+
+        sensor_health.not_working_cycle_cnt++; //ä¸è®ºæœ‰æ²¡æœ‰è¶…æ ‡ï¼Œæœ¬æ¬¡æ£€æŸ¥æ¬¡æ•°éƒ½åŠ 1ã€‚
 
         if (sensor_health.not_working_cycle_cnt >= NOT_WORKING_WINDOW)
-        { //ÈÎÎñÃ¿ÂÖÓĞ osDelay(2)  2500´Î ¡Á Ô¼2ms ¡Ö 5Ãë
-            //2500´Î¼ì²éÀï³¬±ê±ÈÀı´ïµ½50%µÄ»·±»±ê¼ÇÒì³£
+        { //ä»»åŠ¡æ¯è½®æœ‰ osDelay(2)  2500æ¬¡ Ã— çº¦2ms â‰ˆ 5ç§’
+            //2500æ¬¡æ£€æŸ¥é‡Œè¶…æ ‡æ¯”ä¾‹è¾¾åˆ°50%çš„ç¯è¢«æ ‡è®°å¼‚å¸¸
             sensor_health.Rings_Broken.one_ring_broken =
                 (sensor_health.not_working[0] >= (NOT_WORKING_WINDOW * NOT_WORKING_RATIO / 100));
             sensor_health.Rings_Broken.two_ring_broken =
@@ -80,11 +85,11 @@ void TargetSensor_Update(void)
                 (sensor_health.not_working[8] >= (NOT_WORKING_WINDOW * NOT_WORKING_RATIO / 100));
             sensor_health.Rings_Broken.ten_ring_broken =
                 (sensor_health.not_working[9] >= (NOT_WORKING_WINDOW * NOT_WORKING_RATIO / 100));
-            sensor_health.not_working_detect_done = 1; // ¼ì²âÍê³É£¬²»ÔÙÖØ¼ì
+            sensor_health.not_working_detect_done = 1; // æ£€æµ‹å®Œæˆï¼Œä¸å†é‡æ£€
         }
     }
 
-    // ¼ì²âÍê³ÉºóÓÀ¾ÃÇåÁãËğ»µ»·
+    // æ£€æµ‹å®Œæˆåæ°¸ä¹…æ¸…é›¶æŸåç¯
     if (sensor_health.Rings_Broken.one_ring_broken)
         Rings_Key.one_ring = 0;
     if (sensor_health.Rings_Broken.two_ring_broken)
@@ -106,17 +111,19 @@ void TargetSensor_Update(void)
     if (sensor_health.Rings_Broken.ten_ring_broken)
         Rings_Key.ten_ring = 0;
 
+    /*å±å±±ä»£ç é—ç•™ç—•è¿¹åœ¨æ­¤
     if (BOARD_NUMBER == BOARD_NUMBER)
     {
-        //		    Rings_Key.one_ring = 0; //2£¬3 ºÅ
-        //			Rings_Key.two_ring = 0;//ºÅ
-        //		    Rings_Key.three_ring = 0;//2, 4ºÅ
+        //		    Rings_Key.one_ring = 0; //2ï¼Œ3 å·
+        //			Rings_Key.two_ring = 0;//å·
+        //		    Rings_Key.three_ring = 0;//2, 4å·
         //			Rings_Key.four_ring = 0;
         //			Rings_Key.five_ring = 0;
-        //			Rings_Key.six_ring = 0;//ºÅ
-        //		Rings_Key.seven_ring = 0;//ºÅ
-        //			Rings_Key.eight_ring = 0;//ºÅ
+        //			Rings_Key.six_ring = 0;//å·
+        //		Rings_Key.seven_ring = 0;//å·
+        //			Rings_Key.eight_ring = 0;//å·
         //			Rings_Key.nine_ring = 0;
-        //			Rings_Key.ten_ring = 0;//ºÅ
+        //			Rings_Key.ten_ring = 0;//å·
     }
+        */
 }
